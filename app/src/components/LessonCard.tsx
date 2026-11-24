@@ -1,0 +1,94 @@
+import type { CSSProperties } from 'react';
+import { Icon, type IconName } from './Icon';
+import { IconButton } from './controls';
+import { disciplinaDe, statusDaAula, turmaDe, unidadeDe, type Aula, type StatusLinha } from '../lib/agenda';
+
+export type AbaAula = 'plano' | 'conteudo' | 'chamada';
+
+const LINHAS: { key: AbaAula; statusKey: 'plano' | 'conteudo' | 'faltas'; icon: IconName; label: string; acao: string }[] = [
+  { key: 'plano', statusKey: 'plano', icon: 'row-plano', label: 'Plano:', acao: 'plano de aula' },
+  { key: 'conteudo', statusKey: 'conteudo', icon: 'row-conteudo', label: 'Cont.:', acao: 'conteúdo ministrado' },
+  { key: 'chamada', statusKey: 'faltas', icon: 'row-faltas', label: 'Faltas:', acao: 'chamada' },
+];
+
+const DESC: Record<StatusLinha['estado'], string> = { ok: 'concluído', pendente: 'pendente', vazio: 'ainda não lançado' };
+
+/** Linha de status do card de aula (Plano / Conteúdo / Faltas). */
+export function StatusRow({ icon, label, status, acao, onAction, bordered }: { icon: IconName; label: string; status: StatusLinha; acao: string; onAction: () => void; bordered?: boolean }) {
+  return (
+    <div className={`pp-status-row ${bordered ? 'pp-status-row--bordered' : ''}`}>
+      <Icon name={icon} size={14} className="pp-status-row__icon" />
+      <span className="pp-status-row__label">{label}</span>
+      <span className="pp-status-row__value" aria-label={`${label.replace(':', '')} ${DESC[status.estado]}${status.valor ? `, ${status.valor}` : ''}`}>
+        {status.valor ? (
+          <b className={status.estado === 'ok' ? 'is-ok' : 'is-danger'}>{status.valor}</b>
+        ) : status.estado === 'ok' ? (
+          <Icon name="check" size={14} className="is-ok" />
+        ) : status.estado === 'pendente' ? (
+          <Icon name="question" size={10} className="is-danger" />
+        ) : null}
+      </span>
+      <IconButton variant="mini" icon={status.acao === 'editar' ? 'pencil' : 'plus'} label={`${status.acao === 'editar' ? 'Editar' : 'Lançar'} ${acao}`} onClick={e => { e.stopPropagation(); onAction(); }} />
+    </div>
+  );
+}
+
+type Props = {
+  aula: Aula;
+  onOpen: (aula: Aula, aba?: AbaAula) => void;
+  layout?: 'stack' | 'wide';
+  style?: CSSProperties;
+  showUnidade?: boolean;
+};
+
+/** Card de aula da Agenda. Estados (do Figma): realizada, agora, futura. */
+export function LessonCard({ aula, onOpen, layout = 'stack', style, showUnidade }: Props) {
+  const st = statusDaAula(aula);
+  const disc = disciplinaDe(aula);
+  const turma = turmaDe(aula);
+  const tempoLabel = st.tempo === 'agora' ? 'Em andamento' : st.tempo === 'realizada' ? 'Realizada' : 'Próxima';
+  return (
+    <article className={`pp-lesson pp-lesson--${st.tempo} pp-lesson--${layout}`} style={style} aria-label={`${aula.ordem}ª aula, ${aula.inicio}, ${disc.nome}, ${turma.nome}. ${tempoLabel}.${st.pendencias ? ` ${st.pendencias} pendência(s).` : ''}`}>
+      <button type="button" className="pp-lesson__hit" onClick={() => onOpen(aula)} aria-label={`Abrir detalhes da ${aula.ordem}ª aula de ${disc.nome}, ${turma.nome}`} />
+      <header className="pp-lesson__head">
+        <div className="pp-lesson__meta">
+          <Icon name="bookmark" size={10} className="pp-lesson__mark" />
+          <span>{aula.ordem}ª Aula | {aula.inicio}</span>
+        </div>
+        <h3 className="pp-lesson__title">{disc.nome}</h3>
+        <p className="pp-lesson__sub">{turma.nome}{showUnidade ? ` · ${turma.turno}` : ''}</p>
+      </header>
+      <div className="pp-lesson__rows">
+        {LINHAS.map(l => (
+          <StatusRow key={l.key} icon={l.icon} label={l.label} status={st[l.statusKey]} acao={l.acao} bordered={st.tempo === 'futura'} onAction={() => onOpen(aula, l.key)} />
+        ))}
+      </div>
+    </article>
+  );
+}
+
+/** Card resumido (visão "várias escolas"): escola, nº da aula, início–fim, disciplina e turma.
+ *  Mesmas cores de estado do card completo; ponto vermelho = aula com pendência. */
+export function LessonSummaryCard({ aula, onOpen, style }: { aula: Aula; onOpen: (aula: Aula) => void; style?: CSSProperties }) {
+  const st = statusDaAula(aula);
+  const disc = disciplinaDe(aula);
+  const turma = turmaDe(aula);
+  const escola = unidadeDe(aula);
+  return (
+    <article className={`pp-lesson pp-lesson--${st.tempo} pp-lesson--summary`} style={style}>
+      <button type="button" className="pp-lesson__hit" onClick={() => onOpen(aula)}
+        aria-label={`${escola.nome}. ${aula.ordem}ª aula, das ${aula.inicio} às ${aula.fim}, ${disc.nome}, ${turma.nome}.${st.pendencias ? ` ${st.pendencias} pendência(s).` : ''} Abrir detalhes.`} />
+      <header className="pp-lesson__head">
+        <p className="pp-lesson__school"><Icon name="ctx-unidade" size={11} />{escola.nome.replace(/^Escola Municipal /, 'EM ')}</p>
+        <div className="pp-lesson__meta">
+          <Icon name="bookmark" size={10} className="pp-lesson__mark" />
+          <span>{aula.ordem}ª Aula</span>
+          {st.pendencias > 0 && <i className="pp-lesson__pend" aria-hidden />}
+        </div>
+        <p className="pp-lesson__time">{aula.inicio} – {aula.fim}</p>
+        <h3 className="pp-lesson__title">{disc.nome}</h3>
+        <p className="pp-lesson__sub">{turma.nome}</p>
+      </header>
+    </article>
+  );
+}

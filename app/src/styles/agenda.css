@@ -1,0 +1,169 @@
+/* ============================================================ Agenda */
+.pp-agenda { min-height: 0; height: 100%; }
+.pp-agenda__tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pp-agenda__bar { /* rodapé fixo do painel: a grade rola acima dele */
+  flex: none; margin-top: auto; /* sempre colada na base do painel, em qualquer visão ou estado */
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
+  min-height: 48px; padding: 8px 16px; background: var(--pp-white); border-top: 1px solid var(--pp-border);
+}
+.pp-agenda__summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--pp-text-muted); }
+.pp-agenda__legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--pp-text-muted); }
+.pp-agenda__legend-title { font-weight: 700; color: var(--pp-text); }
+.pp-agenda__legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.pp-legend { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.pp-legend--realizada { background: var(--pp-neutral-150); border: 1px solid var(--pp-neutral-275); }
+.pp-legend--agora { background: var(--pp-now); }
+.pp-legend--futura { background: var(--pp-white); border: 1px solid var(--pp-brand-500); }
+.pp-agenda__panel { flex: 1; min-height: 360px; overflow: hidden; display: flex; flex-direction: column; }
+.pp-agenda__panel > .pp-empty { flex: 1; justify-content: center; overflow: auto; }
+
+/* Navegação de datas [derivado: não existe no Figma] */
+.pp-datenav { display: inline-flex; align-items: center; height: var(--pp-control-h); border: 1px solid var(--pp-border-field); border-radius: var(--pp-radius-xs); background: var(--pp-white); }
+.pp-datenav__btn { width: 30px; height: 100%; font-size: 18px; line-height: 1; color: var(--pp-icon); }
+.pp-datenav__btn:hover { background: var(--pp-brand-75); }
+.pp-datenav__label { min-width: 170px; padding: 0 6px; text-align: center; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pp-datenav__today { height: 100%; padding: 0 12px; border-left: 1px solid var(--pp-border-field); font-size: 12px; font-weight: 600; color: var(--pp-brand-700); }
+.pp-datenav__today:hover:not(:disabled) { background: var(--pp-brand-75); }
+.pp-datenav__today:disabled { color: var(--pp-neutral-500); }
+
+/* ---------- Grade de horários ---------- */
+.pp-grid { flex: 1; overflow: auto; position: relative; overscroll-behavior: contain; }
+.pp-grid__head, .pp-grid__body { display: grid; min-width: fit-content; }
+.pp-grid__head { position: sticky; top: 0; z-index: 5; background: var(--pp-white); border-bottom: 1px solid var(--pp-border); }
+.pp-grid__corner { border-right: 1px solid var(--pp-neutral-150); }
+.pp-grid__day { display: flex; flex-direction: column; align-items: center; border-left: 1px solid var(--pp-neutral-150); }
+.pp-grid__dow { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; font-size: var(--pp-fs-12); font-weight: var(--pp-fw-semibold); border-bottom: 1px solid var(--pp-border); }
+.pp-grid__date { height: 40px; display: flex; align-items: center; font-size: var(--pp-fs-20); font-weight: var(--pp-fw-bold); }
+.pp-grid__day.is-weekend .pp-grid__dow { font-size: 11px; }
+.pp-grid__day.is-today .pp-grid__date { color: var(--pp-brand-700); position: relative; }
+.pp-grid__day.is-today .pp-grid__date::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 18px; height: 3px; border-radius: 2px; margin-left: -9px; background: var(--pp-brand-400); }
+.pp-grid__body { position: relative; }
+.pp-grid__times { border-right: 1px solid var(--pp-neutral-150); }
+.pp-grid__hour { display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--pp-border); font-size: var(--pp-fs-12); color: var(--pp-neutral-600); }
+.pp-grid__col { position: relative; border-left: 1px solid var(--pp-neutral-150); }
+.pp-grid__col.is-weekend { background: var(--pp-neutral-100); }
+.pp-grid__hour.is-empty { color: var(--pp-neutral-500); }
+.pp-grid__line { position: absolute; left: 0; right: 0; height: 1px; background: var(--pp-border); pointer-events: none; }
+.pp-grid__free { position: absolute; top: 24px; left: 0; right: 0; text-align: center; color: var(--pp-text-muted); }
+
+/* ---------- Card de aula ---------- */
+.pp-lesson {
+  position: absolute; left: 2px; right: 2px; z-index: 2; overflow: hidden;
+  display: flex; flex-direction: column; gap: 9px; padding: 8px 10px 10px;
+  border-radius: var(--pp-radius-sm); border: 1px solid; color: var(--pp-text);
+  transition: box-shadow var(--pp-dur-fast), transform var(--pp-dur-fast);
+}
+.pp-lesson:hover { box-shadow: var(--pp-shadow-card-hover); transform: translateY(-1px); z-index: 4; }
+.pp-lesson:focus-within { z-index: 4; }
+.pp-lesson__hit { position: absolute; inset: 0; z-index: 0; border-radius: inherit; }
+.pp-lesson__hit:focus-visible { outline-offset: -3px; }
+.pp-lesson__head, .pp-lesson__rows { position: relative; z-index: 1; pointer-events: none; }
+.pp-lesson__rows .pp-iconbtn { pointer-events: auto; }
+.pp-lesson__meta { display: flex; align-items: center; gap: 5px; font-size: var(--pp-fs-10); line-height: 14px; color: var(--pp-neutral-600); }
+.pp-lesson__mark { color: var(--pp-icon-muted); }
+.pp-lesson__title { margin-top: 4px; font-size: var(--pp-fs-12); font-weight: var(--pp-fw-bold); line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-lesson__sub { font-size: var(--pp-fs-10); line-height: 14px; }
+.pp-lesson__rows { display: flex; flex-direction: column; gap: 5px; }
+
+.pp-lesson--realizada { background: var(--pp-neutral-150); border-color: var(--pp-neutral-275); }
+.pp-lesson--futura { background: var(--pp-white); border-color: var(--pp-brand-500); }
+.pp-lesson--agora { background: var(--pp-now); border-color: var(--pp-now); color: var(--pp-white); }
+.pp-lesson--agora .pp-lesson__meta { color: var(--pp-now-text); }
+.pp-lesson--agora .pp-lesson__mark { color: var(--pp-now-accent); }
+
+/* Layout largo (visão Dia) */
+.pp-lesson--summary { gap: 0; }
+.pp-lesson__school { display: flex; align-items: flex-start; gap: 5px; font-size: 10px; font-weight: 700; line-height: 13px; color: var(--pp-brand-900);
+  padding-bottom: 7px; margin-bottom: 7px; border-bottom: 1px solid rgba(63,65,56,.1); }
+.pp-lesson__school .pp-icon { margin-top: 1px; color: var(--pp-icon); }
+.pp-lesson--agora .pp-lesson__school { color: var(--pp-white); border-color: rgba(255,255,255,.3); }
+.pp-lesson--agora .pp-lesson__school .pp-icon { color: var(--pp-now-accent); }
+.pp-lesson__time { margin-top: 3px; font-size: 13px; font-weight: 700; line-height: 16px; }
+.pp-lesson__pend { width: 7px; height: 7px; border-radius: 50%; background: var(--pp-danger); margin-left: auto; }
+.pp-lesson--agora .pp-lesson__pend { box-shadow: 0 0 0 2px var(--pp-white); }
+
+/* Revelação dia a dia (ao escolher a escola): sobe 12px e aparece, coluna após coluna */
+@keyframes pp-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pp-grid__cards { position: absolute; inset: 0; }
+.is-revealing .pp-reveal { animation: pp-rise 360ms var(--pp-ease) both; animation-delay: calc(var(--i, 0) * 90ms); }
+
+/* Escolha da escola: agenda vazia escurecida + janela suspensa */
+.pp-agenda__stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pp-agenda__scrim { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 16px;
+  animation: pp-fade 200ms var(--pp-ease) both; }
+@keyframes pp-fade { from { opacity: 0; } to { opacity: 1; } }
+.pp-pickschool { width: min(360px, 100%); background: var(--pp-white); border-radius: var(--pp-radius-lg); box-shadow: var(--pp-shadow-pop); padding: 22px 22px 24px;
+  display: flex; flex-direction: column; gap: 12px; animation: pp-rise 260ms var(--pp-ease) both; }
+.pp-pickschool { position: relative; }
+.pp-pickschool__close { position: absolute; top: 10px; right: 10px; }
+.pp-pickschool__close svg { transform: rotate(45deg); }
+.pp-pickschool h2 { font-size: 16px; font-weight: 700; color: var(--pp-text); }
+.pp-pickschool p { font-size: 12px; color: var(--pp-text-muted); margin-top: -6px; }
+
+.pp-lesson--wide { flex-direction: row; align-items: center; gap: 20px; padding: 12px 16px; left: 8px; right: 8px; }
+.pp-lesson--wide .pp-lesson__head { width: 220px; flex: none; }
+.pp-lesson--wide .pp-lesson__rows { flex: 1; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.pp-lesson--wide .pp-status-row { flex: 1 1 150px; max-width: 220px; }
+.pp-lesson--wide .pp-lesson__title { font-size: 14px; }
+
+/* Linha de status */
+.pp-status-row { height: 28px; display: flex; align-items: center; padding: 0 5px 0 7px; background: var(--pp-white); border-radius: var(--pp-radius-xs); color: var(--pp-text); }
+.pp-status-row--bordered { box-shadow: inset 0 0 0 1px var(--pp-border-field); }
+.pp-status-row__icon { color: var(--pp-icon-muted); width: 18px; }
+.pp-status-row__label { margin-left: 7px; font-size: var(--pp-fs-11); }
+.pp-status-row__value { flex: 1; display: flex; justify-content: flex-end; align-items: center; padding-right: 6px; font-size: var(--pp-fs-12); }
+.pp-status-row .is-ok { color: var(--pp-success); }
+.pp-status-row .is-danger { color: var(--pp-danger); }
+
+/* ---------- Visão Mês ---------- */
+.pp-month { flex: 1; overflow: auto; display: flex; flex-direction: column; }
+.pp-month__head { display: grid; grid-template-columns: repeat(7, minmax(90px, 1fr)); border-bottom: 1px solid var(--pp-border); position: sticky; top: 0; background: var(--pp-white); z-index: 2; }
+.pp-month__head span { height: 40px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.pp-month__grid { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(90px, 1fr)); grid-auto-rows: minmax(104px, 1fr); }
+.pp-month__cell { border-right: 1px solid var(--pp-neutral-150); border-bottom: 1px solid var(--pp-neutral-150); padding: 6px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pp-month__cell.is-weekend { background: #fafaf8; }
+.pp-month__cell.is-out { background: #fbfbf9; }
+.pp-month__cell.is-out .pp-month__date { color: var(--pp-neutral-500); }
+.pp-month__date { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; height: 24px; min-width: 24px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+.pp-month__date:hover { background: var(--pp-brand-75); }
+.pp-month__cell.is-today .pp-month__date { background: var(--pp-brand-500); color: var(--pp-white); }
+.pp-month__chip { text-align: left; font-size: 10px; line-height: 1.2; padding: 3px 6px; border-radius: 4px; border: 1px solid; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
+.pp-month__chip--realizada { background: var(--pp-neutral-150); border-color: var(--pp-neutral-275); }
+.pp-month__chip--agora { background: var(--pp-now); border-color: var(--pp-now); color: var(--pp-white); }
+.pp-month__chip--futura { background: var(--pp-white); border-color: var(--pp-brand-500); }
+.pp-month__chip.has-pend { box-shadow: inset 3px 0 0 var(--pp-danger); }
+.pp-month__chip:hover { filter: brightness(.97); }
+.pp-month__more { text-align: left; font-size: 10px; color: var(--pp-brand-700); font-weight: 600; padding: 0 6px; }
+
+/* ---------- Visão Ano ---------- */
+.pp-year { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; padding: 16px; align-content: start; }
+.pp-year__month { border: 1px solid var(--pp-neutral-150); border-radius: var(--pp-radius-md); padding: 10px 12px 12px; background: var(--pp-white); }
+.pp-year__month.is-current { border-color: var(--pp-brand-400); box-shadow: 0 0 0 2px var(--pp-brand-75); }
+.pp-year__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.pp-year__name { font-size: 13px; font-weight: 700; color: var(--pp-text); padding: 2px 6px; margin-left: -6px; border-radius: 4px; }
+.pp-year__name:hover { background: var(--pp-brand-75); color: var(--pp-brand-700); }
+.pp-year__count { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--pp-text-muted); }
+.pp-year__pend { min-width: 18px; height: 16px; padding: 0 5px; border-radius: 8px; background: #ffe9e9; color: var(--pp-danger); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.pp-year__dow, .pp-year__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.pp-year__dow span { text-align: center; font-size: 9px; font-weight: 700; color: var(--pp-neutral-500); padding-bottom: 2px; }
+.pp-year__day { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 10px; color: var(--pp-neutral-500); border: 1px solid transparent; }
+.pp-year__day:not(.is-out):hover { background: var(--pp-brand-75); color: var(--pp-text); }
+.pp-year__day.is-realizada { background: var(--pp-neutral-150); border-color: var(--pp-neutral-275); color: var(--pp-text); }
+.pp-year__day.is-futura { background: var(--pp-white); border-color: var(--pp-brand-500); color: var(--pp-text); }
+.pp-year__day.is-agora { background: var(--pp-now); border-color: var(--pp-now); color: var(--pp-white); font-weight: 700; }
+.pp-year__day.is-today:not(.is-agora) { box-shadow: inset 0 0 0 2px var(--pp-now); color: var(--pp-text); font-weight: 700; }
+.pp-year__dot { position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--pp-danger); }
+.pp-agenda__legend .pp-dot { width: 8px; height: 8px; }
+
+@media (max-width: 760px) {
+  .pp-agenda__tools { width: 100%; }
+  .pp-datenav { flex: 1; }
+  .pp-datenav__label { flex: 1; min-width: 0; }
+  .pp-year { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+  .pp-year__month { padding: 8px; }
+  .pp-year__head { flex-wrap: wrap; gap: 2px 6px; }
+  .pp-year__dow, .pp-year__grid { gap: 2px; }
+  .pp-year__day { font-size: 9px; border-radius: 4px; }
+  .pp-lesson--wide { flex-direction: column; align-items: stretch; gap: 8px; }
+  .pp-lesson--wide .pp-lesson__head { width: auto; }
+}

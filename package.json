@@ -1,0 +1,9 @@
+{
+  "name": "portal-do-professor",
+  "private": true,
+  "description": "Protótipo navegável do Portal do Professor (Centi) e seu Design System",
+  "scripts": {
+    "install:all": "npm ci --prefix app && npm ci --prefix design-system",
+    "build": "npm run build --prefix app && DS_BASE=/design-system/ npm run build --prefix design-system && rm -rf dist && cp -R app/dist dist && cp -R design-system/dist dist/design-system"
+  }
+}

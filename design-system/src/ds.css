@@ -1,0 +1,80 @@
+/* Página de documentação do Design System */
+.pp-ds__section { background: var(--pp-white); border: 1px solid var(--pp-border); border-radius: var(--pp-radius-lg); padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 84px; }
+.pp-ds__section h2 { font-size: 16px; }
+.pp-ds__section h3 { font-size: 13px; color: var(--pp-neutral-800); margin-top: 6px; display: flex; align-items: center; gap: 8px; }
+.pp-ds__intro { color: var(--pp-text-muted); max-width: 760px; }
+.pp-ds__spec { font-size: 12px; color: var(--pp-text-muted); max-width: 520px; line-height: 1.5; }
+.pp-ds__derived { display: inline-flex; align-items: center; height: 16px; padding: 0 6px; border-radius: 3px; background: #fff4d6; color: #8a6400; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; vertical-align: middle; }
+.pp-ds__group { display: flex; flex-direction: column; gap: 8px; }
+.pp-ds__swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pp-swatch { display: flex; flex-direction: column; gap: 3px; padding: 8px; border: 1px solid var(--pp-border); border-radius: 8px; text-align: left; transition: border-color var(--pp-dur-fast); }
+.pp-swatch:hover { border-color: var(--pp-brand-500); }
+.pp-swatch__chip { height: 48px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); margin-bottom: 4px; }
+.pp-swatch b { font-size: 12px; }
+.pp-swatch code { align-self: flex-start; font-size: 10px; }
+.pp-swatch small { font-size: 11px; color: var(--pp-text-muted); }
+.pp-ds__type { border-collapse: collapse; width: 100%; }
+.pp-ds__type td { padding: 10px 8px; border-bottom: 1px solid var(--pp-neutral-150); vertical-align: middle; }
+.pp-ds__type td:first-child { width: 190px; color: var(--pp-text-muted); }
+.pp-ds__type td:nth-child(2) { width: 110px; }
+.pp-ds__row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.pp-ds__row--top { align-items: flex-start; }
+.pp-ds__demo { display: flex; flex-direction: column; gap: 10px; }
+.pp-ds__demo--center { align-items: center; min-width: 110px; text-align: center; }
+.pp-ds__demo--center .pp-ds__spec { text-align: center; }
+.pp-ds__radius { display: flex; flex-direction: column; gap: 4px; width: 170px; }
+.pp-ds__radius span { width: 64px; height: 44px; background: var(--pp-brand-75); border: 1px solid var(--pp-brand-500); }
+.pp-ds__radius b { font-size: 12px; }
+.pp-ds__radius small { color: var(--pp-text-muted); }
+.pp-ds__icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.pp-ds__icon { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--pp-neutral-150); border-radius: 8px; color: var(--pp-icon); }
+.pp-ds__icon code { font-size: 10px; background: none; padding: 0; }
+.pp-ds__navdemo { width: 230px; display: flex; flex-direction: column; padding: 8px 0; }
+.pp-ds__subdemo { width: 260px; flex: none; padding: 12px 0; border: 1px solid var(--pp-border); border-radius: 8px; background: var(--pp-white); overflow: hidden; }
+.pp-ds__yeardemo { height: 560px; display: flex; flex-direction: column; overflow: hidden; }
+.pp-ds__bardemo { overflow: hidden; }
+.pp-ds__cards { display: flex; gap: 18px; flex-wrap: wrap; padding: 10px; background: var(--pp-canvas); border-radius: 8px; }
+.pp-ds__carddemo { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.pp-ds__carddemo .pp-lesson { left: auto; right: auto; }
+.pp-ds__carddemo small { color: var(--pp-text-muted); }
+
+/* ---------- Estrutura do documento ---------- */
+.ds-doc { min-height: 100vh; display: grid; grid-template-columns: 220px 1fr; grid-template-rows: 64px 1fr; background: var(--pp-canvas); }
+.ds-doc__bar { grid-column: 1 / -1; position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: var(--pp-white); border-bottom: 1px solid var(--pp-border); }
+.ds-doc__mark { height: 28px; }
+.ds-doc__name { display: flex; flex-direction: column; line-height: 1.3; }
+.ds-doc__name b { font-size: 14px; }
+.ds-doc__name span { font-size: 11px; color: var(--pp-text-muted); }
+.ds-doc__spacer { flex: 1; }
+.ds-doc__bar a { text-decoration: none; }
+.ds-doc__nav { position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); overflow: auto; padding: 24px 12px; border-right: 1px solid var(--pp-border); background: var(--pp-white); }
+.ds-doc__nav a { display: block; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--pp-neutral-700); text-decoration: none; position: relative; }
+.ds-doc__nav a:hover { background: #f4fbe6; color: var(--pp-text); }
+.ds-doc__nav a.is-active { background: var(--pp-brand-100); color: var(--pp-brand-700); }
+.ds-doc__nav a.is-active::before { content: ''; position: absolute; left: 0; top: 9px; width: 3px; height: 18px; border-radius: 2px; background: var(--pp-brand-400); }
+.ds-doc__main { min-width: 0; padding: 28px 32px 48px; }
+.pp-ds { max-width: 1100px; display: flex; flex-direction: column; gap: 16px; }
+.pp-ds__hero h1 { font-size: 24px; line-height: 1.3; }
+.pp-ds__hero p { margin-top: 6px; max-width: 760px; color: var(--pp-text-muted); font-size: 13px; line-height: 1.5; }
+
+/* Marca */
+.pp-ds__brand { display: flex; gap: 16px; flex-wrap: wrap; }
+.pp-ds__brand figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.pp-ds__brand-box { width: 240px; height: 110px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--pp-border); border-radius: 8px; background: linear-gradient(180deg, var(--pp-white), #f6feef); }
+.pp-ds__brand figcaption { display: flex; flex-direction: column; }
+.pp-ds__brand figcaption small { color: var(--pp-text-muted); }
+
+/* Menu recolhido */
+.pp-ds__collapse-demo { display: flex; flex-direction: column; gap: 8px; }
+.pp-ds__collapse-demo small { color: var(--pp-text-muted); }
+.pp-ds__collapse-open { width: 260px; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px; border: 1px solid var(--pp-border); border-radius: 8px; background: var(--pp-white); }
+.pp-ds__collapse-closed { width: 72px; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 0; border: 1px solid var(--pp-border); border-radius: 8px; background: linear-gradient(180deg, var(--pp-white), #f6feef); }
+.pp-ds__collapse-active { width: 46px; height: 40px; border-radius: 8px; background: var(--pp-brand-100); display: flex; align-items: center; justify-content: center; }
+
+@media (max-width: 860px) {
+  .ds-doc { grid-template-columns: 1fr; }
+  .ds-doc__nav { display: none; }
+  .ds-doc__main { padding: 20px 16px 40px; }
+}
+
+.pp-ds__caption { display: block; margin: 6px 0 14px; color: var(--pp-text-muted); }

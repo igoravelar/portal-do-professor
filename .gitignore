@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vercel/
+.DS_Store
+*.log
+# Arquivos de referência (Figma, telas do portal atual): ficam só na máquina local
+_arquivos/

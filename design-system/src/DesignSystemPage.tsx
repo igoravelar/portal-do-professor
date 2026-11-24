@@ -1,0 +1,372 @@
+import { useMemo, useState, type ReactNode } from 'react';
+import { Icon } from '@portal/components/Icon';
+import { Button, IconButton, SearchField, Segmented, Select, Switch, TextField } from '@portal/components/controls';
+import { LessonCard, LessonSummaryCard, StatusRow } from '@portal/components/LessonCard';
+import { iconData, type IconName } from '@portal/lib/icons';
+import { addDays, gerarAulas, startOfWeek, statusDaAula, TODAY, type Aula } from '@portal/lib/agenda';
+import { AgendaBar, YearView } from '@portal/pages/AgendaPage';
+import { useToast } from '@portal/components/overlays';
+import logoPortal from '@portal/assets/logo-portal.svg';
+import logoSimbolo from '@portal/assets/logo-portal-simbolo.svg';
+import logoCenti from '@portal/assets/logo-centi.svg';
+
+export const SECOES: [string, string][] = [
+  ['marca', 'Marca'], ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['medidas', 'Raios e espaços'], ['icones', 'Ícones'],
+  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['feedback', 'Controles e feedback'],
+];
+
+const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }[] = [
+  { grupo: 'Marca · oliva / lima', nota: 'Cor primária: brand-600 (#9dbb1d). Usada em ícones, chevrons e realces.', itens: [
+    ['--pp-brand-900', '#5d6725', 'Logo (escuro)'], ['--pp-brand-700', '#8ba81d', 'Texto do menu ativo'], ['--pp-brand-600', '#9dbb1d', 'Primária · ícones'],
+    ['--pp-brand-500', '#a1c518', 'Botão sólido · aula futura'], ['--pp-brand-400', '#bbe851', 'Filete de destaque'], ['--pp-brand-300', '#cce851', 'Apoio'],
+    ['--pp-brand-200', '#c2e558', 'Borda em foco'], ['--pp-brand-100', '#efffd3', 'Fundo do menu ativo'], ['--pp-brand-75', '#f5ffd3', 'Botão-ícone suave'], ['--pp-brand-50', '#f7fdf1', 'Fundo do conteúdo'],
+  ] },
+  { grupo: 'Verdes de apoio', nota: 'Paleta da artboard Guidelines. Reservada para gráficos, selos e estados de sucesso.', itens: [
+    ['--pp-green-700', '#60a81d', ''], ['--pp-green-600', '#7cbb1d', ''], ['--pp-green-500', '#58bb44', ''], ['--pp-green-450', '#78d23d', ''],
+    ['--pp-green-400', '#8be851', ''], ['--pp-green-350', '#9be931', ''], ['--pp-green-300', '#c1ff1c', ''], ['--pp-green-100', '#dfffd3', ''],
+  ] },
+  { grupo: 'Neutros', itens: [
+    ['--pp-neutral-900', '#3f4138', 'Texto principal'], ['--pp-neutral-700', '#76796b', 'Texto do menu'], ['--pp-neutral-600', '#747474', 'Texto secundário'],
+    ['--pp-neutral-500', '#929487', 'Placeholder'], ['--pp-neutral-450', '#9b9e90', 'Ícone neutro'], ['--pp-neutral-300', '#d0d2c3', ''],
+    ['--pp-neutral-250', '#d5d6d2', 'Borda de campo'], ['--pp-neutral-200', '#e2e5db', 'Divisor / painel'], ['--pp-neutral-150', '#edf0e8', 'Aula realizada'], ['--pp-neutral-100', '#f6f6f6', 'Filtro · fim de semana'],
+  ] },
+  { grupo: 'Submenu (fenda)', nota: 'Propostos para o submenu aberto. Não existem no Figma.', itens: [
+    ['--pp-nav-slot', '#eef7dc', 'Fundo da fenda'], ['--pp-nav-slot-hover', '#e4f1c8', 'Subitem · hover'], ['--pp-nav-slot-active', '#d9eab0', 'Subitem ativo'],
+  ] },
+  { grupo: 'Semânticas', itens: [
+    ['--pp-success', '#5ed200', 'Concluído'], ['--pp-danger', '#fb2f2f', 'Pendente'], ['--pp-now', '#32c0a3', 'Aula agora'], ['--pp-now-text', '#95ffe9', 'Texto sobre "agora"'], ['--pp-now-accent', '#d2ff12', 'Marcador sobre "agora"'],
+  ] },
+];
+
+const TIPO: [string, string, number, number, string][] = [
+  ['Número do dia', '20', 20, 700, '14'],
+  ['Título da página', '16', 16, 700, 'Agenda'],
+  ['Menu / campo', '14', 14, 700, 'Planejamentos'],
+  ['Corpo pequeno', '12', 12, 400, 'Acompanhe toda a grade de aulas, lance presença e conteúdos.'],
+  ['Cabeçalho do calendário', '12', 12, 600, 'SEGUNDA'],
+  ['Título do card', '12', 12, 700, 'Matemática'],
+  ['Rótulo de status', '11', 11, 400, 'Plano:'],
+  ['Meta', '10', 10, 400, '2ª Aula | 07:50 · 5º ANO C'],
+  ['Legal', '9', 9, 400, '2026 © Centi Soluções.'],
+];
+
+function Section({ id, title, children, intro }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
+  return (
+    <section id={id} className="pp-ds__section">
+      <h2>{title}</h2>
+      {intro && <p className="pp-ds__intro">{intro}</p>}
+      {children}
+    </section>
+  );
+}
+const Derived = () => <span className="pp-ds__derived" title="Não existe no Figma. Proposto para completar o componente.">derivado</span>;
+const Spec = ({ children }: { children: ReactNode }) => <p className="pp-ds__spec">{children}</p>;
+
+export function DesignSystemPage() {
+  const toast = useToast();
+  const [sel, setSel] = useState<string | undefined>('5c');
+  const [txt, setTxt] = useState('');
+  const [filtro, setFiltro] = useState('');
+  const [sw, setSw] = useState(true);
+  const [seg, setSeg] = useState<'p' | 'f'>('p');
+  const [pressed, setPressed] = useState<'a' | 'b'>('b');
+  const [subAberto, setSubAberto] = useState(true);
+  const [subAtivo, setSubAtivo] = useState('grade');
+  const [ano, setAno] = useState(TODAY.getFullYear());
+  const aulasAno = useMemo(() => gerarAulas(new Date(ano, 0, 1), new Date(ano, 11, 31)), [ano]);
+  const pendAno = useMemo(() => aulasAno.reduce((n, a) => n + statusDaAula(a).pendencias, 0), [aulasAno]);
+  const s = startOfWeek(TODAY);
+  const exemplos = gerarAulas(addDays(s, 1), addDays(s, 4));
+  const pick = (dia: number, hora: string) => exemplos.find(a => new Date(a.data + 'T00:00').getDay() === dia && a.inicio === hora && a.turmaId === '5c')!;
+  const cards: [string, Aula][] = [['Realizada', pick(2, '07:50')], ['Realizada com pendências', pick(2, '07:00')], ['Agora', pick(4, '07:00')], ['Futura', pick(4, '07:50')]];
+  const open = (_: Aula, aba?: string) => toast(`Abriria o painel da aula${aba ? ` na aba “${aba}”` : ''}.`, 'info');
+
+  return (
+    <div className="pp-ds">
+      <header className="pp-ds__hero">
+        <h1>Design System</h1>
+        <p>Tokens e componentes do Portal do Professor, extraídos das artboards <b>Guidelines</b> e <b>Agenda1</b> do arquivo Portal Prof.fig. Os componentes desta página são os mesmos usados no Portal. Itens com o selo <Derived /> foram propostos para completar estados que ainda não existem no Figma.</p>
+      </header>
+
+      <Section id="marca" title="Marca">
+        <div className="pp-ds__brand">
+          <figure><div className="pp-ds__brand-box"><img src={logoPortal} alt="Portal do Professor, versão completa" style={{ height: 40 }} /></div><figcaption><b>Logo completo</b><small>Menu lateral aberto · altura 40px</small></figcaption></figure>
+          <figure><div className="pp-ds__brand-box"><img src={logoSimbolo} alt="Portal do Professor, símbolo" style={{ height: 30 }} /></div><figcaption><b>Símbolo</b><small>Menu lateral recolhido · altura 30px · favicon</small></figcaption></figure>
+          <figure><div className="pp-ds__brand-box"><img src={logoCenti} alt="Centi" style={{ height: 16 }} /></div><figcaption><b>Assinatura Centi</b><small>Rodapé · altura 16px</small></figcaption></figure>
+        </div>
+      </Section>
+
+      <Section id="cores" title="Cores">
+        {CORES.map(g => (
+          <div key={g.grupo} className="pp-ds__group">
+            <h3>{g.grupo}</h3>
+            {g.nota && <Spec>{g.nota}</Spec>}
+            <div className="pp-ds__swatches">
+              {g.itens.map(([tk, hex, uso]) => (
+                <button type="button" key={tk} className="pp-swatch" onClick={() => { navigator.clipboard?.writeText(`var(${tk})`); toast(`Copiado: var(${tk})`, 'info'); }} title="Clique para copiar o token">
+                  <span className="pp-swatch__chip" style={{ background: hex }} />
+                  <b>{hex}</b>
+                  <code>{tk}</code>
+                  {uso && <small>{uso}</small>}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </Section>
+
+      <Section id="tipografia" title="Tipografia" intro="Família única: Open Sans (400, 600, 700). Altura de linha 100% nos rótulos de interface; 1.4 em textos corridos.">
+        <table className="pp-ds__type">
+          <tbody>
+            {TIPO.map(([nome, tam, px, w, ex]) => (
+              <tr key={nome}><td>{nome}</td><td><code>{tam}px · {w}</code></td><td style={{ fontSize: px, fontWeight: w }}>{ex}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </Section>
+
+      <Section id="medidas" title="Raios, espaços e alturas">
+        <div className="pp-ds__row">
+          {[['xs', 4, 'Selects, botões-ícone, linhas de status'], ['sm', 6, 'Campos, card de aula'], ['md', 8, 'Item de menu'], ['lg', 10, 'Painéis']].map(([k, r, uso]) => (
+            <div key={k as string} className="pp-ds__radius"><span style={{ borderRadius: r as number }} /><b>--pp-radius-{k} · {r}px</b><small>{uso}</small></div>
+          ))}
+        </div>
+        <Spec>Espaçamento em base 4 (<code>--pp-space-1…8</code> = 4, 8, 12, 16, 20, 24, 32). Alturas: controles 34px, campos 40px, item de menu 46px, barra do topo 70px, menu lateral 260px (72px recolhido).</Spec>
+      </Section>
+
+      <Section id="icones" title="Ícones" intro="Vetores originais do Figma, monocromáticos (herdam a cor do texto). Tamanho base 14–16px.">
+        <div className="pp-ds__icons">
+          {(Object.keys(iconData) as IconName[]).map(n => (
+            <div key={n} className="pp-ds__icon"><Icon name={n} size={18} /><code>{n}</code></div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="campos" title="Campos de texto">
+        <div className="pp-ds__row pp-ds__row--top">
+          <div className="pp-ds__demo" style={{ width: 250 }}>
+            <TextField label="Título do Campo" value={txt} onChange={setTxt} />
+            <Spec>Altura 40 · raio 6 · borda <code>#c5c7c0</code>. Em foco: borda <code>brand-200</code> + anel externo de 3px <code>#f5ffd5</code>. Clique para ver o foco.</Spec>
+          </div>
+          <div className="pp-ds__demo" style={{ width: 250 }}>
+            <TextField label="Desabilitado" value="Somente leitura" onChange={() => {}} disabled />
+            <Spec>Desabilitado <Derived /></Spec>
+          </div>
+          <div className="pp-ds__demo" style={{ width: 229 }}>
+            <SearchField value={filtro} onChange={setFiltro} />
+            <Spec>Campo de filtro: fundo <code>neutral-100</code>, raio 6, ícone de busca. Ao digitar, o ícone vira “limpar”.</Spec>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="selects" title="Selects">
+        <div className="pp-ds__row pp-ds__row--top">
+          <div className="pp-ds__demo">
+            <Select label="Turma" accent icon="ctx-turma" placeholder="Selecione Turma..." width={203} value={sel} onChange={setSel}
+              options={[{ value: '5c', label: '5º ANO C - Matutino' }, { value: '5a', label: '5º ANO A - Matutino' }, { value: '8a', label: '8º ANO A - Vespertino' }]} />
+            <Spec>Contexto (com filete lima de 3px e ícone). Teclado: ↓ abre, ↑↓ navega, Enter escolhe, Esc fecha.</Spec>
+          </div>
+          <div className="pp-ds__demo">
+            <Select label="Disciplina" placeholder="Selecione a Disciplina..." width={200} value={undefined} onChange={() => {}} options={[{ value: 'mat', label: 'Matemática' }, { value: 'cie', label: 'Ciências' }]} />
+            <Spec>Simples, com placeholder (<code>#747474</code>).</Spec>
+          </div>
+          <div className="pp-ds__demo">
+            <Select label="Turma" accent icon="ctx-turma" placeholder="Selecione Turma..." width={203} value={undefined} onChange={() => {}} options={[]} disabled />
+            <Spec>Desabilitado até escolher o nível anterior <Derived /></Spec>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="botoes" title="Botões">
+        <h3>Botões-ícone (Figma)</h3>
+        <div className="pp-ds__row">
+          <div className="pp-ds__demo pp-ds__demo--center"><IconButton variant="solid" icon="swap" label="Trocar turma" /><Spec>Sólido 34px</Spec></div>
+          <div className="pp-ds__demo pp-ds__demo--center"><IconButton variant="soft" shape="round" icon="bell" label="Notificações" badge /><Spec>Suave redondo + aviso</Spec></div>
+          <div className="pp-ds__demo pp-ds__demo--center"><IconButton variant="soft" shape="round" icon="dots" label="Mais" /><Spec>Mais opções</Spec></div>
+          <div className="pp-ds__demo pp-ds__demo--center">
+            <div className="pp-toggle-pair">
+              <IconButton variant="toggle" icon="home" label="Uma escola" pressed={pressed === 'a'} disabled={pressed === 'a'} onClick={() => setPressed('a')} className="pp-toggle-pair__a" />
+              <IconButton variant="toggle" icon="home-user" label="Várias escolas" pressed={pressed === 'b'} disabled={pressed === 'b'} onClick={() => setPressed('b')} className="pp-toggle-pair__b" />
+            </div>
+            <Spec>Par de alternância: <b>cinza</b> = opção marcada (desabilitada); <b>verde-claro</b> = disponível para clique</Spec>
+          </div>
+          <div className="pp-ds__demo pp-ds__demo--center"><span style={{ display: 'flex', gap: 8 }}><IconButton variant="mini" icon="pencil" label="Editar" /><IconButton variant="mini" icon="plus" label="Adicionar" /></span><Spec>Mini 18px (ação da linha)</Spec></div>
+        </div>
+        <h3>Botões com texto <Derived /></h3>
+        <div className="pp-ds__row">
+          <Button>Salvar chamada</Button>
+          <Button variant="secondary">Ir para o plano</Button>
+          <Button variant="ghost">Cancelar</Button>
+          <Button variant="danger">Excluir</Button>
+          <Button disabled>Desabilitado</Button>
+          <Button size="sm" variant="secondary">Pequeno</Button>
+        </div>
+        <Spec>Derivados do botão sólido do Figma: altura 40 (36 no pequeno), raio 6, Open Sans Bold 14.</Spec>
+      </Section>
+
+      <Section id="menu" title="Menu lateral">
+        <div className="pp-ds__row pp-ds__row--top">
+          <div className="pp-ds__navdemo">
+            <button type="button" className="pp-nav__item"><Icon name="nav-planejamentos" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Planejamentos</span></button>
+            <button type="button" className="pp-nav__item is-active"><Icon name="nav-agenda" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Agenda</span></button>
+            <button type="button" className="pp-nav__item is-parent-open"><Icon name="nav-avaliacoes" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Avaliações</span><Icon name="chevron-down" size={9} className="pp-nav__chev is-open" /></button>
+          </div>
+          <Spec>Item: 46px, raio 8, texto Bold 14 <code>neutral-700</code>, ícone <code>brand-600</code>. Ativo: fundo <code>brand-100</code>, filete de 4×20px <code>brand-400</code>, texto <code>brand-700</code>. Grupo aberto: mesmo fundo, seta girada. Passe o mouse para ver o hover <Derived />.</Spec>
+        </div>
+        <h3>Submenu em fenda <Derived /></h3>
+        <div className="pp-ds__row pp-ds__row--top">
+          <div className="pp-ds__subdemo">
+            <ul className="pp-nav">
+              <li>
+                <button type="button" className={`pp-nav__item ${subAberto ? 'is-parent-open' : 'is-active'}`} aria-expanded={subAberto} onClick={() => setSubAberto(o => !o)}>
+                  <Icon name="nav-avaliacoes" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Avaliações</span>
+                  <Icon name="chevron-down" size={9} className={`pp-nav__chev ${subAberto ? 'is-open' : ''}`} />
+                </button>
+                <div className={`pp-nav__slot ${subAberto ? 'is-open' : ''}`} aria-hidden={!subAberto}>
+                  <div className="pp-nav__slot-inner">
+                    <ul className="pp-nav__sub" aria-label="Submenu Avaliações">
+                      {[['notas', 'Notas e conceitos'], ['grade', 'Grade de notas'], ['antropometria', 'Antropometria']].map(([k, l]) => (
+                        <li key={k}><button type="button" tabIndex={subAberto ? undefined : -1} className={`pp-nav__subitem ${subAtivo === k ? 'is-active' : ''}`} onClick={() => setSubAtivo(k)}>{l}</button></li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </li>
+              <li><button type="button" className="pp-nav__item"><Icon name="nav-relatorios" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Relatórios</span></button></li>
+            </ul>
+          </div>
+          <Spec>
+            Clique em <b>Avaliações</b> para abrir e fechar. O submenu abre uma <b>fenda</b> entre o item-pai e o seguinte: faixa <code>nav-slot</code> de borda a borda do menu, sem sombra.
+            Uma linha vertical de 2px <code>brand-400</code>, alinhada ao centro do ícone do pai, fica recuada 18px do topo e da base da fenda.
+            Subitens: 38px, Semibold 13, texto alinhado aos títulos do menu; hover <code>nav-slot-hover</code>, ativo <code>nav-slot-active</code> com texto <code>brand-900</code> (a linha passa por cima do destaque).
+            Animação: altura e opacidade em <code>--pp-dur-slow</code> (280ms) com <code>--pp-ease</code>; a seta gira junto. Com “reduzir movimento” ativo, abre sem animação. Fechado, os subitens saem da ordem do Tab.
+          </Spec>
+        </div>
+        <h3>Recolher e expandir</h3>
+        <div className="pp-ds__row pp-ds__row--top">
+          <div className="pp-ds__collapse-demo">
+            <div className="pp-ds__collapse-open">
+              <img src={logoPortal} alt="" style={{ height: 40 }} />
+              <IconButton variant="plain" icon="sidebar-collapse" iconSize={20} label="Recolher menu" className="pp-sidebar__collapse" />
+            </div>
+            <small>Aberto · 260px</small>
+          </div>
+          <div className="pp-ds__collapse-demo">
+            <div className="pp-ds__collapse-closed">
+              <img src={logoSimbolo} alt="" style={{ height: 30 }} />
+              <IconButton variant="plain" icon="sidebar-collapse" iconSize={20} label="Expandir menu" className="pp-sidebar__collapse is-expand" />
+              <Icon name="nav-inicio" size={16} className="pp-nav__icon" />
+              <span className="pp-ds__collapse-active"><Icon name="nav-agenda" size={16} className="pp-nav__icon" /></span>
+              <Icon name="nav-planejamentos" size={16} className="pp-nav__icon" />
+            </div>
+            <small>Recolhido · 72px</small>
+          </div>
+          <Spec>O ícone <code>sidebar-collapse</code> (20px, de <code>_arquivos/ico-recolher-menu.svg</code>) fica ao lado do logo. Recolhido, o logo vira o símbolo, o ícone é espelhado (seta para a direita) e desce para o lugar do campo de filtro. Os itens mostram só o ícone, com o nome no tooltip.</Spec>
+        </div>
+      </Section>
+
+      <Section id="aula" title="Card de aula" intro="Componente central da Agenda. A posição vertical e a altura seguem o horário (3,4px por minuto; 50 min = 170px). A grade vai das 06:00 às 23:00; horas sem nenhuma aula na semana ficam compactas (80px, menos da metade de 204px).">
+        <div className="pp-ds__cards">
+          {cards.map(([nome, a]) => a && (
+            <div key={nome} className="pp-ds__carddemo">
+              <LessonCard aula={a} onOpen={open} style={{ position: 'relative', height: 170, width: 144 }} />
+              <small>{nome}</small>
+            </div>
+          ))}
+        </div>
+        <Spec><b>Realizada</b>: fundo <code>neutral-150</code>, borda <code>neutral-275</code>. <b>Agora</b>: fundo <code>now</code> (#32c0a3), textos claros. <b>Futura</b>: fundo branco, borda <code>brand-500</code>, linhas com borda.</Spec>
+        <h3>Linha de status</h3>
+        <div className="pp-ds__row" style={{ maxWidth: 560 }}>
+          <div style={{ width: 124 }}><StatusRow icon="row-plano" label="Plano:" acao="plano" status={{ estado: 'ok', acao: 'editar' }} onAction={() => {}} /></div>
+          <div style={{ width: 124 }}><StatusRow icon="row-conteudo" label="Cont.:" acao="conteúdo" status={{ estado: 'pendente', acao: 'adicionar' }} onAction={() => {}} /></div>
+          <div style={{ width: 124 }}><StatusRow icon="row-faltas" label="Faltas:" acao="chamada" status={{ estado: 'ok', valor: '04', acao: 'editar' }} onAction={() => {}} /></div>
+          <div style={{ width: 124 }}><StatusRow icon="row-faltas" label="Faltas:" acao="chamada" status={{ estado: 'pendente', valor: '00', acao: 'adicionar' }} onAction={() => {}} /></div>
+          <div style={{ width: 124 }}><StatusRow icon="row-conteudo" label="Cont.:" acao="conteúdo" bordered status={{ estado: 'vazio', acao: 'adicionar' }} onAction={() => {}} /></div>
+        </div>
+        <Spec>✓ verde = concluído · ? vermelho = pendente · número verde = chamada feita (quantidade de faltas) · “00” vermelho = chamada não feita · lápis = editar · + = lançar.</Spec>
+      </Section>
+
+      <Section id="visoes" title="Visões da agenda" intro="A agenda tem três visões: Semana (padrão), Mês e Ano. Não há visão Dia.">
+        <h3>Uma escola × várias escolas</h3>
+        <div className="pp-ds__cards">
+          {cards.slice(1).map(([nome, a]) => a && (
+            <div key={nome} className="pp-ds__carddemo">
+              <LessonSummaryCard aula={a} onOpen={open} style={{ position: 'relative', height: 170, width: 144 }} />
+              <small>{nome}</small>
+            </div>
+          ))}
+        </div>
+        <Spec>
+          <b>Várias escolas</b> (casa com pessoa, padrão): mostra as aulas de todas as escolas do professor em <b>cards resumidos</b>: escola, nº da aula, início – fim, disciplina e turma. Mesmas cores de estado; ponto vermelho = pendência. Clicar abre o painel da aula.
+          <br /><b>Uma escola</b> (casa): antes de mostrar as aulas, a agenda fica vazia sob um véu preto 50% com a janela suspensa <b>“Escolha a escola:”</b> (select de uma escola só). Escolhida a escola, a janela some e as aulas aparecem em <b>cards completos</b> dia após dia, subindo 12px com fade (360ms, 90ms entre colunas). A escola escolhida também preenche o seletor do topo, e vice-versa. No rodapé, a escola aparece numa <b>badge verde-clara</b> (fundo <code>brand-75</code>, contorno <code>brand-500</code>, texto e ícone <code>brand-600</code>, como o botão de alternância) com o ícone de troca (⇄) à direita do nome; clicar nela reabre a janela para trocar de escola (fecha com ×, Esc ou clique fora).
+        </Spec>
+        <h3>Ano <Derived /></h3>
+        <div className="pp-ds__row" style={{ marginBottom: 10 }}>
+          <div className="pp-datenav" role="group" aria-label="Ano do exemplo">
+            <button type="button" className="pp-datenav__btn" aria-label="Ano anterior" onClick={() => setAno(a => a - 1)}>‹</button>
+            <span className="pp-datenav__label">Ano de {ano}</span>
+            <button type="button" className="pp-datenav__btn" aria-label="Próximo ano" onClick={() => setAno(a => a + 1)}>›</button>
+          </div>
+        </div>
+        <div className="pp-panel pp-ds__yeardemo">
+          <YearView year={ano} aulas={aulasAno}
+            onPickDay={d => toast(`Abriria a semana de ${d.toLocaleDateString('pt-BR')}.`, 'info')}
+            onPickMonth={d => toast(`Abriria a visão Mês de ${d.toLocaleDateString('pt-BR', { month: 'long' })}.`, 'info')} />
+          <AgendaBar tag="Todas as minhas turmas" aulas={aulasAno.length} pendencias={pendAno} comPendencia />
+        </div>
+        <Spec>
+          12 meses em miniatura (grade automática, mínimo 232px por mês; 2 por linha no celular). Cada dia com aula usa as cores da legenda:
+          <b> realizada</b> <code>neutral-150</code>, <b>hoje / agora</b> <code>now</code>, <b>próxima</b> borda <code>brand-500</code>. Ponto vermelho de 5px = dia com pendência.
+          Cabeçalho do mês: nome (abre a visão Mês), total de aulas e contador de pendências. O mês atual tem borda <code>brand-400</code>.
+          Clicar num dia abre a <b>semana</b> daquele dia. As setas da navegação avançam de ano em ano.
+        </Spec>
+        <h3>Barra de rodapé da agenda</h3>
+        <div className="pp-panel pp-ds__bardemo">
+          <AgendaBar tag="Todas as minhas escolas" aulas={17} pendencias={11} comPendencia />
+        </div>
+        <small className="pp-ds__caption">Várias escolas</small>
+        <div className="pp-panel pp-ds__bardemo">
+          <AgendaBar tag="EM Monteiro Lobato" aulas={15} pendencias={10} comPendencia={false} onTrocarEscola={() => toast('Abriria a janela “Escolha a escola:” para trocar de escola.', 'info')} />
+        </div>
+        <small className="pp-ds__caption">Uma escola · com a badge da escola</small>
+        <Spec>
+          Sempre fixa no rodapé do painel da agenda, em qualquer visão (Semana, Mês, Ano) e estado (várias escolas, uma escola ou nenhuma escola escolhida); o conteúdo rola acima dela. Fundo branco, filete superior <code>neutral-200</code>, mínimo 48px.
+          Esquerda: tag do escopo, total de aulas e pendências (ou “Tudo em dia”). Direita: <b>Legenda:</b> seguida das cores; o item “Com pendência” aparece nas visões Mês e Ano e na Semana em “várias escolas” (onde o card resumido usa o ponto vermelho).
+          No celular, a legenda desce para a linha de baixo.
+        </Spec>
+        <h3>Badge da escola</h3>
+        <div className="pp-ds__row pp-ds__row--top">
+          <div className="pp-ds__demo pp-ds__demo--center">
+            <button type="button" className="pp-tag pp-tag--escola" onClick={() => toast('Abriria a janela “Escolha a escola:” para trocar de escola.', 'info')}>EM Monteiro Lobato<Icon name="swap" size={11} /></button>
+            <Spec>Padrão · passe o mouse para o hover</Spec>
+          </div>
+          <div className="pp-ds__demo pp-ds__demo--center">
+            <div className="pp-toggle-pair">
+              <IconButton variant="toggle" icon="home" label="Uma escola" pressed disabled className="pp-toggle-pair__a" />
+              <IconButton variant="toggle" icon="home-user" label="Várias escolas" className="pp-toggle-pair__b" />
+            </div>
+            <Spec>Referência de cor (botão disponível)</Spec>
+          </div>
+          <Spec>
+            Aparece só no modo <b>uma escola</b>, no início da barra de rodapé, no lugar da tag de escopo. Altura 22px, raio 11px (pílula), Bold 11.
+            Fundo <code>brand-75</code>, contorno <code>brand-500</code>, texto e ícone <code>brand-600</code> — o mesmo tratamento do botão de alternância disponível.
+            Hover: fundo <code>brand-100</code>, texto <code>brand-700</code>. Ícone <code>swap</code> (⇄, 11px) à direita do nome; “Escola Municipal” vira “EM”.
+            Clique: abre a janela <b>“Escolha a escola:”</b> sobre a agenda escurecida (preto 50%), com a escola atual já selecionada; fecha com ×, Esc ou clique fora. Escolher outra escola revela as aulas dia a dia.
+          </Spec>
+        </div>
+      </Section>
+
+      <Section id="feedback" title="Controles e feedback">
+        <div className="pp-ds__row">
+          <Switch label="Conteúdo ministrado" checked={sw} onChange={setSw} />
+          <Segmented label="Frequência" value={seg} onChange={setSeg} options={[{ value: 'p', label: 'Presente' }, { value: 'f', label: 'Faltou', tone: 'danger' }]} />
+          <span className="pp-tag pp-tag--ok">Tudo em dia</span>
+          <span className="pp-tag pp-tag--danger">3 pendências</span>
+          <span className="pp-chip pp-chip--agora">Aula em andamento</span>
+          <Button variant="secondary" onClick={() => toast('Exemplo de confirmação.')}>Mostrar toast</Button>
+        </div>
+        <Spec>Switch, seletor Presente/Faltou, tags, chips e toast <Derived /> — usados no painel da aula.</Spec>
+      </Section>
+    </div>
+  );
+}

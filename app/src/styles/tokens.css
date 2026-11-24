@@ -1,0 +1,126 @@
+/* =====================================================================
+   Portal do Professor — Design Tokens
+   Fonte: _arquivos/Portal Prof.fig (artboards "Guidelines" e "Agenda1").
+   Valores marcados com [derivado] não existem no Figma: foram propostos
+   para completar estados (hover, botões de ação, feedback) e devem ser
+   validados no design.
+   ===================================================================== */
+:root {
+  /* ---------- Cores · Marca (oliva / lima) ---------- */
+  --pp-brand-900: #5d6725; /* logo, parte escura */
+  --pp-brand-700: #8ba81d; /* texto ativo do menu */
+  --pp-brand-600: #9dbb1d; /* ícones, chevrons — cor primária da marca */
+  --pp-brand-500: #a1c518; /* botão "trocar", borda da aula futura */
+  --pp-brand-400: #bbe851; /* filete de destaque (menu ativo, selects) */
+  --pp-brand-300: #cce851;
+  --pp-brand-200: #c2e558; /* borda do campo em foco */
+  --pp-brand-100: #efffd3; /* fundo do item de menu ativo */
+  --pp-brand-75:  #f5ffd3; /* fundo de botões-ícone suaves */
+  --pp-brand-50:  #f7fdf1; /* fundo da área de conteúdo */
+  --pp-nav-slot: #eef7dc;        /* [derivado] fenda do submenu */
+  --pp-nav-slot-hover: #e4f1c8;  /* [derivado] hover de subitem */
+  --pp-nav-slot-active: #d9eab0; /* [derivado] subitem ativo */
+
+  /* ---------- Cores · Verdes de apoio (paleta Guidelines) ---------- */
+  --pp-green-700: #60a81d;
+  --pp-green-600: #7cbb1d;
+  --pp-green-500: #58bb44;
+  --pp-green-450: #78d23d;
+  --pp-green-400: #8be851;
+  --pp-green-350: #9be931;
+  --pp-green-300: #c1ff1c;
+  --pp-green-100: #dfffd3;
+
+  /* ---------- Cores · Neutros ---------- */
+  --pp-neutral-900: #3f4138; /* texto principal */
+  --pp-neutral-800: #4d4f45; /* nome do usuário */
+  --pp-neutral-700: #76796b; /* texto do menu */
+  --pp-neutral-600: #747474; /* texto secundário, placeholder de select */
+  --pp-neutral-550: #878f7f; /* rodapé, e-mail */
+  --pp-neutral-500: #929487; /* placeholder de campo */
+  --pp-neutral-450: #9b9e90; /* ícones neutros */
+  --pp-neutral-300: #d0d2c3;
+  --pp-neutral-275: #cdd1bc; /* borda da aula realizada */
+  --pp-neutral-250: #d5d6d2; /* borda de campos e selects */
+  --pp-neutral-200: #e2e5db; /* divisores e bordas de painel */
+  --pp-neutral-150: #edf0e8; /* fundo da aula realizada */
+  --pp-neutral-125: #f1f2ed; /* botão-ícone inativo */
+  --pp-neutral-100: #f6f6f6; /* campo de filtro, colunas de fim de semana */
+  --pp-white: #ffffff;
+
+  /* ---------- Cores · Semânticas ---------- */
+  --pp-success: #5ed200;      /* concluído (✓, faltas lançadas) */
+  --pp-danger: #fb2f2f;       /* pendente (?, chamada não feita) */
+  --pp-danger-bg: #fff0f0;    /* [derivado] */
+  --pp-now: #32c0a3;          /* aula em andamento */
+  --pp-now-text: #95ffe9;     /* texto secundário sobre a aula em andamento */
+  --pp-now-accent: #d2ff12;   /* marcador sobre a aula em andamento */
+  --pp-institution-bg: #eaffd9;
+  --pp-institution-border: #d7e8c9;
+  --pp-institution-text: #69765f;
+
+  /* ---------- Aliases de uso ---------- */
+  --pp-text: var(--pp-neutral-900);
+  --pp-text-muted: var(--pp-neutral-600);
+  --pp-text-subtle: var(--pp-neutral-550);
+  --pp-border: var(--pp-neutral-200);
+  --pp-border-field: var(--pp-neutral-250);
+  --pp-surface: var(--pp-white);
+  --pp-canvas: var(--pp-brand-50);
+  --pp-icon: var(--pp-brand-600);
+  --pp-icon-muted: var(--pp-neutral-450);
+
+  /* ---------- Tipografia ---------- */
+  --pp-font: 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pp-fw-regular: 400;
+  --pp-fw-semibold: 600;
+  --pp-fw-bold: 700;
+  --pp-fs-9: 9px;    /* legal / rodapé */
+  --pp-fs-10: 10px;  /* meta (horário da aula, turma, e-mail) */
+  --pp-fs-11: 11px;  /* rótulos das linhas de status */
+  --pp-fs-12: 12px;  /* corpo pequeno, selects, cabeçalho do calendário */
+  --pp-fs-14: 14px;  /* menu, campos */
+  --pp-fs-16: 16px;  /* título da página */
+  --pp-fs-20: 20px;  /* número do dia */
+  --pp-lh-tight: 1;
+  --pp-lh-body: 1.4;
+
+  /* ---------- Raios ---------- */
+  --pp-radius-xs: 4px;  /* selects, botões-ícone quadrados, linhas de status */
+  --pp-radius-sm: 6px;  /* campos de texto, cards de aula */
+  --pp-radius-md: 8px;  /* item de menu */
+  --pp-radius-lg: 10px; /* painéis */
+  --pp-radius-full: 999px;
+
+  /* ---------- Espaçamento (base 4) ---------- */
+  --pp-space-1: 4px;
+  --pp-space-2: 8px;
+  --pp-space-3: 12px;
+  --pp-space-4: 16px;
+  --pp-space-5: 20px;
+  --pp-space-6: 24px;
+  --pp-space-8: 32px;
+
+  /* ---------- Dimensões ---------- */
+  --pp-sidebar-w: 260px;
+  --pp-sidebar-w-collapsed: 72px;
+  --pp-topbar-h: 70px;
+  --pp-control-h: 34px;   /* selects e botões-ícone */
+  --pp-field-h: 40px;     /* campos de texto */
+  --pp-accent-bar: 3px;   /* filete à esquerda dos selects de contexto */
+
+  /* ---------- Foco e elevação ---------- */
+  --pp-focus-ring: 0 0 0 3px #f5ffd5;
+  --pp-focus-border: var(--pp-brand-200);
+  --pp-shadow-pop: 0 8px 24px rgba(63, 65, 56, 0.14), 0 1px 3px rgba(63, 65, 56, 0.08); /* [derivado] */
+  --pp-shadow-card-hover: 0 4px 12px rgba(63, 65, 56, 0.12); /* [derivado] */
+
+  /* ---------- Movimento ---------- */
+  --pp-ease: cubic-bezier(0.2, 0, 0, 1);
+  --pp-dur-fast: 120ms;
+  --pp-dur: 200ms;
+  --pp-dur-slow: 280ms; /* [derivado] abrir/fechar submenu */
+
+  /* ---------- Agenda ---------- */
+  --pp-agenda-px-per-min: 3.4; /* 50 min de aula = 170px, como no Figma */
+}
