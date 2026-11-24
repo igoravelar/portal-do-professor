@@ -119,11 +119,11 @@ function UserCard({ collapsed }: { collapsed: boolean }) {
         </div>
         {open && (
           <div ref={pop} className="pp-menu pp-menu--up" role="menu">
-            <button role="menuitem" type="button" onClick={() => setOpen(false)}>Meus dados</button>
-            <button role="menuitem" type="button" onClick={() => setOpen(false)}>Alterar senha</button>
-            <button role="menuitem" type="button" onClick={() => setOpen(false)}>Tutoriais</button>
+            <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-dados" size={16} />Meus dados</button>
+            <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-senha" size={16} />Alterar senha</button>
+            <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-tutoriais" size={16} />Tutoriais</button>
             <hr />
-            <button role="menuitem" type="button" className="is-danger" onClick={() => setOpen(false)}>Sair</button>
+            <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-sair" size={16} />Sair</button>
           </div>
         )}
       </div>

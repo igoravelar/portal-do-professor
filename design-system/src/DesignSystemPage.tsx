@@ -309,7 +309,13 @@ export function DesignSystemPage() {
         </div>
         <Spec>
           <b>Várias escolas</b> (casa com pessoa, padrão): mostra as aulas de todas as escolas do professor em <b>cards resumidos</b>: escola, nº da aula, início – fim, disciplina e turma. Mesmas cores de estado; ponto vermelho = pendência. Clicar abre o painel da aula.
-          <br /><b>Uma escola</b> (casa): antes de mostrar as aulas, a agenda fica vazia sob um véu preto 50% com a janela suspensa <b>“Escolha a escola:”</b> (select de uma escola só). Escolhida a escola, a janela some e as aulas aparecem em <b>cards completos</b> dia após dia, subindo 12px com fade (360ms, 90ms entre colunas). A escola escolhida também preenche o seletor do topo, e vice-versa. No rodapé, a escola aparece numa <b>badge verde-clara</b> (fundo <code>brand-75</code>, contorno <code>brand-500</code>, texto e ícone <code>brand-600</code>, como o botão de alternância) com o ícone de troca (⇄) à direita do nome; clicar nela reabre a janela para trocar de escola (fecha com ×, Esc ou clique fora).
+          <br /><b>Uma escola</b> (casa): antes de mostrar as aulas, a agenda fica vazia sob um véu preto 50% com a janela suspensa <b>“Escolha a escola:”</b> (select de uma escola só). Escolhida a escola, a janela some e as aulas aparecem em <b>cards completos</b> dia após dia, subindo 12px com fade (360ms, 90ms entre colunas). A mesma montagem acontece ao voltar para <b>várias escolas</b>. A escola escolhida também preenche o seletor do topo, e vice-versa. No rodapé, a escola aparece numa <b>badge verde-clara</b> (fundo <code>brand-75</code>, contorno <code>brand-500</code>, texto e ícone <code>brand-600</code>, como o botão de alternância) com o ícone de troca (⇄) à direita do nome; clicar nela reabre a janela para trocar de escola (fecha com ×, Esc ou clique fora).
+        </Spec>
+        <h3>Mês</h3>
+        <Spec>
+          Cada aula vira um chip com início e turma, nas cores de estado. <b>Pendência</b>: filete vermelho de 3px no lado <b>direito</b> do chip (e ponto vermelho ao lado do número do dia).
+          <b> Tooltip</b> <Derived /> ao passar o mouse (ou focar com o teclado): escola, nº da aula, início – fim, selo do estado (Realizada / Agora / Próxima), disciplina, turma e turno, situação de Plano, Conteúdo e Faltas, e o total de pendências.
+          272px de largura, fundo branco, sombra <code>shadow-pop</code>; abre abaixo do chip, ou acima quando não cabe. Clicar no chip abre o painel da aula.
         </Spec>
         <h3>Ano <Derived /></h3>
         <div className="pp-ds__row" style={{ marginBottom: 10 }}>

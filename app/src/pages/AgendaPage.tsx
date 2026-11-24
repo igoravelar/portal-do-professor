@@ -5,7 +5,7 @@ import { LessonCard, LessonSummaryCard, type AbaAula } from '../components/Lesso
 import type { Contexto } from '../components/layout';
 import { disciplinas, turmas, unidades } from '../data/mock';
 import {
-  DIAS, DIAS_CURTOS, MESES, TODAY, addDays, fromISO, minutes, sameDay, startOfWeek, statusDaAula, toISO, turmaDe, type Aula,
+  DIAS, DIAS_CURTOS, MESES, TODAY, addDays, disciplinaDe, fromISO, minutes, sameDay, startOfWeek, statusDaAula, toISO, turmaDe, unidadeDe, type Aula,
 } from '../lib/agenda';
 
 type Visao = 'semana' | 'mes' | 'ano';
@@ -120,7 +120,7 @@ export function AgendaPage({ aulasEntre, ctx, setCtx, onOpen }: Props) {
             <IconButton variant="toggle" icon="home" label={escolaSel ? `Uma escola (${escolaSel.nome})` : 'Uma escola'} pressed={escopo === 'uma'} disabled={escopo === 'uma'}
               onClick={() => { setEscopo('uma'); if (ctx.unidadeId) revelar(); }} className="pp-toggle-pair__a" />
             <IconButton variant="toggle" icon="home-user" label="Várias escolas" pressed={escopo === 'varias'} disabled={escopo === 'varias'}
-              onClick={() => setEscopo('varias')} className="pp-toggle-pair__b" />
+              onClick={() => { setEscopo('varias'); revelar(); }} className="pp-toggle-pair__b" />
           </div>
         </div>
       </div>
@@ -242,8 +242,11 @@ function TimeGrid({ days, aulas, onOpen, resumido }: { days: Date[]; aulas: Aula
 /* --------------------------------------------------------- MonthView */
 function MonthView({ ref0, start, aulas, onOpen, onPickDay }: { ref0: Date; start: Date; aulas: Aula[]; onOpen: Props['onOpen']; onPickDay: (d: Date) => void }) {
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  const [tip, setTip] = useState<{ aula: Aula; rect: DOMRect } | null>(null);
+  const mostrar = (aula: Aula) => (e: { currentTarget: HTMLElement }) => setTip({ aula, rect: e.currentTarget.getBoundingClientRect() });
   return (
-    <div className="pp-month">
+    <div className="pp-month" onScroll={() => setTip(null)}>
+      {tip && <AulaTooltip aula={tip.aula} rect={tip.rect} />}
       <div className="pp-month__head">{DIAS_CURTOS.map(d => <span key={d}>{d}</span>)}</div>
       <div className="pp-month__grid">
         {days.map((d, i) => {
@@ -259,7 +262,9 @@ function MonthView({ ref0, start, aulas, onOpen, onPickDay }: { ref0: Date; star
               {list.slice(0, 4).map(a => {
                 const st = statusDaAula(a);
                 return (
-                  <button key={a.id} type="button" className={`pp-month__chip pp-month__chip--${st.tempo} ${st.pendencias ? 'has-pend' : ''}`} onClick={() => onOpen(a)}>
+                  <button key={a.id} type="button" className={`pp-month__chip pp-month__chip--${st.tempo} ${st.pendencias ? 'has-pend' : ''}`} onClick={() => { setTip(null); onOpen(a); }}
+                    onMouseEnter={mostrar(a)} onMouseLeave={() => setTip(null)} onFocus={mostrar(a)} onBlur={() => setTip(null)}
+                    aria-label={`${a.ordem}ª aula, ${a.inicio} às ${a.fim}, ${disciplinaDe(a).nome}, ${turmaDe(a).nome}${st.pendencias ? `, ${st.pendencias} pendência(s)` : ''}. Abrir a aula.`}>
                     <b>{a.inicio}</b> {turmaDe(a).nome.replace('º ANO ', 'º ')}
                   </button>
                 );
@@ -269,6 +274,35 @@ function MonthView({ ref0, start, aulas, onOpen, onPickDay }: { ref0: Date; star
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------- AulaTooltip */
+const TEMPO_LABEL = { realizada: 'Realizada', agora: 'Agora', futura: 'Próxima' } as const;
+
+/** Tooltip da visão Mês: resumo da aula ao passar o mouse (ou focar) no chip. */
+function AulaTooltip({ aula, rect }: { aula: Aula; rect: DOMRect }) {
+  const st = statusDaAula(aula);
+  const W = 272;
+  const left = Math.min(Math.max(8, rect.left + rect.width / 2 - W / 2), innerWidth - W - 8);
+  const abaixo = rect.bottom + 230 < innerHeight;
+  const style: CSSProperties = abaixo ? { left, top: rect.bottom + 6, width: W } : { left, top: rect.top - 6, width: W, transform: 'translateY(-100%)' };
+  const plano = st.plano.plano === 'validado' ? ['ok', 'Validado pelo coordenador'] : st.plano.plano === 'criado' ? ['neutro', 'Criado · aguardando validação'] : ['pend', 'Não criado'];
+  const conteudo = st.conteudo.estado === 'ok' ? ['ok', 'Lançado'] : st.conteudo.estado === 'pendente' ? ['pend', 'Pendente'] : ['neutro', 'Ainda não lançado'];
+  const faltas = st.faltas.estado === 'ok' ? ['ok', `${aula.chamada.faltas.length} falta${aula.chamada.faltas.length === 1 ? '' : 's'}`] : st.faltas.estado === 'pendente' ? ['pend', 'Chamada pendente'] : ['neutro', 'Ainda não lançada'];
+  return (
+    <div className="pp-tooltip" role="tooltip" style={style}>
+      <p className="pp-tooltip__school"><Icon name="ctx-unidade" size={11} />{unidadeDe(aula).nome}</p>
+      <p className="pp-tooltip__meta">{aula.ordem}ª Aula · {aula.inicio} – {aula.fim}<span className={`pp-tooltip__tempo is-${st.tempo}`}>{TEMPO_LABEL[st.tempo]}</span></p>
+      <p className="pp-tooltip__title">{disciplinaDe(aula).nome}</p>
+      <p className="pp-tooltip__sub">{turmaDe(aula).nome} · {turmaDe(aula).turno}</p>
+      <dl className="pp-tooltip__rows">
+        {([['Plano', plano], ['Conteúdo', conteudo], ['Faltas', faltas]] as const).map(([k, [tom, txt]]) => (
+          <div key={k}><dt>{k}</dt><dd className={`is-${tom}`}>{txt}</dd></div>
+        ))}
+      </dl>
+      {st.pendencias > 0 && <p className="pp-tooltip__pend">{st.pendencias} pendência{st.pendencias === 1 ? '' : 's'}</p>}
     </div>
   );
 }

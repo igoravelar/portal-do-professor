@@ -73,7 +73,8 @@
 .pp-menu { position: absolute; z-index: 40; min-width: 180px; background: var(--pp-white); border: 1px solid var(--pp-border); border-radius: 8px; box-shadow: var(--pp-shadow-pop); padding: 6px; display: flex; flex-direction: column; }
 .pp-menu--up { bottom: calc(100% - 8px); right: 12px; }
 .is-collapsed .pp-menu--up { left: 8px; right: auto; }
-.pp-menu button { text-align: left; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+.pp-menu button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border-radius: 6px; font-size: 13px; color: var(--pp-text); }
+.pp-menu button .pp-icon { color: var(--pp-icon); }
 .pp-menu button:hover { background: var(--pp-brand-75); }
 .pp-menu .is-danger { color: #d12424; }
 .pp-menu hr { border: 0; border-top: 1px solid var(--pp-border); margin: 4px 0; }

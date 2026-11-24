@@ -140,7 +140,28 @@
 .pp-month__chip--realizada { background: var(--pp-neutral-150); border-color: var(--pp-neutral-275); }
 .pp-month__chip--agora { background: var(--pp-now); border-color: var(--pp-now); color: var(--pp-white); }
 .pp-month__chip--futura { background: var(--pp-white); border-color: var(--pp-brand-500); }
-.pp-month__chip.has-pend { box-shadow: inset 3px 0 0 var(--pp-danger); }
+.pp-month__chip.has-pend { box-shadow: inset -3px 0 0 var(--pp-danger); padding-right: 8px; } /* filete de pendência à direita */
+
+/* Tooltip da aula (visão Mês) */
+.pp-tooltip { position: fixed; z-index: 60; pointer-events: none; background: var(--pp-white); border: 1px solid var(--pp-border); border-radius: 8px;
+  box-shadow: var(--pp-shadow-pop); padding: 10px 12px; font-size: 11px; color: var(--pp-text); animation: pp-fade 120ms var(--pp-ease) both; }
+.pp-tooltip__school { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--pp-brand-900); padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--pp-neutral-150); }
+.pp-tooltip__school .pp-icon { color: var(--pp-icon); }
+.pp-tooltip__meta { display: flex; align-items: center; gap: 6px; color: var(--pp-neutral-600); }
+.pp-tooltip__tempo { margin-left: auto; padding: 1px 6px; border-radius: 8px; font-size: 9px; font-weight: 700; text-transform: uppercase; border: 1px solid; }
+.pp-tooltip__tempo.is-realizada { background: var(--pp-neutral-150); border-color: var(--pp-neutral-275); color: var(--pp-neutral-700); }
+.pp-tooltip__tempo.is-agora { background: var(--pp-now); border-color: var(--pp-now); color: var(--pp-white); }
+.pp-tooltip__tempo.is-futura { background: var(--pp-white); border-color: var(--pp-brand-500); color: var(--pp-brand-700); }
+.pp-tooltip__title { margin-top: 4px; font-size: 13px; font-weight: 700; }
+.pp-tooltip__sub { color: var(--pp-neutral-600); }
+.pp-tooltip__rows { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; }
+.pp-tooltip__rows div { display: flex; justify-content: space-between; gap: 8px; }
+.pp-tooltip__rows dt { color: var(--pp-neutral-600); }
+.pp-tooltip__rows dd { font-weight: 600; text-align: right; }
+.pp-tooltip__rows .is-ok { color: #3f9a00; }
+.pp-tooltip__rows .is-pend { color: var(--pp-danger); }
+.pp-tooltip__rows .is-neutro { color: var(--pp-neutral-600); }
+.pp-tooltip__pend { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--pp-neutral-150); color: #d12424; font-weight: 700; }
 .pp-month__chip:hover { filter: brightness(.97); }
 .pp-month__more { text-align: left; font-size: 10px; color: var(--pp-brand-700); font-weight: 600; padding: 0 6px; }
 
