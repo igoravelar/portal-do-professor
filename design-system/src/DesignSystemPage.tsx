@@ -192,6 +192,10 @@ export function DesignSystemPage() {
           </div>
           <div className="pp-ds__demo pp-ds__demo--center"><span style={{ display: 'flex', gap: 8 }}><IconButton variant="mini" icon="pencil" label="Editar" /><IconButton variant="mini" icon="plus" label="Adicionar" /></span><Spec>Mini 18px (ação da linha)</Spec></div>
         </div>
+        <Spec>
+          <b>Hover de todos os botões com ícone</b> <Derived />: shape verde-escuro <code>--pp-hover-bg</code> (<code>brand-700</code>) com ícone verde-claro <code>--pp-hover-fg</code> (<code>brand-100</code>). Passe o mouse nos exemplos acima.
+          Os botões suaves (notificações e opções do usuário) têm contorno de 1px <code>brand-500</code>, igual ao botão de alternância disponível.
+        </Spec>
         <h3>Botões com texto <Derived /></h3>
         <div className="pp-ds__row">
           <Button>Salvar chamada</Button>
@@ -274,15 +278,22 @@ export function DesignSystemPage() {
             </div>
           ))}
         </div>
+        <Spec>Primeira linha: nº da aula e horário de início – fim. Respiro de 5px entre o card e as linhas da grade (topo, base e laterais); entre aulas consecutivas, 5px.</Spec>
         <Spec><b>Realizada</b>: fundo <code>neutral-150</code>, borda <code>neutral-275</code>. <b>Agora</b>: fundo <code>now</code> (#32c0a3), textos claros. <b>Futura</b>: fundo branco, borda <code>brand-500</code>, linhas com borda.</Spec>
         <h3>Linha de status</h3>
         <div className="pp-ds__row" style={{ maxWidth: 560 }}>
-          <div style={{ width: 124 }}><StatusRow icon="row-plano" label="Plano:" acao="plano" status={{ estado: 'ok', acao: 'editar' }} onAction={() => {}} /></div>
+          <div style={{ width: 124 }}><StatusRow icon="row-plano" label="Plano:" acao="plano" status={{ estado: 'pendente', acao: 'adicionar' }} onAction={() => {}} /></div>
+          <div style={{ width: 124 }}><StatusRow icon="row-plano" label="Plano:" acao="plano" status={{ estado: 'ok', acao: 'editar', plano: 'criado' }} onAction={() => {}} /></div>
+          <div style={{ width: 124 }}><StatusRow icon="row-plano" label="Plano:" acao="plano" status={{ estado: 'ok', acao: 'editar', plano: 'validado' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-conteudo" label="Cont.:" acao="conteúdo" status={{ estado: 'pendente', acao: 'adicionar' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-faltas" label="Faltas:" acao="chamada" status={{ estado: 'ok', valor: '04', acao: 'editar' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-faltas" label="Faltas:" acao="chamada" status={{ estado: 'pendente', valor: '00', acao: 'adicionar' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-conteudo" label="Cont.:" acao="conteúdo" bordered status={{ estado: 'vazio', acao: 'adicionar' }} onAction={() => {}} /></div>
         </div>
+        <Spec>
+          <b>Plano de aula</b>: ? vermelho = nenhum plano · ✓ cinza = plano criado (aguardando o coordenador) · ✓✓ verde = plano validado pelo coordenador. Editar um plano validado volta para “criado”.
+          <br /><b>Hover da linha</b>: a linha inteira fica <code>brand-100</code> e o botão da linha entra no hover ao mesmo tempo; clicar em qualquer ponto da linha abre a aba correspondente.
+        </Spec>
         <Spec>✓ verde = concluído · ? vermelho = pendente · número verde = chamada feita (quantidade de faltas) · “00” vermelho = chamada não feita · lápis = editar · + = lançar.</Spec>
       </Section>
 

@@ -21,7 +21,7 @@ export const TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
 const SEMANA_ATUAL = toISO(startOfWeek(NOW));
 
 /* ---------------------------------------------------------------- tipos */
-export type Plano = { tema: string; objetivos: string; metodologia: string };
+export type Plano = { tema: string; objetivos: string; metodologia: string; validado?: boolean }; // validado = aprovado pelo coordenador
 export type Conteudo = { objetos: string; habilidades: string; ministrado: boolean };
 export type Chamada = { feita: boolean; faltas: string[]; naoMinistrada: boolean };
 
@@ -105,7 +105,9 @@ function gerarAula(data: Date, dia: number, ordem: number, turmaId: string, disc
   else c = { plano: semana === SEMANA_ATUAL ? r > 0.4 : r > 0.75, conteudo: false, chamada: false, faltas: 0 };
 
   const tema = TEMAS[disciplinaId][Math.floor(r * 5)];
-  if (c.plano) base.plano = { tema, objetivos: `Compreender ${tema.toLowerCase()} a partir de situações do cotidiano.`, metodologia: 'Exposição dialogada, atividade em duplas e correção coletiva.' };
+  // Validação do coordenador: quase todas as aulas passadas; parte da semana atual (só dias anteriores a hoje).
+  const validado = semana < SEMANA_ATUAL ? r > 0.15 : semana === SEMANA_ATUAL && dia < NOW.getDay() && rand(id + 'v') > 0.4;
+  if (c.plano) base.plano = { tema, objetivos: `Compreender ${tema.toLowerCase()} a partir de situações do cotidiano.`, metodologia: 'Exposição dialogada, atividade em duplas e correção coletiva.', validado };
   if (c.conteudo) base.conteudo = { objetos: tema, habilidades: disciplinaId === 'mat' ? 'EF05MA03, EF05MA04' : 'EF05CI02', ministrado: true };
   if (c.chamada) {
     const alunos = alunosDaTurma(turmaId).filter(a => a.situacao === 'Matriculado');
@@ -130,12 +132,12 @@ export function gerarAulas(inicio: Date, fim: Date): Aula[] {
 }
 
 /* ------------------------------------------------------ status da aula */
-export type StatusLinha = { estado: 'ok' | 'pendente' | 'vazio'; valor?: string; acao: 'editar' | 'adicionar' };
+export type StatusLinha = { estado: 'ok' | 'pendente' | 'vazio'; valor?: string; acao: 'editar' | 'adicionar'; plano?: 'criado' | 'validado' };
 
 export function statusDaAula(a: Aula) {
   const tempo = tempoDaAula(a);
   const jaComecou = tempo !== 'futura';
-  const plano: StatusLinha = a.plano ? { estado: 'ok', acao: 'editar' } : { estado: 'pendente', acao: 'adicionar' };
+  const plano: StatusLinha = a.plano ? { estado: 'ok', acao: 'editar', plano: a.plano.validado ? 'validado' : 'criado' } : { estado: 'pendente', acao: 'adicionar' };
   const conteudo: StatusLinha = a.conteudo.ministrado
     ? { estado: 'ok', acao: 'editar' }
     : { estado: jaComecou ? 'pendente' : 'vazio', acao: 'adicionar' };

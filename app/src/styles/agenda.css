@@ -48,8 +48,8 @@
 
 /* ---------- Card de aula ---------- */
 .pp-lesson {
-  position: absolute; left: 2px; right: 2px; z-index: 2; overflow: hidden;
-  display: flex; flex-direction: column; gap: 9px; padding: 8px 10px 10px;
+  position: absolute; left: 5px; right: 5px; z-index: 2; overflow: hidden; /* respiro de 5px até as linhas da grade */
+  display: flex; flex-direction: column; gap: 5px; padding: 7px 10px 6px;
   border-radius: var(--pp-radius-sm); border: 1px solid; color: var(--pp-text);
   transition: box-shadow var(--pp-dur-fast), transform var(--pp-dur-fast);
 }
@@ -63,7 +63,7 @@
 .pp-lesson__mark { color: var(--pp-icon-muted); }
 .pp-lesson__title { margin-top: 4px; font-size: var(--pp-fs-12); font-weight: var(--pp-fw-bold); line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-lesson__sub { font-size: var(--pp-fs-10); line-height: 14px; }
-.pp-lesson__rows { display: flex; flex-direction: column; gap: 5px; }
+.pp-lesson__rows { display: flex; flex-direction: column; gap: 4px; }
 
 .pp-lesson--realizada { background: var(--pp-neutral-150); border-color: var(--pp-neutral-275); }
 .pp-lesson--futura { background: var(--pp-white); border-color: var(--pp-brand-500); }
@@ -107,8 +107,17 @@
 .pp-lesson--wide .pp-lesson__title { font-size: 14px; }
 
 /* Linha de status */
-.pp-status-row { height: 28px; display: flex; align-items: center; padding: 0 5px 0 7px; background: var(--pp-white); border-radius: var(--pp-radius-xs); color: var(--pp-text); }
+.pp-status-row { height: 27px; display: flex; align-items: center; padding: 0 5px 0 7px; background: var(--pp-white); border-radius: var(--pp-radius-xs); color: var(--pp-text); }
 .pp-status-row--bordered { box-shadow: inset 0 0 0 1px var(--pp-border-field); }
+.pp-lesson__rows .pp-status-row { pointer-events: auto; cursor: pointer; transition: background var(--pp-dur-fast); }
+.pp-status-row:hover { background: var(--pp-brand-100); }
+.pp-status-row .is-neutral { color: var(--pp-neutral-450); }
+.pp-doublecheck { display: inline-flex; align-items: center; }
+.pp-doublecheck .pp-icon + .pp-icon { margin-left: -8px; }
+.pp-plan-state { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; background: var(--pp-neutral-100); color: var(--pp-text-muted); font-size: 12px; }
+.pp-plan-state .pp-icon { color: var(--pp-neutral-450); }
+.pp-plan-state.is-validado { background: var(--pp-brand-75); color: var(--pp-brand-900); }
+.pp-plan-state .is-ok, .pp-plan-state .is-ok .pp-icon { color: var(--pp-success); }
 .pp-status-row__icon { color: var(--pp-icon-muted); width: 18px; }
 .pp-status-row__label { margin-left: 7px; font-size: var(--pp-fs-11); }
 .pp-status-row__value { flex: 1; display: flex; justify-content: flex-end; align-items: center; padding-right: 6px; font-size: var(--pp-fs-12); }

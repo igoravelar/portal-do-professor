@@ -98,18 +98,18 @@
 .pp-iconbtn--square { border-radius: var(--pp-radius-xs); }
 .pp-iconbtn--round { border-radius: 50%; }
 .pp-iconbtn--solid { background: var(--pp-brand-500); color: var(--pp-white); }
-.pp-iconbtn--solid:hover { background: var(--pp-brand-700); }
+.pp-iconbtn--solid:hover { background: var(--pp-hover-bg); color: var(--pp-hover-fg); }
 .pp-iconbtn--solid:active { transform: scale(.96); }
-.pp-iconbtn--soft { background: var(--pp-brand-75); color: var(--pp-icon); }
-.pp-iconbtn--soft:hover, .pp-iconbtn--soft[aria-pressed='true'] { background: var(--pp-brand-100); color: var(--pp-brand-700); box-shadow: inset 0 0 0 1px var(--pp-brand-300); }
+.pp-iconbtn--soft { background: var(--pp-brand-75); color: var(--pp-icon); box-shadow: inset 0 0 0 1px var(--pp-brand-500); } /* contorno = botão de alternância disponível */
+.pp-iconbtn--soft:hover, .pp-iconbtn--soft[aria-pressed='true'] { background: var(--pp-hover-bg); color: var(--pp-hover-fg); box-shadow: inset 0 0 0 1px var(--pp-hover-bg); }
 .pp-iconbtn--plain { color: var(--pp-icon); width: 28px; height: 28px; border-radius: 6px; }
-.pp-iconbtn--plain:hover { background: var(--pp-brand-75); }
+.pp-iconbtn--plain:hover { background: var(--pp-hover-bg); color: var(--pp-hover-fg); }
 /* Par de alternância: verde-claro = disponível para clique; cinza = opção marcada (desabilitada). */
 .pp-iconbtn--toggle { background: var(--pp-brand-75); border: 1px solid var(--pp-brand-500); color: var(--pp-icon); position: relative; z-index: 1; }
-.pp-iconbtn--toggle:hover:not(:disabled) { background: var(--pp-brand-100); color: var(--pp-brand-700); }
+.pp-iconbtn--toggle:hover:not(:disabled) { background: var(--pp-hover-bg); border-color: var(--pp-hover-bg); color: var(--pp-hover-fg); }
 .pp-iconbtn--toggle[aria-pressed='true'] { background: var(--pp-neutral-125); border-color: var(--pp-border-field); color: #c5c8b8; z-index: 0; cursor: default; opacity: 1; }
 .pp-iconbtn--mini { width: 18px; height: 18px; border-radius: var(--pp-radius-xs); background: var(--pp-brand-75); border: 1px solid var(--pp-brand-500); color: var(--pp-icon); }
-.pp-iconbtn--mini:hover { background: var(--pp-brand-500); color: var(--pp-white); }
+.pp-iconbtn--mini:hover, .pp-status-row:hover .pp-iconbtn--mini { background: var(--pp-hover-bg); border-color: var(--pp-hover-bg); color: var(--pp-hover-fg); }
 .pp-iconbtn__badge { position: absolute; top: 5px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--pp-danger); border: 2px solid var(--pp-white); }
 .pp-toggle-pair { display: inline-flex; }
 .pp-toggle-pair__a { border-radius: 4px 0 0 4px; }

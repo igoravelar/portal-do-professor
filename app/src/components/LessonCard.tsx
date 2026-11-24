@@ -12,15 +12,25 @@ const LINHAS: { key: AbaAula; statusKey: 'plano' | 'conteudo' | 'faltas'; icon: 
 ];
 
 const DESC: Record<StatusLinha['estado'], string> = { ok: 'concluído', pendente: 'pendente', vazio: 'ainda não lançado' };
+const DESC_PLANO = { criado: 'criado, aguardando validação do coordenador', validado: 'validado pelo coordenador' };
+
+/** Dois checks sobrepostos: plano validado pelo coordenador. */
+export function DoubleCheck() {
+  return <span className="pp-doublecheck" aria-hidden><Icon name="check" size={14} /><Icon name="check" size={14} /></span>;
+}
 
 /** Linha de status do card de aula (Plano / Conteúdo / Faltas). */
 export function StatusRow({ icon, label, status, acao, onAction, bordered }: { icon: IconName; label: string; status: StatusLinha; acao: string; onAction: () => void; bordered?: boolean }) {
   return (
-    <div className={`pp-status-row ${bordered ? 'pp-status-row--bordered' : ''}`}>
+    <div className={`pp-status-row ${bordered ? 'pp-status-row--bordered' : ''}`} onClick={e => { e.stopPropagation(); onAction(); }}>
       <Icon name={icon} size={14} className="pp-status-row__icon" />
       <span className="pp-status-row__label">{label}</span>
-      <span className="pp-status-row__value" aria-label={`${label.replace(':', '')} ${DESC[status.estado]}${status.valor ? `, ${status.valor}` : ''}`}>
-        {status.valor ? (
+      <span className="pp-status-row__value" aria-label={`${label.replace(':', '')} ${status.plano ? DESC_PLANO[status.plano] : DESC[status.estado]}${status.valor ? `, ${status.valor}` : ''}`}>
+        {status.plano === 'validado' ? (
+          <span className="is-ok"><DoubleCheck /></span>
+        ) : status.plano === 'criado' ? (
+          <Icon name="check" size={14} className="is-neutral" />
+        ) : status.valor ? (
           <b className={status.estado === 'ok' ? 'is-ok' : 'is-danger'}>{status.valor}</b>
         ) : status.estado === 'ok' ? (
           <Icon name="check" size={14} className="is-ok" />
@@ -53,7 +63,7 @@ export function LessonCard({ aula, onOpen, layout = 'stack', style, showUnidade 
       <header className="pp-lesson__head">
         <div className="pp-lesson__meta">
           <Icon name="bookmark" size={10} className="pp-lesson__mark" />
-          <span>{aula.ordem}ª Aula | {aula.inicio}</span>
+          <span>{aula.ordem}ª Aula | {aula.inicio} – {aula.fim}</span>
         </div>
         <h3 className="pp-lesson__title">{disc.nome}</h3>
         <p className="pp-lesson__sub">{turma.nome}{showUnidade ? ` · ${turma.turno}` : ''}</p>

@@ -14,6 +14,7 @@ type Escopo = 'uma' | 'varias'; // uma escola (cards completos) | várias escola
 const START = 6 * 60;  // primeira linha: 06:00 (fica reduzida quando não há aula)
 const END = 24 * 60;   // última linha: 23:00 (vai até 24:00)
 const PX = 3.4;        // px por minuto numa hora com aula (50 min = 170px, como no Figma)
+const RESPIRO = 5;     // px entre o card e as linhas da grade (e entre cards)
 const HORA_VAZIA = 80; // px de uma hora sem nenhuma aula na semana (< metade de 60 × 3,4 = 204px)
 const HOURS = Array.from({ length: (END - START) / 60 }, (_, i) => START / 60 + i);
 
@@ -218,13 +219,17 @@ function TimeGrid({ days, aulas, onOpen, resumido }: { days: Date[]; aulas: Aula
             <div key={iso} className={`pp-grid__col ${weekend ? 'is-weekend' : ''}`} aria-label={`${DIAS[d.getDay()]} ${d.getDate()}: ${list.length} aula(s)`}>
               {HOURS.map((h, i) => <div key={h} className="pp-grid__line" style={{ top: esc.topos[i] }} />)}
               <div className="pp-grid__cards pp-reveal" style={{ '--i': di } as CSSProperties}>
-                {list.map(a => resumido ? (
-                  <LessonSummaryCard key={a.id} aula={a} onOpen={onOpen}
-                    style={{ top: esc.y(minutes(a.inicio)), height: esc.y(minutes(a.fim)) - esc.y(minutes(a.inicio)) - 3 }} />
+                {list.map(a => {
+                  // Respiro de 5px até as linhas da grade; entre aulas consecutivas, 5px no total.
+                  const encostada = list.some(o => o.fim === a.inicio);
+                  const top = esc.y(minutes(a.inicio)) + (encostada ? 0 : RESPIRO);
+                  const style = { top, height: esc.y(minutes(a.fim)) - RESPIRO - top };
+                  return resumido ? (
+                  <LessonSummaryCard key={a.id} aula={a} onOpen={onOpen} style={style} />
                 ) : (
-                  <LessonCard key={a.id} aula={a} onOpen={onOpen} layout="stack"
-                    style={{ top: esc.y(minutes(a.inicio)), height: esc.y(minutes(a.fim)) - esc.y(minutes(a.inicio)) - 3 }} />
-                ))}
+                  <LessonCard key={a.id} aula={a} onOpen={onOpen} layout="stack" style={style} />
+                );
+                })}
               </div>
             </div>
           );

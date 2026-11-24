@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Drawer, useToast } from './overlays';
 import { Button, SearchField, Segmented, Switch, TextField } from './controls';
 import { Icon } from './Icon';
-import type { AbaAula } from './LessonCard';
+import { DoubleCheck, type AbaAula } from './LessonCard';
 import { alunosDaTurma } from '../data/mock';
 import { DIAS, MESES, disciplinaDe, fromISO, statusDaAula, turmaDe, unidadeDe, type Aula } from '../lib/agenda';
 
@@ -80,6 +80,11 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
 
       {aba === 'plano' && (
         <div className="pp-form">
+          {draft.plano && (
+            <p className={`pp-plan-state ${draft.plano.validado ? 'is-validado' : ''}`}>
+              {draft.plano.validado ? <><span className="is-ok"><DoubleCheck /></span>Plano validado pelo coordenador.</> : <><Icon name="check" size={14} />Plano criado. Aguardando validação do coordenador.</>}
+            </p>
+          )}
           <TextField label="Tema da aula" value={draft.plano?.tema ?? ''} onChange={v => update(a => ({ ...a, plano: { tema: v, objetivos: a.plano?.objetivos ?? '', metodologia: a.plano?.metodologia ?? '' } }))} />
           <TextField label="Objetivos de aprendizagem" multiline value={draft.plano?.objetivos ?? ''} onChange={v => update(a => ({ ...a, plano: { tema: a.plano?.tema ?? '', objetivos: v, metodologia: a.plano?.metodologia ?? '' } }))} />
           <TextField label="Metodologia e recursos" multiline value={draft.plano?.metodologia ?? ''} onChange={v => update(a => ({ ...a, plano: { tema: a.plano?.tema ?? '', objetivos: a.plano?.objetivos ?? '', metodologia: v } }))} />

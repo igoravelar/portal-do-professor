@@ -119,6 +119,8 @@
   --pp-ease: cubic-bezier(0.2, 0, 0, 1);
   --pp-dur-fast: 120ms;
   --pp-dur: 200ms;
+  --pp-hover-bg: var(--pp-brand-700);  /* [derivado] hover de botões com ícone: shape verde-escuro */
+  --pp-hover-fg: var(--pp-brand-100);  /* [derivado] … com ícone verde-claro */
   --pp-dur-slow: 280ms; /* [derivado] abrir/fechar submenu */
 
   /* ---------- Agenda ---------- */
