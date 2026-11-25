@@ -7,6 +7,7 @@ import '@portal/styles/tokens.css';
 import '@portal/styles/base.css';
 import '@portal/styles/components.css';
 import '@portal/styles/agenda.css';
+import '@portal/styles/planejamento.css';
 import './ds.css';
 
 // Local: servidor do Portal na 5173. Publicado: o Portal fica na raiz do mesmo site.

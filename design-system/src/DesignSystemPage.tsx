@@ -1,10 +1,14 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '@portal/components/Icon';
-import { Button, IconButton, SearchField, Segmented, Select, Switch, TextField } from '@portal/components/controls';
+import { Button, IconButton, RadioGroup, SearchField, Segmented, Select, Switch, TextField } from '@portal/components/controls';
 import { LessonCard, LessonSummaryCard, StatusRow } from '@portal/components/LessonCard';
 import { iconData, type IconName } from '@portal/lib/icons';
 import { addDays, gerarAulas, startOfWeek, statusDaAula, TODAY, type Aula } from '@portal/lib/agenda';
 import { AgendaBar, YearView } from '@portal/pages/AgendaPage';
+import { ArvorePlano, MatrizPainel, StatusValidacao } from '@portal/pages/PlanejamentosPage';
+import { PageTabs, type Aba } from '@portal/components/layout';
+import { ContextoModal, ContextoPagina, type Contexto } from '@portal/components/contexto';
+import { cadeia, matrizDa, ordenar, subarvore } from '@portal/lib/planejamento';
 import { useToast } from '@portal/components/overlays';
 import logoPortal from '@portal/assets/logo-portal.svg';
 import logoSimbolo from '@portal/assets/logo-portal-simbolo.svg';
@@ -12,7 +16,7 @@ import logoCenti from '@portal/assets/logo-centi.svg';
 
 export const SECOES: [string, string][] = [
   ['marca', 'Marca'], ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['medidas', 'Raios e espaços'], ['icones', 'Ícones'],
-  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['feedback', 'Controles e feedback'],
+  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['feedback', 'Controles e feedback'],
 ];
 
 const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }[] = [
@@ -27,7 +31,7 @@ const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }
   ] },
   { grupo: 'Neutros', itens: [
     ['--pp-neutral-900', '#3f4138', 'Texto principal'], ['--pp-neutral-700', '#76796b', 'Texto do menu'], ['--pp-neutral-600', '#747474', 'Texto secundário'],
-    ['--pp-neutral-500', '#929487', 'Placeholder'], ['--pp-neutral-450', '#9b9e90', 'Ícone neutro'], ['--pp-neutral-300', '#d0d2c3', ''],
+    ['--pp-neutral-500', '#929487', 'Placeholder da busca'], ['--pp-neutral-450', '#9b9e90', 'Ícone neutro'], ['--pp-neutral-300', '#d0d2c3', ''],
     ['--pp-neutral-250', '#d5d6d2', 'Borda de campo'], ['--pp-neutral-200', '#e2e5db', 'Divisor / painel'], ['--pp-neutral-150', '#edf0e8', 'Aula realizada'], ['--pp-neutral-100', '#f6f6f6', 'Filtro · fim de semana'],
   ] },
   { grupo: 'Submenu (fenda)', nota: 'Propostos para o submenu aberto. Não existem no Figma.', itens: [
@@ -69,10 +73,23 @@ export function DesignSystemPage() {
   const [filtro, setFiltro] = useState('');
   const [sw, setSw] = useState(true);
   const [seg, setSeg] = useState<'p' | 'f'>('p');
+  const [radio, setRadio] = useState<'sel' | 'tudo'>('sel');
   const [pressed, setPressed] = useState<'a' | 'b'>('b');
   const [subAberto, setSubAberto] = useState(true);
   const [subAtivo, setSubAtivo] = useState('grade');
   const [ano, setAno] = useState(TODAY.getFullYear());
+  const matrizDemo = useMemo(() => matrizDa('ml', '5c', 'mat').matriz!, []);
+  const [topicosDemo, setTopicosDemo] = useState<string[]>(() => cadeia(matrizDemo, 'b5-3-1-EF05MA14'));
+  const [recolhidosDemo, setRecolhidosDemo] = useState<Set<string>>(new Set());
+  const aulaFake = (plano: Aula['plano']) => ({ id: 'x', plano } as Aula);
+  const [abasDemo, setAbasDemo] = useState<Aba[]>([
+    { id: 'a1', rota: 'agenda', n: 1 }, { id: 'p1', rota: 'planejamentos', n: 1 }, { id: 'p2', rota: 'planejamentos', n: 2 },
+    { id: 'n1', rota: 'notas', n: 1 }, { id: 'g1', rota: 'grade', n: 1 }, { id: 'r1', rota: 'relatorios', n: 1 }, { id: 'x1', rota: 'atividades', n: 1 },
+  ]);
+  const [abaAtiva, setAbaAtiva] = useState('p2');
+  const fecharDemo = (id: string) => { const i = abasDemo.findIndex(a => a.id === id); const r = abasDemo.filter(a => a.id !== id); setAbasDemo(r); if (abaAtiva === id) setAbaAtiva(r[i]?.id ?? r[i - 1]?.id ?? 'inicio'); };
+  const [ctxDemo, setCtxDemo] = useState<Contexto>({ ano: '2026', unidadeId: 'ml', turmaId: '5c', disciplinaId: 'mat', periodoId: 'b4' });
+  const [ctxAberto, setCtxAberto] = useState(false);
   const aulasAno = useMemo(() => gerarAulas(new Date(ano, 0, 1), new Date(ano, 11, 31)), [ano]);
   const pendAno = useMemo(() => aulasAno.reduce((n, a) => n + statusDaAula(a).pendencias, 0), [aulasAno]);
   const s = startOfWeek(TODAY);
@@ -146,7 +163,7 @@ export function DesignSystemPage() {
         <div className="pp-ds__row pp-ds__row--top">
           <div className="pp-ds__demo" style={{ width: 250 }}>
             <TextField label="Título do Campo" value={txt} onChange={setTxt} />
-            <Spec>Altura 40 · raio 6 · borda <code>#c5c7c0</code>. Em foco: borda <code>brand-200</code> + anel externo de 3px <code>#f5ffd5</code>. Clique para ver o foco.</Spec>
+            <Spec>Altura 40 · raio 6 · borda <code>#c5c7c0</code>. Em foco: borda <code>brand-200</code> + anel externo de 3px <code>#f5ffd5</code>. Placeholder em cinza claro <code>#bababa</code>. Clique para ver o foco.</Spec>
           </div>
           <div className="pp-ds__demo" style={{ width: 250 }}>
             <TextField label="Desabilitado" value="Somente leitura" onChange={() => {}} disabled />
@@ -202,10 +219,17 @@ export function DesignSystemPage() {
           <Button variant="secondary">Ir para o plano</Button>
           <Button variant="ghost">Cancelar</Button>
           <Button variant="danger">Excluir</Button>
-          <Button disabled>Desabilitado</Button>
           <Button size="sm" variant="secondary">Pequeno</Button>
         </div>
-        <Spec>Derivados do botão sólido do Figma: altura 40 (36 no pequeno), raio 6, Open Sans Bold 14.</Spec>
+        <Spec>Derivados do botão sólido do Figma: altura 40 (32 no pequeno, usado nas barras de ações e janelas), raio 6, Open Sans Bold 14 (12 no pequeno).</Spec>
+        <h3>Desabilitado</h3>
+        <div className="pp-ds__row">
+          <Button disabled>Salvar</Button>
+          <Button variant="secondary" disabled>Cancelar</Button>
+          <Button size="sm" disabled>Salvar</Button>
+          <Button size="sm" variant="secondary" icon="calendar" disabled>Replicar</Button>
+        </div>
+        <Spec>Padrão único para todas as variantes: fundo <code>neutral-125</code>, borda <code>neutral-200</code>, texto e ícone <code>neutral-450</code>, sem transparência e cursor “não permitido”. Substitui a opacidade de 45% usada antes.</Spec>
       </Section>
 
       <Section id="menu" title="Menu lateral">
@@ -285,6 +309,37 @@ export function DesignSystemPage() {
           </div>
           <Spec>O ícone <code>sidebar-collapse</code> (20px, de <code>_arquivos/ico-recolher-menu.svg</code>) fica ao lado do logo. Recolhido, o logo vira o símbolo, o ícone é espelhado (seta para a direita) e desce para o lugar do campo de filtro. Os itens mostram só o ícone, com o nome no tooltip.</Spec>
         </div>
+      </Section>
+
+      <Section id="abas" title="Abas e contexto" intro={<>A topbar não tem mais filtros: ela mostra as <b>páginas abertas</b> em abas. Os filtros ficam no topo de cada tela que precisa deles. <Derived /></>}>
+        <h3>Abas de páginas (topbar)</h3>
+        <div className="pp-ds__tabsdemo">
+          <PageTabs abas={abasDemo} ativa={abaAtiva} onIr={setAbaAtiva} onFechar={fecharDemo}
+            onFecharTodas={() => { setAbasDemo([]); setAbaAtiva('inicio'); }} />
+        </div>
+        <span className="pp-ds__caption">Interativo: clique nas abas, feche, use as setas e o botão de janela.</span>
+        <Spec>
+          <b>Cada clique no menu abre uma nova aba</b>, mesmo que a tela já esteja aberta — a segunda vira “Planejamentos 2”. Assim o professor compara ou copia entre dois planos. Cada aba guarda o seu contexto e o que estava fazendo.
+          <b> Início</b> (casinha) fica fixo à esquerda e nunca fecha. Aba: 40px, ícone da seção + nome + ×.
+          <b> Abas coladas</b>: só os cantos que não encostam em outra aba são arredondados (raio 6). Início sozinho tem os 4 cantos redondos; com abas à direita, os da direita ficam retos. A última aba tem os cantos da direita redondos; as do meio, todos retos.
+          Normal: branca, borda <code>neutral-250</code>, ícone <code>neutral-450</code>. Hover: borda <code>brand-500</code>, texto <code>brand-700</code>, × num quadrado <code>brand-75</code>. Ativa: fundo <code>brand-500</code>, texto branco, × num quadrado <code>brand-75</code>.
+          Fechar a aba ativa leva para a vizinha da direita (ou da esquerda; sem abas, Início). A fila rola na horizontal; as <b>sombras em degradê branco</b> (44px) aparecem só nas pontas da fila quando há abas escondidas daquele lado — não cobrem Início, setas nem o botão de janela.
+          <b> Setas</b> (← →): rolam a fila para o lado indicado. Com clique, botão verde-claro (<code>brand-75</code>, borda <code>brand-300</code>); sem clique, o padrão de desabilitado cinza. <b>Botão de janela</b>: lista todas as páginas abertas (a ativa em verde, com × de borda verde; hover da linha <code>brand-75</code>) e, no rodapé, “Fechar todas as abas”.
+        </Spec>
+
+        <h3>Contexto da tela</h3>
+        <div className="pp-ds__row">
+          <ContextoPagina ctx={ctxDemo} onTrocar={() => setCtxAberto(true)} />
+        </div>
+        <div className="pp-ds__row">
+          <div style={{ paddingBottom: 56 }}><ContextoPagina ctx={{ ano: '2026', periodoId: 'b4' }} onTrocar={() => setCtxAberto(true)} dica={"Clique aqui para escolher\nescola, turma e disciplina."} /></div>
+        </div>
+        <ContextoModal open={ctxAberto} ctx={ctxDemo} onClose={() => setCtxAberto(false)} onAplicar={setCtxDemo} />
+        <Spec>
+          Fica no topo das telas que precisam de filtro (à direita do título). Sempre numa linha só, ao lado do título: o que não cabe vira reticências. Enquanto falta algum filtro, um balão escuro abaixo do botão ⇄ diz “Clique aqui para escolher / escola, turma e disciplina.” (duas linhas). O balão só informa: não é clicável e fica atrás de janelas suspensas, como a lista de abas.
+          A janela de escolha abre <b>só sobre a área dos containers</b>, com véu preto 50%, como a escolha de escola da Agenda. Mostra a sequência <b>Ano › Escola › Turma › Disciplina › Período</b> (rótulo 10px em caixa alta, valor Bold 13; escola abreviada como “EM”), com filete lima à esquerda — vermelho quando falta algo.
+          O botão ⇄ (sólido <code>brand-500</code>, hover verde-escuro) fica colado à direita da caixa, quadrado e na mesma altura (48px), só com os cantos da direita arredondados. Ele abre a janela <b>“Onde você quer trabalhar?”</b>: selects de Ano letivo, Período, Escola, Turma e Disciplina (cada um habilita o seguinte) e, abaixo de “Suas turmas” (com uma linha até a borda direita dos campos), atalhos com as turmas do professor. “Aplicar” só habilita com tudo escolhido.
+        </Spec>
       </Section>
 
       <Section id="aula" title="Card de aula" intro="Componente central da Agenda. A posição vertical e a altura seguem o horário (3,4px por minuto; 50 min = 170px). A grade vai das 06:00 às 23:00; horas sem nenhuma aula na semana ficam compactas (80px, menos da metade de 204px).">
@@ -391,6 +446,61 @@ export function DesignSystemPage() {
         </div>
       </Section>
 
+      <Section id="planejamentos" title="Planejamentos" intro={<>Tela de montar o plano de cada aula. À esquerda, a <b>Matriz Curricular</b> da escola (nunca “Biblioteca”); à direita, o <b>Plano da aula</b>: árvore dos tópicos escolhidos (60%) e campos de texto da escola (40%). <Derived /></>}>
+        <h3>Matriz Curricular + árvore do plano</h3>
+        <div className="pp-panel pp-ds__plandemo">
+          <MatrizPainel matriz={matrizDemo} selecionados={topicosDemo} chave="ds" travado={false}
+            onAdicionar={id => setTopicosDemo(t => ordenar(matrizDemo, new Set([...t, ...cadeia(matrizDemo, id)])))} />
+          <section className="pp-planbox pp-ds__planbox">
+            <ArvorePlano matriz={matrizDemo} topicos={topicosDemo} recente={null} recolhidos={recolhidosDemo} setRecolhidos={setRecolhidosDemo} travado={false}
+              onRemover={id => { const fora = new Set(subarvore(matrizDemo, id)); setTopicosDemo(t => t.filter(x => !fora.has(x))); }}
+              onSoltar={id => setTopicosDemo(t => ordenar(matrizDemo, new Set([...t, ...cadeia(matrizDemo, id)])))} />
+          </section>
+        </div>
+        <span className="pp-ds__caption">Demo com a BNCC · Matemática · 5º ano. Clique ou arraste um tópico para a árvore; use o combo ou os botões de nível.</span>
+        <Spec>
+          <b>Topo da coluna Matriz</b>, de cima para baixo: (1) combo de nível (raio 6, igual à busca), com a caixinha cinza “N1…N5” (a mesma da árvore) e o nome do nível — a lista mostra quantos tópicos de cada nível estão no plano; (2) busca compacta (34px, texto 12px); (3) “Níveis:” com um botão por nível — ativo <code>brand-75</code> + borda e sublinhado <code>brand-500</code>, só aparecem os níveis que a matriz da escola tem (BNCC tem 3, DCGO ampliado tem 4); (4) radios “Mostrar apenas selecionados” (padrão) e “Mostrar tudo”. O combo e os botões ficam sincronizados; o professor pode começar por qualquer nível.
+          <b> Grupos</b>: do nível 2 em diante, os tópicos vêm agrupados pelo tópico-pai, com uma linha <code>neutral-200</code> entre os grupos e o nome do pai em cinza acima. Com “Mostrar apenas selecionados”, só aparecem os filhos dos tópicos do nível anterior que estão no plano (sem nenhum, a lista explica e sugere “Mostrar tudo”). No nível 1 os radios ficam desabilitados, pois não há nível anterior.
+          <b> Card da Matriz</b>: texto inteiro, código em selo <code>brand-75</code>, alça de arrastar à esquerda e botão + à direita (hover: shape verde-escuro, ícone verde-claro). Já no plano: fundo <code>neutral-100</code>, texto apagado e ✓ verde.
+          <b> Árvore</b>: adicionar um tópico traz junto toda a cadeia de pais. Nível 1 em <code>brand-75</code> com selo N1 sólido; demais brancos, ligados por linhas <code>neutral-300</code> de 1,5px. A seta abre e fecha os subtópicos (“Recolher tudo” deixa só o nível 1, com a contagem do que está oculto). O × remove o tópico e todos os seus subtópicos. Ao arrastar um tópico, um véu preto translúcido (45%, 55% com o card sobre a área) cobre toda a coluna de Tópicos, por cima dos cards já incluídos, com contorno tracejado <code>brand-500</code> e a instrução “Solte aqui para adicionar ao plano” no centro, numa caixa justa ao texto.
+        </Spec>
+
+        <h3>Status do plano</h3>
+        <div className="pp-ds__row">
+          <StatusValidacao aula={aulaFake({ tema: '', objetivos: '', metodologia: '', validado: true })} />
+          <StatusValidacao aula={aulaFake({ tema: '', objetivos: '', metodologia: '', validado: false })} />
+          <StatusValidacao aula={aulaFake(null)} />
+          <span className="pp-plan__dirty"><i aria-hidden />Alterações não salvas</span>
+        </div>
+        <Spec>Uma badge só, no estilo das badges da Agenda, à esquerda do rodapé de ações. <b>Plano validado</b>: badge verde (<code>brand-75</code>, borda <code>brand-500</code>) com o check duplo verde (<code>ico-check-duplo.svg</code>). <b>Plano não validado</b>: badge toda cinza (<code>neutral-125</code>) com um check cinza. Sem plano salvo — ou plano salvo sem nenhum tópico da Matriz — : badge cinza “Sem plano” (nunca “validado” com o plano vazio). Com Matriz, o <b>Salvar</b> só habilita depois de incluir ao menos um tópico; salvo, a badge passa a “Plano não validado”. Salvar um plano validado o devolve para “não validado”, e a tela avisa antes.</Spec>
+
+        <h3>Barra de ações</h3>
+        <div className="pp-panel pp-plan__actions">
+          <Button variant="secondary" size="sm">Excluir</Button>
+          <Button variant="secondary" size="sm" disabled>Cancelar</Button>
+          <Button variant="secondary" size="sm" icon="calendar">Replicar</Button>
+          <Button size="sm" disabled>Salvar</Button>
+          <span className="pp-plan__sep" aria-hidden />
+          <Button size="sm" icon="plus">Nova aula</Button>
+        </div>
+        <Spec>
+          Rodapé do mesmo bloco dos containers (Matriz e Plano da aula ficam num único painel, separados por linhas), com os botões pequenos (32px) alinhados à direita. <b>Salvar</b> e <b>Nova aula</b> em verde escuro (primário), Nova aula sempre na extrema direita após um divisor; Excluir, Cancelar e Replicar no botão verde-claro (secundário).
+          Salvar só habilita com alterações; Replicar só com o plano salvo. <b>Replicar</b> abre um calendário com as próximas aulas da turma/disciplina para marcar (dias que já têm plano mostram um ponto amarelo e um aviso de substituição).
+          <b> Nova aula</b> cria uma aula fora da grade (sem modulação): data dentro do período e horário, com checagem de choque com outras aulas da turma.
+        </Spec>
+
+        <h3>Fluxo e estados da tela</h3>
+        <Spec>
+          1) Sem ano letivo, escola e turma (botão ⇄ do topo da tela), os containers ficam apagados e uma janela central mostra os 3 passos. 2) Com a turma, pede a disciplina. 3) Com a disciplina, abre a próxima aula; setas e o select “Escolher aula” trocam de aula (avisando se há alterações não salvas).
+          <b>Topo da tela</b>: título, a sequência de contexto (Ano › Escola › Turma › Disciplina › Período, com reticências se faltar espaço) com o botão ⇄ colado à direita da caixa (mesma altura de 48px, quadrado, só os cantos da direita arredondados) e, depois de um espaço, o seletor de aula. Não há mais barra separada para a data.
+          <b> Rodapé do bloco</b>: badge de status do plano à esquerda (e o aviso de alterações não salvas); botões de ação à direita.
+          <b> Colunas ajustáveis</b>: as duas linhas verticais (Matriz | Tópicos | Detalhamento) podem ser arrastadas — no hover aparecem em <code>brand-500</code> com uma alça no meio. Limites: Matriz 260–560px, Detalhamento 240–560px e Tópicos nunca menor que 320px. Começam em 30% / resto / 28% da largura; duplo clique volta ao padrão; ← → no teclado ajustam de 24 em 24px. Em telas estreitas (colunas empilhadas) as linhas somem.
+          <b> Seletor de aula</b>: setas ‹ › passam de aula em aula; o botão do meio mostra a data resumida (“26 Nov (Qui) · 2ª aula”) e abre um calendário. Dias com aula da turma ficam com borda verde (ponto vermelho = data sem nenhum plano salvo, sem considerar a validação; a aula atual em verde cheio). Dia com mais de uma aula mostra, abaixo do calendário, “Escolha a aula:” com uma linha à frente e a lista das aulas.
+          A Matriz vem do ERP Centi e quase sempre já está configurada no início do ano letivo. No caso raro de ainda não estar, o container mostra “Matriz não configurada” e orienta a falar com a coordenação; os campos continuam disponíveis.
+          Cada escola configura a matriz (BNCC, DCGO ou nenhuma) e os campos de texto. Sem matriz, o container da Matriz some e os campos ocupam a largura toda, em duas colunas.
+        </Spec>
+      </Section>
+
       <Section id="feedback" title="Controles e feedback">
         <div className="pp-ds__row">
           <Switch label="Conteúdo ministrado" checked={sw} onChange={setSw} />
@@ -401,6 +511,12 @@ export function DesignSystemPage() {
           <Button variant="secondary" onClick={() => toast('Exemplo de confirmação.')}>Mostrar toast</Button>
         </div>
         <Spec>Switch, seletor Presente/Faltou, tags, chips e toast <Derived /> — usados no painel da aula.</Spec>
+        <h3>Radio <Derived /></h3>
+        <div className="pp-ds__row">
+          <RadioGroup label="Exemplo de radio" value={radio} onChange={setRadio} options={[{ value: 'sel', label: 'Mostrar apenas selecionados' }, { value: 'tudo', label: 'Mostrar tudo' }]} />
+          <RadioGroup label="Exemplo de radio desabilitado" disabled value="sel" onChange={() => {}} options={[{ value: 'sel', label: 'Desabilitado' }]} />
+        </div>
+        <Spec>Bolinha de 18px, fundo branco e borda 1,5px <code>neutral-300</code>; marcado: miolo <code>brand-500</code> (12px) com animação curta. Hover: borda <code>brand-500</code> e fundo <code>brand-75</code>. Foco pelo teclado com o anel de foco padrão. Desabilitado: fundo <code>neutral-125</code>, texto <code>neutral-450</code>. Texto 12px, 18px entre opções.</Spec>
       </Section>
     </div>
   );

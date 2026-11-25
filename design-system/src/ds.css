@@ -81,3 +81,9 @@
 
 .pp-ds__usermenu { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; width: 220px; }
 .pp-ds__usermenu .pp-menu { position: static; width: 100%; }
+
+.pp-ds__plandemo { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); height: 640px; overflow: hidden; }
+.pp-ds__planbox { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 900px) { .pp-ds__plandemo { grid-template-columns: minmax(0, 1fr); height: auto; } .pp-ds__plandemo > * { height: 520px; } }
+
+.pp-ds__tabsdemo { display: flex; align-items: center; padding: 15px 16px; background: var(--pp-white); border: 1px solid var(--pp-border); border-radius: 10px; max-width: 900px; }

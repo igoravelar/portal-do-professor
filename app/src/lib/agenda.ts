@@ -21,7 +21,12 @@ export const TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
 const SEMANA_ATUAL = toISO(startOfWeek(NOW));
 
 /* ---------------------------------------------------------------- tipos */
-export type Plano = { tema: string; objetivos: string; metodologia: string; validado?: boolean }; // validado = aprovado pelo coordenador
+export type Plano = {
+  tema: string; objetivos: string; metodologia: string;
+  validado?: boolean;                 // aprovado pelo coordenador
+  topicos?: string[];                 // ids dos tópicos da Matriz Curricular (tela Planejamentos)
+  campos?: Record<string, string>;    // campos de texto configurados pela escola
+};
 export type Conteudo = { objetos: string; habilidades: string; ministrado: boolean };
 export type Chamada = { feita: boolean; faltas: string[]; naoMinistrada: boolean };
 
@@ -35,6 +40,7 @@ export type Aula = {
   disciplinaId: string;
   unidadeId: string;
   plano: Plano | null;
+  extra?: boolean;                    // aula criada fora da grade (sem modulação)
   conteudo: Conteudo;
   chamada: Chamada;
 };

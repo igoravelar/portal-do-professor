@@ -20,7 +20,7 @@ function useFocusReturn(open: boolean, panel: React.RefObject<HTMLElement | null
 }
 
 /* --------------------------------------------------------------- Modal */
-export function Modal({ open, onClose, title, subtitle, children, footer, width = 520 }: { open: boolean; onClose: () => void; title: string; subtitle?: string; children: ReactNode; footer?: ReactNode; width?: number }) {
+export function Modal({ open, onClose, title, subtitle, children, footer, width = 520, bodyClass }: { open: boolean; onClose: () => void; title: string; subtitle?: string; children: ReactNode; footer?: ReactNode; width?: number; bodyClass?: string }) {
   const panel = useRef<HTMLDivElement>(null);
   useEscape(onClose, open);
   useFocusReturn(open, panel);
@@ -35,7 +35,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, width 
           </div>
           <button type="button" className="pp-close" aria-label="Fechar" onClick={onClose}>×</button>
         </header>
-        <div className="pp-modal__body">{children}</div>
+        <div className={`pp-modal__body ${bodyClass ?? ''}`}>{children}</div>
         {footer && <footer className="pp-modal__foot">{footer}</footer>}
       </div>
     </div>

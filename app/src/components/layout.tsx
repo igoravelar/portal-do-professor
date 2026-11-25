@@ -1,12 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, type IconName } from './Icon';
-import { IconButton, SearchField, Select, useClickOutside } from './controls';
-import { Modal } from './overlays';
+import { IconButton, SearchField, useClickOutside } from './controls';
 import logoPortal from '../assets/logo-portal.svg';
 import logoSimbolo from '../assets/logo-portal-simbolo.svg';
 import logoCenti from '../assets/logo-centi.svg';
 import avatar from '../assets/avatar.jpg';
-import { disciplinas, lotacao, notificacoesIniciais, periodos, turmas, unidades, type Notificacao } from '../data/mock';
+import { notificacoesIniciais, type Notificacao } from '../data/mock';
 
 /* ============================================================ Sidebar */
 export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'grade' | 'antropometria' | 'relatorios' | 'atividades';
@@ -131,62 +130,7 @@ function UserCard({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-/* ============================================================ Contexto */
-export type Contexto = { unidadeId?: string; turmaId?: string; disciplinaId?: string; periodoId?: string };
-
-export function ContextBar({ ctx, setCtx, onOpenSwitch }: { ctx: Contexto; setCtx: (c: Contexto) => void; onOpenSwitch: () => void }) {
-  const turmasOpts = turmas.filter(t => t.unidadeId === ctx.unidadeId).map(t => ({ value: t.id, label: `${t.nome} - ${t.turno}` }));
-  const discOpts = ctx.turmaId ? disciplinas.filter(d => lotacao[ctx.turmaId!]?.includes(d.id)).map(d => ({ value: d.id, label: d.nome })) : [];
-  return (
-    <div className="pp-context">
-      <Select label="Unidade de ensino" accent icon="ctx-unidade" placeholder="Selecione Unidade de Ensino..." width={253}
-        value={ctx.unidadeId} options={unidades.map(u => ({ value: u.id, label: u.nome }))}
-        onChange={v => setCtx({ unidadeId: v, periodoId: ctx.periodoId })} />
-      <Select label="Turma" accent icon="ctx-turma" placeholder="Selecione Turma..." width={203} disabled={!ctx.unidadeId}
-        value={ctx.turmaId} options={turmasOpts}
-        onChange={v => { const d = lotacao[v]; setCtx({ ...ctx, turmaId: v, disciplinaId: d?.length === 1 ? d[0] : undefined }); }} />
-      <Select label="Disciplina" accent icon="ctx-disciplina" placeholder="Selecione Disciplina..." width={203} disabled={!ctx.turmaId}
-        value={ctx.disciplinaId} options={discOpts} onChange={v => setCtx({ ...ctx, disciplinaId: v })} />
-      <Select label="Período" accent icon="ctx-periodo" placeholder="Selecione Período..." width={183}
-        value={ctx.periodoId} options={periodos.map(p => ({ value: p.id, label: p.nome }))} onChange={v => setCtx({ ...ctx, periodoId: v })} />
-      <IconButton variant="solid" icon="swap" label="Trocar turma rapidamente" onClick={onOpenSwitch} className="pp-context__swap" />
-    </div>
-  );
-}
-
-/** "Onde você quer trabalhar agora?" — atalho para trocar todo o contexto num clique. */
-export function QuickSwitch({ open, onClose, onPick, ctx }: { open: boolean; onClose: () => void; onPick: (c: Contexto) => void; ctx: Contexto }) {
-  const [q, setQ] = useState('');
-  const combos = turmas.flatMap(t => (lotacao[t.id] ?? []).map(dId => ({ t, d: disciplinas.find(x => x.id === dId)! })));
-  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const visible = combos.filter(({ t, d }) => !q || norm(`${t.nome} ${t.turno} ${d.nome} ${unidades.find(u => u.id === t.unidadeId)!.nome}`).includes(norm(q)));
-  return (
-    <Modal open={open} onClose={onClose} title="Onde você quer trabalhar agora?" subtitle="Escolha a turma. O período atual já vem selecionado." width={560}>
-      <SearchField value={q} onChange={setQ} placeholder="Digite turma, escola ou disciplina..." label="Buscar turma" />
-      {unidades.map(u => {
-        const list = visible.filter(v => v.t.unidadeId === u.id);
-        if (!list.length) return null;
-        return (
-          <section key={u.id} className="pp-switch-group">
-            <h3>{u.nome}</h3>
-            <div className="pp-switch-grid">
-              {list.map(({ t, d }) => {
-                const on = ctx.turmaId === t.id && ctx.disciplinaId === d.id;
-                return (
-                  <button key={t.id + d.id} type="button" className={`pp-switch-card ${on ? 'is-on' : ''}`} onClick={() => { onPick({ unidadeId: u.id, turmaId: t.id, disciplinaId: d.id, periodoId: 'b4' }); onClose(); }}>
-                    <span className="pp-switch-card__badge">{t.nome.replace(/º ANO /, '')}</span>
-                    <span className="pp-switch-card__txt"><b>{t.nome} · {t.turno}</b><small>{d.nome}</small></span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
-      {visible.length === 0 && <p className="pp-note">Nenhuma turma encontrada.</p>}
-    </Modal>
-  );
-}
+export type { Contexto } from './contexto';
 
 /* ======================================================= Notificações */
 export function Notifications() {
@@ -222,20 +166,99 @@ export function Notifications() {
   );
 }
 
+/* ======================================================= Abas de páginas
+   Cada item do menu abre uma aba na topbar. "Início" é fixo (nunca fecha).
+   A fila rola na horizontal; setas e sombras em degradê indicam abas
+   escondidas; o botão de janela lista todas as páginas abertas.        */
+export const rotuloDe = (k: NavKey) => NAV.flatMap(n => [n, ...(n.children ?? [])]).find(n => n.key === k)?.label ?? k;
+export const iconeDe = (k: NavKey): IconName => NAV.find(n => n.key === k || n.children?.some(c => c.key === k))?.icon ?? 'nav-inicio';
+
+/** Uma aba aberta: a mesma tela pode ter várias (n = 1, 2, 3...). */
+export type Aba = { id: string; rota: NavKey; n: number };
+export const rotuloAba = (a: Aba) => `${rotuloDe(a.rota)}${a.n > 1 ? ` ${a.n}` : ''}`;
+type AbasProps = { abas: Aba[]; ativa: string; onIr: (id: string) => void; onFechar: (id: string) => void; onFecharTodas: () => void };
+
+export function PageTabs({ abas, ativa, onIr, onFechar, onFecharTodas }: AbasProps) {
+  const fila = useRef<HTMLDivElement>(null);
+  const [borda, setBorda] = useState({ esq: false, dir: false });
+  const medir = useCallback(() => {
+    const m = fila.current; if (!m) return;
+    setBorda({ esq: m.scrollLeft > 1, dir: m.scrollLeft + m.clientWidth < m.scrollWidth - 1 });
+  }, []);
+  useEffect(() => {
+    const m = fila.current; if (!m) return;
+    const ro = new ResizeObserver(medir); ro.observe(m); return () => ro.disconnect();
+  }, [medir]);
+  useEffect(() => { // a aba ativa sempre fica visível
+    fila.current?.querySelector<HTMLElement>('.pp-ptab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    const t = setTimeout(medir, 350); medir(); return () => clearTimeout(t);
+  }, [abas, ativa, medir]);
+  const rolar = (dir: 1 | -1) => { const m = fila.current; if (m) m.scrollBy({ left: dir * Math.max(180, m.clientWidth * 0.6), behavior: 'smooth' }); };
+
+  const [aberto, setAberto] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const refs = useMemo(() => [wrap], []);
+  useClickOutside(refs, () => setAberto(false), aberto);
+  useEffect(() => {
+    if (!aberto) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setAberto(false); };
+    addEventListener('keydown', h); return () => removeEventListener('keydown', h);
+  }, [aberto]);
+
+  return (
+    <div className={`pp-ptabs ${abas.length ? 'has-tabs' : ''}`}>
+      <button type="button" className={`pp-ptab pp-ptab--home ${ativa === 'inicio' ? 'is-active' : ''}`} aria-label="Início" title="Início"
+        aria-current={ativa === 'inicio' ? 'page' : undefined} onClick={() => onIr('inicio')}>
+        <Icon name="nav-inicio" size={16} />
+      </button>
+      <div className={`pp-ptabs__mask ${borda.esq ? 'has-left' : ''} ${borda.dir ? 'has-right' : ''}`}>
+        <div ref={fila} className="pp-ptabs__scroll" onScroll={medir} role="tablist" aria-label="Páginas abertas">
+          {abas.map(a => (
+            <div key={a.id} className={`pp-ptab ${ativa === a.id ? 'is-active' : ''}`}>
+              <button type="button" role="tab" aria-selected={ativa === a.id} className="pp-ptab__go" onClick={() => onIr(a.id)} title={rotuloAba(a)}>
+                <Icon name={iconeDe(a.rota)} size={15} className="pp-ptab__icon" />
+                <span>{rotuloAba(a)}</span>
+              </button>
+              <button type="button" className="pp-ptab__x" aria-label={`Fechar ${rotuloAba(a)}`} onClick={() => onFechar(a.id)}>×</button>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="pp-ptabs__arrows" role="group" aria-label="Rolar abas">
+        <button type="button" aria-label="Ver abas à esquerda" disabled={!borda.esq} onClick={() => rolar(-1)}><Icon name="seta-esq" size={16} /></button>
+        <button type="button" aria-label="Ver abas à direita" disabled={!borda.dir} onClick={() => rolar(1)}><Icon name="seta-dir" size={16} /></button>
+      </div>
+      <div ref={wrap} className="pp-ptabs__all">
+        <button type="button" className={`pp-ptabs__allbtn ${aberto ? 'is-on' : ''}`} aria-label="Ver todas as páginas abertas" title="Ver todas as páginas abertas"
+          aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto(o => !o)}>
+          <Icon name="abas" size={18} />
+        </button>
+        {aberto && (
+          <div className="pp-ptabs__pop" role="menu" aria-label="Páginas abertas">
+            <ul>
+              {[{ id: 'inicio', rota: 'inicio' as NavKey, n: 1 }, ...abas].map(a => (
+                <li key={a.id} className={ativa === a.id ? 'is-active' : ''}>
+                  <button type="button" role="menuitem" className="pp-ptabs__item" onClick={() => { onIr(a.id); setAberto(false); }}>{rotuloAba(a)}</button>
+                  {a.id !== 'inicio' && <button type="button" className="pp-ptabs__x" aria-label={`Fechar ${rotuloAba(a)}`} onClick={() => onFechar(a.id)}>×</button>}
+                </li>
+              ))}
+            </ul>
+            <button type="button" role="menuitem" className="pp-ptabs__closeall" disabled={!abas.length} onClick={() => { onFecharTodas(); setAberto(false); }}>
+              <Icon name="fechar-abas" size={20} />Fechar todas as abas
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ============================================================= TopBar */
-export function TopBar(props: { ctx: Contexto; setCtx: (c: Contexto) => void; onOpenSwitch: () => void; onOpenMenu: () => void }) {
-  const t = turmas.find(x => x.id === props.ctx.turmaId);
-  const d = disciplinas.find(x => x.id === props.ctx.disciplinaId);
+export function TopBar({ onOpenMenu, ...abas }: AbasProps & { onOpenMenu: () => void }) {
   return (
     <header className="pp-topbar">
-      <IconButton variant="plain" icon="sidebar-collapse" iconSize={18} label="Abrir menu" onClick={props.onOpenMenu} className="pp-topbar__menu" />
-      <ContextBar {...props} />
-      <button type="button" className="pp-context-compact" onClick={props.onOpenSwitch}>
-        <Icon name="ctx-turma" size={15} />
-        <span>{t ? `${t.nome}${d ? ` · ${d.nome}` : ''}` : 'Escolher turma'}</span>
-        <Icon name="chevron-down" size={9} className="pp-select__chevron" />
-      </button>
-      <span className="pp-topbar__spacer" />
+      <IconButton variant="plain" icon="sidebar-collapse" iconSize={18} label="Abrir menu" onClick={onOpenMenu} className="pp-topbar__menu" />
+      <PageTabs {...abas} />
       <Notifications />
     </header>
   );

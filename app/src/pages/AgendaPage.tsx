@@ -34,7 +34,6 @@ type Props = {
   ctx: Contexto;
   setCtx: (c: Contexto) => void;
   onOpen: (a: Aula, aba?: AbaAula) => void;
-  onOpenSwitch: () => void;
 };
 
 export function AgendaPage({ aulasEntre, ctx, setCtx, onOpen }: Props) {

@@ -95,9 +95,9 @@ export function TextField({ label, placeholder = 'Escreva...', value, onChange, 
 }
 
 /* ------------------------------------------------------- SearchField */
-export function SearchField({ value, onChange, placeholder = 'Filtrar...', label = 'Filtrar' }: { value: string; onChange: (v: string) => void; placeholder?: string; label?: string }) {
+export function SearchField({ value, onChange, placeholder = 'Filtrar...', label = 'Filtrar', size = 'md' }: { value: string; onChange: (v: string) => void; placeholder?: string; label?: string; size?: 'md' | 'sm' }) {
   return (
-    <div className="pp-search">
+    <div className={`pp-search ${size === 'sm' ? 'pp-search--sm' : ''}`}>
       <input className="pp-search__input" aria-label={label} placeholder={placeholder} value={value} onChange={e => onChange(e.target.value)} />
       {value ? (
         <button type="button" className="pp-search__clear" aria-label="Limpar filtro" onClick={() => onChange('')}>×</button>
@@ -119,6 +119,24 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
   );
 }
 
+/* ------------------------------------------------------------ Radio
+   [derivado] Bolinha branca com borda neutra; marcado = miolo verde.
+   Hover: borda brand-500 e fundo brand-75.                          */
+export function RadioGroup<T extends string>({ value, onChange, options, label, disabled }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string; disabled?: boolean }) {
+  const nome = useId();
+  return (
+    <div className="pp-radios" role="radiogroup" aria-label={label}>
+      {options.map(o => (
+        <label key={o.value} className={`pp-radio ${disabled ? 'is-disabled' : ''}`}>
+          <input type="radio" name={nome} checked={value === o.value} disabled={disabled} onChange={() => onChange(o.value)} />
+          <span className="pp-radio__dot" aria-hidden />
+          <span className="pp-radio__label">{o.label}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------- Segmented */
 export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; tone?: 'ok' | 'danger' }[]; label: string }) {
   return (
@@ -135,7 +153,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
 /* ------------------------------------------------------------ Select
    Select do Figma: 34px, borda neutral-250, raio 4, chevron brand-600.
    `accent` adiciona o filete lima à esquerda (selects de contexto).   */
-export type SelectOption = { value: string; label: string; hint?: string; group?: string };
+export type SelectOption = { value: string; label: string; hint?: string; group?: string; badge?: string }; // badge: caixinha antes do texto (ex.: N1)
 type SelectProps = {
   value: string | undefined;
   onChange: (v: string) => void;
@@ -175,9 +193,10 @@ export function Select({ value, onChange, options, placeholder, icon, accent, di
 
   let lastGroup: string | undefined;
   return (
-    <div className={`pp-select ${accent ? 'pp-select--accent' : ''} ${open ? 'is-open' : ''}`} style={{ width }} onKeyDown={onKey}>
+    <div className={`pp-select ${accent ? 'pp-select--accent' : ''} ${selected?.badge ? 'has-badge' : ''} ${open ? 'is-open' : ''}`} style={{ width }} onKeyDown={onKey}>
       <button ref={btn} type="button" className="pp-select__trigger" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-label={`${label}: ${selected?.label ?? placeholder}`} onClick={() => setOpen(o => !o)}>
         {icon && <Icon name={icon} size={15} className="pp-select__icon" />}
+        {selected?.badge && <span className="pp-select__badge">{selected.badge}</span>}
         <span className={`pp-select__value ${selected ? '' : 'is-placeholder'}`}>{selected?.label ?? placeholder}</span>
         <Icon name="chevron-down" size={9} className="pp-select__chevron" />
       </button>
@@ -196,7 +215,7 @@ export function Select({ value, onChange, options, placeholder, icon, accent, di
                   {header && <div className="pp-select__group">{header}</div>}
                   <div role="option" aria-selected={o.value === value} className={`pp-select__opt ${i === active ? 'is-active' : ''} ${o.value === value ? 'is-selected' : ''}`}
                     onMouseEnter={() => setActive(i)} onClick={() => choose(o)}>
-                    <span>{o.label}</span>
+                    <span>{o.badge && <span className="pp-select__badge">{o.badge}</span>}{o.label}</span>
                     {o.hint && <small>{o.hint}</small>}
                   </div>
                 </li>

@@ -10,12 +10,14 @@ export type Periodo = { id: string; nome: string; inicio: string; fim: string };
 export const unidades: Unidade[] = [
   { id: 'ml', nome: 'Escola Municipal Monteiro Lobato' },
   { id: 'pf', nome: 'Escola Municipal Paulo Freire' },
+  { id: 'cc', nome: 'Escola Municipal Cora Coralina' },
 ];
 
 export const turmas: Turma[] = [
   { id: '5c', unidadeId: 'ml', nome: '5º ANO C', turno: 'Matutino' },
   { id: '5a', unidadeId: 'ml', nome: '5º ANO A', turno: 'Matutino' },
   { id: '8a', unidadeId: 'pf', nome: '8º ANO A', turno: 'Vespertino' },
+  { id: '4b', unidadeId: 'cc', nome: '4º ANO B', turno: 'Vespertino' },
 ];
 
 export const disciplinas: Disciplina[] = [
@@ -24,7 +26,7 @@ export const disciplinas: Disciplina[] = [
 ];
 
 /** Disciplinas que o professor leciona em cada turma. */
-export const lotacao: Record<string, string[]> = { '5c': ['mat'], '5a': ['cie'], '8a': ['mat'] };
+export const lotacao: Record<string, string[]> = { '5c': ['mat'], '5a': ['cie'], '8a': ['mat'], '4b': ['mat'] };
 
 export const periodos: Periodo[] = [
   { id: 'b1', nome: '1º BIMESTRE', inicio: '2026-02-02', fim: '2026-04-17' },
@@ -56,6 +58,7 @@ export const gradeSemanal: [number, number, string, string][] = [
   [3, 2, '5c', 'mat'], [3, 4, '5a', 'cie'],
   [4, 1, '5c', 'mat'], [4, 2, '5c', 'mat'], [4, 3, '5c', 'mat'], [4, 4, '5a', 'cie'],
   [5, 1, '5a', 'cie'], [5, 2, '5a', 'cie'], [5, 1, '8a', 'mat'], [5, 2, '8a', 'mat'],
+  [1, 1, '4b', 'mat'], [1, 2, '4b', 'mat'], [3, 1, '4b', 'mat'], [4, 2, '4b', 'mat'],
 ];
 
 const nomes = [
