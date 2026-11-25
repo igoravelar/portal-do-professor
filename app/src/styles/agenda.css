@@ -112,8 +112,7 @@
 .pp-lesson__rows .pp-status-row { pointer-events: auto; cursor: pointer; transition: background var(--pp-dur-fast); }
 .pp-status-row:hover { background: var(--pp-brand-100); }
 .pp-status-row .is-neutral { color: var(--pp-neutral-450); }
-.pp-doublecheck { display: inline-flex; align-items: center; }
-.pp-doublecheck .pp-icon + .pp-icon { margin-left: -8px; }
+.pp-doublecheck { display: block; flex: none; color: inherit; }
 .pp-plan-state { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; background: var(--pp-neutral-100); color: var(--pp-text-muted); font-size: 12px; }
 .pp-plan-state .pp-icon { color: var(--pp-neutral-450); }
 .pp-plan-state.is-validado { background: var(--pp-brand-75); color: var(--pp-brand-900); }

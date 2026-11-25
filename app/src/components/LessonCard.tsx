@@ -16,7 +16,11 @@ const DESC_PLANO = { criado: 'criado, aguardando validação do coordenador', va
 
 /** Dois checks sobrepostos: plano validado pelo coordenador. */
 export function DoubleCheck() {
-  return <span className="pp-doublecheck" aria-hidden><Icon name="check" size={14} /><Icon name="check" size={14} /></span>;
+  return (
+    <svg className="pp-doublecheck" width="19" height="12" viewBox="0 0 16 10" fill="currentColor" aria-hidden focusable="false">
+      <path d="M14.7586 3.17996C15.0426 2.89068 15.503 2.89068 15.787 3.17996C16.071 3.46924 16.071 3.93814 15.787 4.22742L10.3324 9.78304C10.0484 10.0723 9.58801 10.0723 9.30399 9.78304L8.21307 8.67192C7.92905 8.38264 7.92905 7.91373 8.21307 7.62445C8.49709 7.33517 8.95747 7.33517 9.24149 7.62445L9.81819 8.21184L14.7586 3.17996ZM11.8495 0.21696C12.1335 -0.0723202 12.5939 -0.07232 12.8779 0.21696C13.1619 0.506241 13.1619 0.975145 12.8779 1.26443L4.87782 9.41267C4.5938 9.70195 4.13342 9.70195 3.8494 9.41267L0.213015 5.70892C-0.0710049 5.41964 -0.0710049 4.95073 0.213015 4.66145C0.497034 4.37217 0.957411 4.37217 1.24143 4.66145L4.36361 7.84147L11.8495 0.21696Z" />
+    </svg>
+  );
 }
 
 /** Linha de status do card de aula (Plano / Conteúdo / Faltas). */

@@ -78,3 +78,6 @@
 }
 
 .pp-ds__caption { display: block; margin: 6px 0 14px; color: var(--pp-text-muted); }
+
+.pp-ds__usermenu { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; width: 220px; }
+.pp-ds__usermenu .pp-menu { position: static; width: 100%; }

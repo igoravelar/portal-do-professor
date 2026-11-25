@@ -246,6 +246,24 @@ export function DesignSystemPage() {
             Animação: altura e opacidade em <code>--pp-dur-slow</code> (280ms) com <code>--pp-ease</code>; a seta gira junto. Com “reduzir movimento” ativo, abre sem animação. Fechado, os subitens saem da ordem do Tab.
           </Spec>
         </div>
+        <h3>Menu do usuário <Derived /></h3>
+        <div className="pp-ds__row pp-ds__row--top">
+          <div className="pp-ds__usermenu">
+            <div className="pp-menu" role="menu" aria-label="Exemplo do menu do usuário">
+              <button role="menuitem" type="button"><Icon name="menu-dados" size={16} />Meus dados</button>
+              <button role="menuitem" type="button"><Icon name="menu-senha" size={16} />Alterar senha</button>
+              <button role="menuitem" type="button"><Icon name="menu-tutoriais" size={16} />Tutoriais</button>
+              <hr />
+              <button role="menuitem" type="button"><Icon name="menu-sair" size={16} />Sair</button>
+            </div>
+            <IconButton variant="soft" shape="round" icon="dots" label="Mais opções da conta" pressed />
+          </div>
+          <Spec>
+            Abre acima do botão de três pontos no rodapé do menu lateral (contorno <code>brand-500</code>). Janela branca, raio 8, borda <code>border</code>, sombra <code>shadow-pop</code>, padding 6, largura mínima 180.
+            Opções: 13px, texto <code>text</code>, ícone 16px <code>icon</code> com 10px de espaço; hover <code>brand-75</code>. <b>Sair</b> usa a mesma cor das demais, separado por um filete.
+            Ícones: <code>menu-dados</code>, <code>menu-senha</code>, <code>menu-tutoriais</code>, <code>menu-sair</code>. Fecha ao escolher uma opção ou clicar fora.
+          </Spec>
+        </div>
         <h3>Recolher e expandir</h3>
         <div className="pp-ds__row pp-ds__row--top">
           <div className="pp-ds__collapse-demo">
@@ -291,7 +309,7 @@ export function DesignSystemPage() {
           <div style={{ width: 124 }}><StatusRow icon="row-conteudo" label="Cont.:" acao="conteúdo" bordered status={{ estado: 'vazio', acao: 'adicionar' }} onAction={() => {}} /></div>
         </div>
         <Spec>
-          <b>Plano de aula</b>: ? vermelho = nenhum plano · ✓ cinza = plano criado (aguardando o coordenador) · ✓✓ verde = plano validado pelo coordenador. Editar um plano validado volta para “criado”.
+          <b>Plano de aula</b>: ? vermelho = nenhum plano · ✓ cinza = plano criado (aguardando o coordenador) · ✓✓ verde = plano validado pelo coordenador (ícone <code>_arquivos/ico-check-duplo.svg</code>, 19×12, na mesma cor verde do check). Editar um plano validado volta para “criado”.
           <br /><b>Hover da linha</b>: a linha inteira fica <code>brand-100</code> e o botão da linha entra no hover ao mesmo tempo; clicar em qualquer ponto da linha abre a aba correspondente.
         </Spec>
         <Spec>✓ verde = concluído · ? vermelho = pendente · número verde = chamada feita (quantidade de faltas) · “00” vermelho = chamada não feita · lápis = editar · + = lançar.</Spec>
