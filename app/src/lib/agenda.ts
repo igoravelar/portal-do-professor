@@ -24,9 +24,12 @@ const SEMANA_ATUAL = toISO(startOfWeek(NOW));
 export type Plano = {
   tema: string; objetivos: string; metodologia: string;
   validado?: boolean;                 // aprovado pelo coordenador
+  rejeicao?: Rejeicao;                // devolvido pelo coordenador para correção
   topicos?: string[];                 // ids dos tópicos da Matriz Curricular (tela Planejamentos)
   campos?: Record<string, string>;    // campos de texto configurados pela escola
 };
+/** Plano rejeitado: observação do coordenador orientando a correção. */
+export type Rejeicao = { obs: string; por: string; em: string };
 export type Conteudo = { objetos: string; habilidades: string; ministrado: boolean };
 export type Chamada = { feita: boolean; faltas: string[]; naoMinistrada: boolean };
 
@@ -67,6 +70,16 @@ function rand(seed: string) {
   for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
   return ((h >>> 0) % 10000) / 10000;
 }
+
+const OBS_REJEICAO = [
+  'Os objetivos estão amplos demais. Descreva o que os alunos devem ser capazes de fazer ao fim da aula e relacione cada objetivo a uma habilidade da BNCC.',
+  'Faltou indicar como a aprendizagem será verificada. Inclua uma atividade de avaliação (mesmo que rápida) e o critério de correção.',
+  'A metodologia não prevê momento para os alunos com dificuldade. Acrescente uma estratégia de retomada ou atividade em níveis.',
+  'O plano repete o da aula anterior. Avance para o próximo objeto de conhecimento ou explique por que a retomada é necessária.',
+];
+const COORDENADORA = 'Márcia Andrade (Coordenação Pedagógica)';
+/* Planos rejeitados fixos na semana atual (dia-ordem-turma), para o protótipo ter exemplos visíveis. */
+const REJEITADOS_SEMANA_ATUAL = new Set(['2-1-5c', '4-4-5a']);
 
 const TEMAS: Record<string, string[]> = {
   mat: ['Frações equivalentes', 'Números decimais', 'Polígonos e lados', 'Medidas de comprimento', 'Problemas com as quatro operações'],
@@ -113,7 +126,13 @@ function gerarAula(data: Date, dia: number, ordem: number, turmaId: string, disc
   const tema = TEMAS[disciplinaId][Math.floor(r * 5)];
   // Validação do coordenador: quase todas as aulas passadas; parte da semana atual (só dias anteriores a hoje).
   const validado = semana < SEMANA_ATUAL ? r > 0.15 : semana === SEMANA_ATUAL && dia < NOW.getDay() && rand(id + 'v') > 0.4;
-  if (c.plano) base.plano = { tema, objetivos: `Compreender ${tema.toLowerCase()} a partir de situações do cotidiano.`, metodologia: 'Exposição dialogada, atividade em duplas e correção coletiva.', validado };
+  // Rejeição do coordenador: exemplos fixos na semana atual e alguns planos sorteados nas outras semanas.
+  const rr = rand(id + 'r');
+  const rejeitado = semana === SEMANA_ATUAL ? REJEITADOS_SEMANA_ATUAL.has(`${dia}-${ordem}-${turmaId}`) : rr < 0.14;
+  const rejeicao: Rejeicao | undefined = rejeitado
+    ? { obs: OBS_REJEICAO[Math.floor(rr * 1000) % OBS_REJEICAO.length], por: COORDENADORA, em: toISO(addDays(data, semana < SEMANA_ATUAL ? 1 : -2)) }
+    : undefined;
+  if (c.plano) base.plano = { tema, objetivos: `Compreender ${tema.toLowerCase()} a partir de situações do cotidiano.`, metodologia: 'Exposição dialogada, atividade em duplas e correção coletiva.', validado: validado && !rejeitado, ...(rejeicao ? { rejeicao } : {}) };
   if (c.conteudo) base.conteudo = { objetos: tema, habilidades: disciplinaId === 'mat' ? 'EF05MA03, EF05MA04' : 'EF05CI02', ministrado: true };
   if (c.chamada) {
     const alunos = alunosDaTurma(turmaId).filter(a => a.situacao === 'Matriculado');
@@ -123,11 +142,28 @@ function gerarAula(data: Date, dia: number, ordem: number, turmaId: string, disc
   return base;
 }
 
+/* ------------------------------------------------------------ feriados
+   Feriados nacionais (e o Dia do Professor) — não há aula nessas datas. */
+const FERIADOS_FIXOS: Record<string, string> = {
+  '01-01': 'Confraternização Universal', '04-21': 'Tiradentes', '05-01': 'Dia do Trabalho',
+  '09-07': 'Independência do Brasil', '10-12': 'Nossa Senhora Aparecida', '10-15': 'Dia do Professor',
+  '11-02': 'Finados', '11-15': 'Proclamação da República', '11-20': 'Dia da Consciência Negra', '12-25': 'Natal',
+};
+const FERIADOS_MOVEIS: Record<string, string> = {
+  '2025-03-03': 'Carnaval', '2025-03-04': 'Carnaval', '2025-04-18': 'Sexta-feira Santa', '2025-06-19': 'Corpus Christi',
+  '2026-02-16': 'Carnaval', '2026-02-17': 'Carnaval', '2026-04-03': 'Sexta-feira Santa', '2026-06-04': 'Corpus Christi',
+  '2027-02-08': 'Carnaval', '2027-02-09': 'Carnaval', '2027-03-26': 'Sexta-feira Santa', '2027-05-27': 'Corpus Christi',
+  '2028-02-28': 'Carnaval', '2028-02-29': 'Carnaval', '2028-04-14': 'Sexta-feira Santa', '2028-06-15': 'Corpus Christi',
+};
+/** Nome do feriado na data (ISO), ou undefined. */
+export const feriado = (iso: string): string | undefined => FERIADOS_MOVEIS[iso] ?? FERIADOS_FIXOS[iso.slice(5)];
+
 /** Aulas do professor entre duas datas (inclusive), em ordem cronológica. */
 export function gerarAulas(inicio: Date, fim: Date): Aula[] {
   const out: Aula[] = [];
   for (let d = new Date(inicio); d <= fim; d = addDays(d, 1)) {
     if (!periodoDaData(toISO(d))) continue; // fora do ano letivo
+    if (feriado(toISO(d))) continue;        // feriado: sem aula
     for (const [dia, ordem, turmaId, discId] of gradeSemanal) {
       if (dia !== d.getDay()) continue;
       const a = gerarAula(d, dia, ordem, turmaId, discId);
@@ -138,12 +174,12 @@ export function gerarAulas(inicio: Date, fim: Date): Aula[] {
 }
 
 /* ------------------------------------------------------ status da aula */
-export type StatusLinha = { estado: 'ok' | 'pendente' | 'vazio'; valor?: string; acao: 'editar' | 'adicionar'; plano?: 'criado' | 'validado' };
+export type StatusLinha = { estado: 'ok' | 'pendente' | 'vazio'; valor?: string; acao: 'editar' | 'adicionar'; plano?: 'criado' | 'validado' | 'rejeitado' };
 
 export function statusDaAula(a: Aula) {
   const tempo = tempoDaAula(a);
   const jaComecou = tempo !== 'futura';
-  const plano: StatusLinha = a.plano ? { estado: 'ok', acao: 'editar', plano: a.plano.validado ? 'validado' : 'criado' } : { estado: 'pendente', acao: 'adicionar' };
+  const plano: StatusLinha = a.plano ? { estado: 'ok', acao: 'editar', plano: a.plano.rejeicao ? 'rejeitado' : a.plano.validado ? 'validado' : 'criado' } : { estado: 'pendente', acao: 'adicionar' };
   const conteudo: StatusLinha = a.conteudo.ministrado
     ? { estado: 'ok', acao: 'editar' }
     : { estado: jaComecou ? 'pendente' : 'vazio', acao: 'adicionar' };

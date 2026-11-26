@@ -287,7 +287,7 @@ function AulaTooltip({ aula, rect }: { aula: Aula; rect: DOMRect }) {
   const left = Math.min(Math.max(8, rect.left + rect.width / 2 - W / 2), innerWidth - W - 8);
   const abaixo = rect.bottom + 230 < innerHeight;
   const style: CSSProperties = abaixo ? { left, top: rect.bottom + 6, width: W } : { left, top: rect.top - 6, width: W, transform: 'translateY(-100%)' };
-  const plano = st.plano.plano === 'validado' ? ['ok', 'Validado pelo coordenador'] : st.plano.plano === 'criado' ? ['neutro', 'Criado · aguardando validação'] : ['pend', 'Não criado'];
+  const plano = st.plano.plano === 'validado' ? ['ok', 'Validado pelo coordenador'] : st.plano.plano === 'rejeitado' ? ['rej', 'Rejeitado · ver observação'] : st.plano.plano === 'criado' ? ['neutro', 'Criado · aguardando validação'] : ['pend', 'Não criado'];
   const conteudo = st.conteudo.estado === 'ok' ? ['ok', 'Lançado'] : st.conteudo.estado === 'pendente' ? ['pend', 'Pendente'] : ['neutro', 'Ainda não lançado'];
   const faltas = st.faltas.estado === 'ok' ? ['ok', `${aula.chamada.faltas.length} falta${aula.chamada.faltas.length === 1 ? '' : 's'}`] : st.faltas.estado === 'pendente' ? ['pend', 'Chamada pendente'] : ['neutro', 'Ainda não lançada'];
   return (

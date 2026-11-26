@@ -12,7 +12,7 @@ const LINHAS: { key: AbaAula; statusKey: 'plano' | 'conteudo' | 'faltas'; icon: 
 ];
 
 const DESC: Record<StatusLinha['estado'], string> = { ok: 'concluído', pendente: 'pendente', vazio: 'ainda não lançado' };
-const DESC_PLANO = { criado: 'criado, aguardando validação do coordenador', validado: 'validado pelo coordenador' };
+const DESC_PLANO = { criado: 'criado, aguardando validação do coordenador', validado: 'validado pelo coordenador', rejeitado: 'rejeitado pelo coordenador, veja a observação' };
 
 /** Dois checks sobrepostos: plano validado pelo coordenador. */
 export function DoubleCheck() {
@@ -32,6 +32,8 @@ export function StatusRow({ icon, label, status, acao, onAction, bordered }: { i
       <span className="pp-status-row__value" aria-label={`${label.replace(':', '')} ${status.plano ? DESC_PLANO[status.plano] : DESC[status.estado]}${status.valor ? `, ${status.valor}` : ''}`}>
         {status.plano === 'validado' ? (
           <span className="is-ok"><DoubleCheck /></span>
+        ) : status.plano === 'rejeitado' ? (
+          <span className="is-reject" title="Plano rejeitado pelo coordenador"><DoubleCheck /></span>
         ) : status.plano === 'criado' ? (
           <Icon name="check" size={14} className="is-neutral" />
         ) : status.valor ? (

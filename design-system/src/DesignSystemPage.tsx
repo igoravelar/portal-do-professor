@@ -38,7 +38,7 @@ const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }
     ['--pp-nav-slot', '#eef7dc', 'Fundo da fenda'], ['--pp-nav-slot-hover', '#e4f1c8', 'Subitem · hover'], ['--pp-nav-slot-active', '#d9eab0', 'Subitem ativo'],
   ] },
   { grupo: 'Semânticas', itens: [
-    ['--pp-success', '#5ed200', 'Concluído'], ['--pp-danger', '#fb2f2f', 'Pendente'], ['--pp-now', '#32c0a3', 'Aula agora'], ['--pp-now-text', '#95ffe9', 'Texto sobre "agora"'], ['--pp-now-accent', '#d2ff12', 'Marcador sobre "agora"'],
+    ['--pp-success', '#5ed200', 'Concluído'], ['--pp-danger', '#fb2f2f', 'Pendente'], ['--pp-reject', '#8e44d6', 'Plano rejeitado'], ['--pp-reject-text', '#5b2a91', 'Texto rejeitado'], ['--pp-reject-border', '#c9a8ee', 'Borda rejeitado'], ['--pp-reject-bg', '#f5eefd', 'Fundo rejeitado'], ['--pp-now', '#32c0a3', 'Aula agora'], ['--pp-now-text', '#95ffe9', 'Texto sobre "agora"'], ['--pp-now-accent', '#d2ff12', 'Marcador sobre "agora"'],
   ] },
 ];
 
@@ -81,7 +81,7 @@ export function DesignSystemPage() {
   const matrizDemo = useMemo(() => matrizDa('ml', '5c', 'mat').matriz!, []);
   const [topicosDemo, setTopicosDemo] = useState<string[]>(() => cadeia(matrizDemo, 'b5-3-1-EF05MA14'));
   const [recolhidosDemo, setRecolhidosDemo] = useState<Set<string>>(new Set());
-  const aulaFake = (plano: Aula['plano']) => ({ id: 'x', plano } as Aula);
+  const aulaFake = (plano: Aula['plano']) => ({ id: 'x', data: '2026-11-24', ordem: 1, plano } as Aula);
   const [abasDemo, setAbasDemo] = useState<Aba[]>([
     { id: 'a1', rota: 'agenda', n: 1 }, { id: 'p1', rota: 'planejamentos', n: 1 }, { id: 'p2', rota: 'planejamentos', n: 2 },
     { id: 'n1', rota: 'notas', n: 1 }, { id: 'g1', rota: 'grade', n: 1 }, { id: 'r1', rota: 'relatorios', n: 1 }, { id: 'x1', rota: 'atividades', n: 1 },
@@ -358,13 +358,14 @@ export function DesignSystemPage() {
           <div style={{ width: 124 }}><StatusRow icon="row-plano" label="Plano:" acao="plano" status={{ estado: 'pendente', acao: 'adicionar' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-plano" label="Plano:" acao="plano" status={{ estado: 'ok', acao: 'editar', plano: 'criado' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-plano" label="Plano:" acao="plano" status={{ estado: 'ok', acao: 'editar', plano: 'validado' }} onAction={() => {}} /></div>
+          <div style={{ width: 124 }}><StatusRow icon="row-plano" label="Plano:" acao="plano" status={{ estado: 'ok', acao: 'editar', plano: 'rejeitado' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-conteudo" label="Cont.:" acao="conteúdo" status={{ estado: 'pendente', acao: 'adicionar' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-faltas" label="Faltas:" acao="chamada" status={{ estado: 'ok', valor: '04', acao: 'editar' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-faltas" label="Faltas:" acao="chamada" status={{ estado: 'pendente', valor: '00', acao: 'adicionar' }} onAction={() => {}} /></div>
           <div style={{ width: 124 }}><StatusRow icon="row-conteudo" label="Cont.:" acao="conteúdo" bordered status={{ estado: 'vazio', acao: 'adicionar' }} onAction={() => {}} /></div>
         </div>
         <Spec>
-          <b>Plano de aula</b>: ? vermelho = nenhum plano · ✓ cinza = plano criado (aguardando o coordenador) · ✓✓ verde = plano validado pelo coordenador (ícone <code>_arquivos/ico-check-duplo.svg</code>, 19×12, na mesma cor verde do check). Editar um plano validado volta para “criado”.
+          <b>Plano de aula</b>: ? vermelho = nenhum plano · ✓ cinza = plano criado (aguardando o coordenador) · ✓✓ verde = plano validado pelo coordenador (ícone <code>_arquivos/ico-check-duplo.svg</code>, 19×12, na mesma cor verde do check) · ✓✓ roxo (<code>--pp-reject</code>) = plano rejeitado pelo coordenador; a gaveta da aula mostra a observação dele. Editar um plano validado ou rejeitado volta para “criado”.
           <br /><b>Hover da linha</b>: a linha inteira fica <code>brand-100</code> e o botão da linha entra no hover ao mesmo tempo; clicar em qualquer ponto da linha abre a aba correspondente.
         </Spec>
         <Spec>✓ verde = concluído · ? vermelho = pendente · número verde = chamada feita (quantidade de faltas) · “00” vermelho = chamada não feita · lápis = editar · + = lançar.</Spec>
@@ -469,14 +470,15 @@ export function DesignSystemPage() {
         <div className="pp-ds__row">
           <StatusValidacao aula={aulaFake({ tema: '', objetivos: '', metodologia: '', validado: true })} />
           <StatusValidacao aula={aulaFake({ tema: '', objetivos: '', metodologia: '', validado: false })} />
+          <StatusValidacao aula={aulaFake({ tema: '', objetivos: '', metodologia: '', validado: false, rejeicao: { obs: 'Faltou indicar como a aprendizagem será verificada. Inclua uma atividade de avaliação e o critério de correção.', por: 'Márcia Andrade (Coordenação Pedagógica)', em: '2026-11-23' } })} />
           <StatusValidacao aula={aulaFake(null)} />
           <span className="pp-plan__dirty"><i aria-hidden />Alterações não salvas</span>
         </div>
-        <Spec>Uma badge só, no estilo das badges da Agenda, à esquerda do rodapé de ações. <b>Plano validado</b>: badge verde (<code>brand-75</code>, borda <code>brand-500</code>) com o check duplo verde (<code>ico-check-duplo.svg</code>). <b>Plano não validado</b>: badge toda cinza (<code>neutral-125</code>) com um check cinza. Sem plano salvo — ou plano salvo sem nenhum tópico da Matriz — : badge cinza “Sem plano” (nunca “validado” com o plano vazio). Com Matriz, o <b>Salvar</b> só habilita depois de incluir ao menos um tópico; salvo, a badge passa a “Plano não validado”. Salvar um plano validado o devolve para “não validado”, e a tela avisa antes.</Spec>
+        <Spec>Uma badge só, no estilo das badges da Agenda, à esquerda do rodapé de ações. <b>Plano validado</b>: badge verde (<code>brand-75</code>, borda <code>brand-500</code>) com o check duplo verde (<code>ico-check-duplo.svg</code>). <b>Plano não validado</b>: badge toda cinza (<code>neutral-125</code>) com um check cinza. Sem plano salvo — ou plano salvo sem nenhum tópico da Matriz — : badge cinza “Sem plano” (nunca “validado” com o plano vazio). Com Matriz, o <b>Salvar</b> só habilita depois de incluir ao menos um tópico; salvo, a badge passa a “Plano não validado”. Salvar um plano validado o devolve para “não validado”, e a tela avisa antes. <b>Plano rejeitado</b>: badge roxa (<code>--pp-reject-bg</code>, borda <code>--pp-reject-border</code>, texto <code>--pp-reject-text</code>) com o check duplo roxo e, à direita do texto, um ícone de olho que indica que ela é clicável (a badge inteira é um botão): abre uma modal com a observação do coordenador (quem e quando, campo somente leitura). Salvar o plano corrigido o devolve para “não validado”. No calendário do seletor de aula, as datas com plano rejeitado ganham um ponto roxo.</Spec>
 
         <h3>Barra de ações</h3>
         <div className="pp-panel pp-plan__actions">
-          <Button variant="secondary" size="sm">Excluir</Button>
+          <Button variant="secondary" size="sm">Limpar</Button>
           <Button variant="secondary" size="sm" disabled>Cancelar</Button>
           <Button variant="secondary" size="sm" icon="calendar">Replicar</Button>
           <Button size="sm" disabled>Salvar</Button>
@@ -484,7 +486,7 @@ export function DesignSystemPage() {
           <Button size="sm" icon="plus">Nova aula</Button>
         </div>
         <Spec>
-          Rodapé do mesmo bloco dos containers (Matriz e Plano da aula ficam num único painel, separados por linhas), com os botões pequenos (32px) alinhados à direita. <b>Salvar</b> e <b>Nova aula</b> em verde escuro (primário), Nova aula sempre na extrema direita após um divisor; Excluir, Cancelar e Replicar no botão verde-claro (secundário).
+          Rodapé do mesmo bloco dos containers (Matriz e Plano da aula ficam num único painel, separados por linhas), com os botões pequenos (32px) alinhados à direita. <b>Salvar</b> e <b>Nova aula</b> em verde escuro (primário), Nova aula sempre na extrema direita após um divisor; Limpar, Cancelar e Replicar no botão verde-claro (secundário). <b>Limpar</b> pede confirmação e salva o plano com todos os tópicos e campos limpos (a aula volta para “Sem plano”). Ao trocar de aula, de contexto ou criar uma aula com alterações não salvas, a modal <b>Descartar alterações?</b> oferece, da esquerda para a direita: <b>Voltar</b> e <b>Descartar e continuar</b> (verde-claro) e <b>Salvar e continuar</b> (verde, desabilitado se o plano ainda não pode ser salvo).
           Salvar só habilita com alterações; Replicar só com o plano salvo. <b>Replicar</b> abre um calendário com as próximas aulas da turma/disciplina para marcar (dias que já têm plano mostram um ponto amarelo e um aviso de substituição).
           <b> Nova aula</b> cria uma aula fora da grade (sem modulação): data dentro do período e horário, com checagem de choque com outras aulas da turma.
         </Spec>
@@ -495,7 +497,7 @@ export function DesignSystemPage() {
           <b>Topo da tela</b>: título, a sequência de contexto (Ano › Escola › Turma › Disciplina › Período, com reticências se faltar espaço) com o botão ⇄ colado à direita da caixa (mesma altura de 48px, quadrado, só os cantos da direita arredondados) e, depois de um espaço, o seletor de aula. Não há mais barra separada para a data.
           <b> Rodapé do bloco</b>: badge de status do plano à esquerda (e o aviso de alterações não salvas); botões de ação à direita.
           <b> Colunas ajustáveis</b>: as duas linhas verticais (Matriz | Tópicos | Detalhamento) podem ser arrastadas — no hover aparecem em <code>brand-500</code> com uma alça no meio. Limites: Matriz 260–560px, Detalhamento 240–560px e Tópicos nunca menor que 320px. Começam em 30% / resto / 28% da largura; duplo clique volta ao padrão; ← → no teclado ajustam de 24 em 24px. Em telas estreitas (colunas empilhadas) as linhas somem.
-          <b> Seletor de aula</b>: setas ‹ › passam de aula em aula; o botão do meio mostra a data resumida (“26 Nov (Qui) · 2ª aula”) e abre um calendário. Dias com aula da turma ficam com borda verde (ponto vermelho = data sem nenhum plano salvo, sem considerar a validação; a aula atual em verde cheio). Dia com mais de uma aula mostra, abaixo do calendário, “Escolha a aula:” com uma linha à frente e a lista das aulas.
+          <b> Seletor de aula</b>: setas ‹ › passam de aula em aula; o botão do meio mostra a data resumida (“26 Nov (Qui) · 2ª aula”) e abre um calendário. Estados dos dias: <b>com aula</b> = fundo verde-claro e borda verde (ponto vermelho = data sem nenhum plano salvo, sem considerar a validação); <b>dia aberto</b> (o da aula atual ou o dia de várias aulas clicado) = preenchido no verde-azulado da aula em andamento (<code>--pp-now</code>); <b>dia útil sem aula</b> = caixa branca com contorno cinza; <b>feriado em dia útil</b> = caixa cinza-clara desabilitada; <b>fim de semana</b> = só o número apagado. Não há aula em feriados. A modal <b>Nova aula</b> usa o mesmo calendário no campo Data: dias disponíveis em caixa branca com contorno cinza; dias em que não dá para criar aula (fim de semana, feriado ou fora do período) em caixa cinza desabilitada, com o motivo ao passar o mouse; o dia escolhido no verde-azulado. Dia com mais de uma aula mostra, abaixo do calendário, “Escolha a aula:” com uma linha à frente e a lista das aulas.
           A Matriz vem do ERP Centi e quase sempre já está configurada no início do ano letivo. No caso raro de ainda não estar, o container mostra “Matriz não configurada” e orienta a falar com a coordenação; os campos continuam disponíveis.
           Cada escola configura a matriz (BNCC, DCGO ou nenhuma) e os campos de texto. Sem matriz, o container da Matriz some e os campos ocupam a largura toda, em duas colunas.
         </Spec>

@@ -81,8 +81,10 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
       {aba === 'plano' && (
         <div className="pp-form">
           {draft.plano && (
-            <p className={`pp-plan-state ${draft.plano.validado ? 'is-validado' : ''}`}>
-              {draft.plano.validado ? <><span className="is-ok"><DoubleCheck /></span>Plano validado pelo coordenador.</> : <><Icon name="check" size={14} />Plano criado. Aguardando validação do coordenador.</>}
+            <p className={`pp-plan-state ${draft.plano.rejeicao ? 'is-rejeitado' : draft.plano.validado ? 'is-validado' : ''}`}>
+              {draft.plano.rejeicao
+                ? <><span className="is-reject"><DoubleCheck /></span><span><b>Plano rejeitado pelo coordenador.</b> {draft.plano.rejeicao.obs}</span></>
+                : draft.plano.validado ? <><span className="is-ok"><DoubleCheck /></span>Plano validado pelo coordenador.</> : <><Icon name="check" size={14} />Plano criado. Aguardando validação do coordenador.</>}
             </p>
           )}
           <TextField label="Tema da aula" value={draft.plano?.tema ?? ''} onChange={v => update(a => ({ ...a, plano: { tema: v, objetivos: a.plano?.objetivos ?? '', metodologia: a.plano?.metodologia ?? '' } }))} />

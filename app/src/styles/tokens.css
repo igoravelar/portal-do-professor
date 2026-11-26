@@ -52,6 +52,10 @@
   --pp-success: #5ed200;      /* concluído (✓, faltas lançadas) */
   --pp-danger: #fb2f2f;       /* pendente (?, chamada não feita) */
   --pp-danger-bg: #fff0f0;    /* [derivado] */
+  --pp-reject: #8e44d6;       /* [derivado] plano rejeitado (roxo): check duplo, ponto do calendário */
+  --pp-reject-text: #5b2a91;  /* [derivado] texto sobre o fundo roxo-claro */
+  --pp-reject-border: #c9a8ee;/* [derivado] borda da badge */
+  --pp-reject-bg: #f5eefd;    /* [derivado] fundo da badge e avisos */
   --pp-now: #32c0a3;          /* aula em andamento */
   --pp-now-text: #95ffe9;     /* texto secundário sobre a aula em andamento */
   --pp-now-accent: #d2ff12;   /* marcador sobre a aula em andamento */

@@ -85,7 +85,7 @@ export function alunosDaTurma(turmaId: string): Aluno[] {
 export type Notificacao = { id: string; titulo: string; texto: string; quando: string; lida: boolean };
 
 export const notificacoesIniciais: Notificacao[] = [
-  { id: 'n1', titulo: 'Planejamento devolvido', texto: 'A coordenação pediu revisão do plano de quarta (2ª aula, 5º ANO C).', quando: 'há 2 h', lida: false },
+  { id: 'n1', titulo: 'Plano rejeitado', texto: 'A coordenação rejeitou o plano de terça (1ª aula, 5º ANO C) e deixou uma observação.', quando: 'há 2 h', lida: false },
   { id: 'n2', titulo: 'Prazo do bimestre', texto: 'O 4º bimestre fecha em 18/12. Confira as notas pendentes.', quando: 'ontem', lida: false },
   { id: 'n3', titulo: 'Novo tutorial', texto: 'Veja como lançar a chamada pelo celular.', quando: '3 dias', lida: true },
 ];

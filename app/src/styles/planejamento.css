@@ -30,13 +30,17 @@
 .pp-dpick__nav .pp-datenav__btn:disabled { color: var(--pp-neutral-300); background: none; }
 .pp-dpick__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .pp-dpick__dow { text-align: center; font-size: 10px; font-weight: 700; color: var(--pp-text-muted); padding-bottom: 2px; }
-.pp-dpick__day { position: relative; height: 34px; display: grid; place-items: center; border-radius: 6px; font-size: 12px; color: var(--pp-neutral-300); }
+.pp-dpick__day { position: relative; height: 34px; display: grid; place-items: center; border-radius: 6px; font-size: 12px; color: var(--pp-neutral-300); border: 1px solid transparent; }
 .pp-dpick__day.is-today { font-weight: 700; text-decoration: underline; text-decoration-color: var(--pp-brand-400); text-underline-offset: 3px; }
-.pp-dpick__day.is-aula { color: var(--pp-text); font-weight: 600; border: 1px solid var(--pp-brand-300); background: var(--pp-white); transition: background var(--pp-dur-fast); }
-.pp-dpick__day.is-aula:hover { background: var(--pp-brand-75); border-color: var(--pp-brand-500); }
-.pp-dpick__day.is-on { background: var(--pp-brand-75); border-color: var(--pp-brand-500); }
-.pp-dpick__day.is-current { background: var(--pp-brand-500); border-color: var(--pp-brand-500); color: var(--pp-white); }
-.pp-dpick__day.is-current:hover { background: var(--pp-brand-700); }
+.pp-dpick__day.is-livre { background: var(--pp-white); border-color: var(--pp-border-field); color: var(--pp-text); } /* dia útil sem aula */
+.pp-dpick__day.is-feriado { background: var(--pp-neutral-125); border-color: var(--pp-neutral-200); color: var(--pp-neutral-450); cursor: not-allowed; } /* feriado em dia útil: desabilitado */
+.pp-dpick__day.is-aula { color: var(--pp-text); font-weight: 600; border-color: var(--pp-brand-300); background: var(--pp-brand-75); transition: background var(--pp-dur-fast), border-color var(--pp-dur-fast); }
+.pp-dpick__day.is-aula:hover { border-color: var(--pp-brand-500); background: var(--pp-brand-100); }
+.pp-dpick__day.is-on, .pp-dpick__day.is-on:hover { background: var(--pp-now); border-color: var(--pp-now); color: var(--pp-white); } /* dia aberto: verde-azulado da aula em andamento */
+.pp-dpick__day.is-on.is-today { text-decoration-color: var(--pp-white); }
+.pp-dpick__day.is-on i { box-shadow: 0 0 0 1.5px var(--pp-white); }
+.pp-dpick__day i.is-rej, .pp-dpick__dot.is-rej { background: var(--pp-reject); }
+.pp-dpick__aula small.is-rej { color: var(--pp-reject-text); font-weight: 600; }
 .pp-dpick__day i, .pp-dpick__dot { position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--pp-danger); }
 .pp-dpick__aulas { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
 .pp-dpick__aulas p { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; color: var(--pp-text-muted); }
@@ -46,9 +50,10 @@
 .pp-dpick__aula.is-current { border-color: var(--pp-brand-500); background: var(--pp-brand-75); }
 .pp-dpick__aula b, .pp-dpick__aula span { white-space: nowrap; }
 .pp-dpick__aula small { color: var(--pp-text-muted); font-size: 11px; text-align: right; }
-.pp-dpick__legend { display: flex; gap: 14px; margin-top: 10px; font-size: 10.5px; color: var(--pp-text-muted); }
-.pp-dpick__legend span { display: inline-flex; align-items: center; gap: 6px; }
-.pp-dpick__k { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--pp-brand-300); display: inline-block; }
+.pp-dpick__legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 10.5px; color: var(--pp-text-muted); }
+.pp-dpick__legend span { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.pp-dpick__k { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--pp-brand-300); background: var(--pp-brand-75); display: inline-block; }
+.pp-dpick__k.is-feriado { border-color: var(--pp-neutral-200); background: var(--pp-neutral-125); }
 .pp-dpick__legend .pp-dpick__dot { position: static; display: inline-block; }
 .pp-plan__status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-right: auto; } /* validação à esquerda do rodapé de ações */
 .pp-plan__status-label { color: var(--pp-text-muted); }
@@ -59,6 +64,18 @@
 .pp-vbadge .pp-icon { color: var(--pp-neutral-450); }
 .pp-vbadge--ok { background: var(--pp-brand-75); border-color: var(--pp-brand-500); color: var(--pp-brand-900); }
 .pp-vbadge--ok .pp-doublecheck { color: var(--pp-success); width: 17px; height: 11px; }
+.pp-vbadge--rej { padding-right: 8px; background: var(--pp-reject-bg); border-color: var(--pp-reject-border); color: var(--pp-reject-text); cursor: pointer; transition: background var(--pp-dur-fast), border-color var(--pp-dur-fast); } /* clicável: abre a observação */
+.pp-vbadge--rej .pp-doublecheck { color: var(--pp-reject); width: 17px; height: 11px; }
+.pp-vbadge--rej .pp-vbadge__go { color: var(--pp-reject); margin-left: 2px; }
+.pp-vbadge--rej:hover { background: #ebdffb; border-color: var(--pp-reject); }
+.pp-vbadge--rej:focus-visible { outline: 2px solid var(--pp-reject); outline-offset: 2px; }
+.pp-obs { display: flex; flex-direction: column; gap: 14px; }
+.pp-obs__meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--pp-text-muted); }
+.pp-obs__meta .pp-icon { color: var(--pp-reject); }
+.pp-obs__meta b { color: var(--pp-text); }
+.pp-obs__txt { background: var(--pp-reject-bg); border-color: var(--pp-reject-border); color: var(--pp-text); resize: none; line-height: 1.5; }
+.pp-obs__txt:focus { border-color: var(--pp-reject); }
+.pp-obs__dica { font-size: 12px; color: var(--pp-text-muted); }
 .pp-vstatus { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 14px; font-size: 12px; font-weight: 700; border: 1px solid; }
 .pp-vstatus--ok { background: var(--pp-brand-75); border-color: var(--pp-brand-500); color: var(--pp-brand-900); }
 .pp-vstatus--ok .pp-doublecheck { color: var(--pp-success); }
@@ -250,6 +267,15 @@ body.pp-dragging .pp-tree__drop { display: flex; }
 .pp-rep__sum { margin-right: auto; align-self: center; font-size: 12px; color: var(--pp-text-muted); }
 .pp-nova { display: flex; flex-direction: column; gap: 14px; }
 .pp-nova__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pp-modal__body--solta { overflow: visible; } /* deixa o calendário da data sair da modal */
+.pp-cdata { position: relative; }
+.pp-cdata__btn { display: flex; align-items: center; gap: 9px; text-align: left; cursor: pointer; }
+.pp-cdata__btn > .pp-icon:first-child { color: var(--pp-icon); }
+.pp-cdata__btn span { flex: 1; font-size: 14px; }
+.pp-cdata__btn .is-empty { color: var(--pp-neutral-450); }
+.pp-cdata__pop { left: 0; right: auto; top: calc(100% + 6px); }
+.pp-dpick__day.is-pick:hover:not(.is-on) { border-color: var(--pp-brand-500); background: var(--pp-brand-75); }
+.pp-dpick__k.is-livre { border-color: var(--pp-border-field); background: var(--pp-white); }
 .pp-nova__err { font-size: 12px; color: #c41f1f; font-weight: 600; }
 
 /* ---------- responsivo */

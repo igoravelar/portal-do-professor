@@ -117,10 +117,13 @@
 .pp-plan-state .pp-icon { color: var(--pp-neutral-450); }
 .pp-plan-state.is-validado { background: var(--pp-brand-75); color: var(--pp-brand-900); }
 .pp-plan-state .is-ok, .pp-plan-state .is-ok .pp-icon { color: var(--pp-success); }
+.pp-plan-state.is-rejeitado { align-items: flex-start; background: var(--pp-reject-bg); color: var(--pp-reject-text); line-height: 1.45; }
+.pp-plan-state .is-reject { color: var(--pp-reject); flex: none; margin-top: 2px; }
 .pp-status-row__icon { color: var(--pp-icon-muted); width: 18px; }
 .pp-status-row__label { margin-left: 7px; font-size: var(--pp-fs-11); }
 .pp-status-row__value { flex: 1; display: flex; justify-content: flex-end; align-items: center; padding-right: 6px; font-size: var(--pp-fs-12); }
 .pp-status-row .is-ok { color: var(--pp-success); }
+.pp-status-row .is-reject { color: var(--pp-reject); display: inline-flex; }
 .pp-status-row .is-danger { color: var(--pp-danger); }
 
 /* ---------- Visão Mês ---------- */
@@ -159,6 +162,7 @@
 .pp-tooltip__rows dd { font-weight: 600; text-align: right; }
 .pp-tooltip__rows .is-ok { color: #3f9a00; }
 .pp-tooltip__rows .is-pend { color: var(--pp-danger); }
+.pp-tooltip__rows .is-rej { color: var(--pp-reject-text); }
 .pp-tooltip__rows .is-neutro { color: var(--pp-neutral-600); }
 .pp-tooltip__pend { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--pp-neutral-150); color: #d12424; font-weight: 700; }
 .pp-month__chip:hover { filter: brightness(.97); }

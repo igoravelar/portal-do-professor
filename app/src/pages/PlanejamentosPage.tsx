@@ -5,7 +5,7 @@ import { Modal, useToast } from '../components/overlays';
 import { DoubleCheck } from '../components/LessonCard';
 import { ContextoModal, ContextoPagina, type Contexto } from '../components/contexto';
 import { disciplinas, periodos, turmas, unidades } from '../data/mock';
-import { addDays, fromISO, MESES, minutes, pad, startOfWeek, toISO, TODAY, type Aula } from '../lib/agenda';
+import { addDays, feriado, fromISO, MESES, minutes, pad, startOfWeek, toISO, TODAY, type Aula } from '../lib/agenda';
 import {
   CONFIG_ESCOLA, cadeia, matrizDa, ordenar, planoDe, rascunhoDe, semConteudo, subarvore,
   type CampoPlano, type Matriz, type Rascunho, type Topico,
@@ -19,7 +19,7 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 const dataResumida = (iso: string) => { const d = fromISO(iso); const m = MESES[d.getMonth()].slice(0, 3); return `${d.getDate()} ${m[0].toUpperCase()}${m.slice(1)} (${DIAS_CURTOS_PT[d.getDay()]})`; };
 const LIM = { m: [260, 560], c: [240, 560], topicos: 320 } as const; // px: mín/máx da Matriz e do Detalhamento; mínimo dos Tópicos
 const DIAS_CURTOS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const statusTxt = (a: Aula) => (a.plano ? (a.plano.validado ? 'Validado' : 'Aguardando validação') : 'Sem plano');
+const statusTxt = (a: Aula) => (a.plano ? (a.plano.rejeicao ? 'Rejeitado' : a.plano.validado ? 'Validado' : 'Aguardando validação') : 'Sem plano');
 
 type Props = {
   ctx: Contexto;
@@ -116,12 +116,13 @@ export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAul
   };
 
   /* ---------- confirmações e janelas */
-  const [confirmar, setConfirmar] = useState<null | { titulo: string; texto: string; ok: string; acao: () => void; tom?: 'perigo' }>(null);
+  const [confirmar, setConfirmar] = useState<null | { titulo: string; texto: string; ok: string; acao: () => void; tom?: 'perigo'; salvarE?: { acao: () => void; pode: boolean } }>(null);
   const [replicando, setReplicando] = useState(false);
   const [criando, setCriando] = useState(false);
   const comCuidado = (acao: () => void) => {
     if (!sujo) { acao(); return; }
-    setConfirmar({ titulo: 'Descartar alterações?', texto: 'O plano desta aula tem alterações que ainda não foram salvas.', ok: 'Descartar e continuar', acao: () => { setEd(null); acao(); } });
+    setConfirmar({ titulo: 'Descartar alterações?', texto: 'O plano desta aula tem alterações que ainda não foram salvas.', ok: 'Descartar e continuar', acao: () => { setEd(null); acao(); },
+      salvarE: { pode: !vazio, acao: () => { salvar(); acao(); } } });
   };
   const irPara = (id: string) => comCuidado(() => setAulaId(id));
 
@@ -129,12 +130,12 @@ export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAul
     if (!aula || !draft) return;
     onSalvar([{ ...aula, plano: planoDe(draft, matriz) }]);
     setEd(null);
-    toast(aula.plano?.validado ? 'Plano salvo. Ele volta para a validação do coordenador.' : 'Plano salvo. Aguardando validação do coordenador.');
+    toast(aula.plano?.validado || aula.plano?.rejeicao ? 'Plano salvo. Ele volta para a validação do coordenador.' : 'Plano salvo. Aguardando validação do coordenador.');
   };
-  const excluir = () => setConfirmar({
-    titulo: 'Excluir o plano desta aula?', tom: 'perigo', ok: 'Excluir plano',
-    texto: `O plano de ${aula ? dataLonga(aula.data).toLowerCase() : ''} será apagado. Esta ação não pode ser desfeita.`,
-    acao: () => { if (aula) { onSalvar([{ ...aula, plano: null }]); setEd(null); toast('Plano excluído.', 'info'); } },
+  const limpar = () => setConfirmar({
+    titulo: 'Limpar o plano desta aula?', tom: 'perigo', ok: 'Limpar e salvar',
+    texto: `O plano de ${aula ? dataLonga(aula.data).toLowerCase() : ''} será salvo com todos os ${matriz ? 'tópicos e ' : ''}campos limpos. Esta ação não pode ser desfeita.`,
+    acao: () => { if (aula) { onSalvar([{ ...aula, plano: null }]); setEd(null); toast('Plano limpo e salvo.', 'info'); } },
   });
 
   const vazio = !draft || semConteudo(draft, matriz); // Salvar só habilita com ao menos um tópico (ou, sem Matriz, um campo)
@@ -200,9 +201,9 @@ export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAul
       <footer className="pp-plan__actions" aria-label="Ações do plano">
         <div className="pp-plan__status">
           <StatusValidacao aula={aula} vazio={planoVazio} />
-          {sujo && <span className="pp-plan__dirty"><i aria-hidden />Alterações não salvas{aula?.plano?.validado ? ' · ao salvar, volta para validação' : ''}</span>}
+          {sujo && <span className="pp-plan__dirty"><i aria-hidden />Alterações não salvas{aula?.plano?.validado || aula?.plano?.rejeicao ? ' · ao salvar, volta para validação' : ''}</span>}
         </div>
-        <Button variant="secondary" size="sm" disabled={travado || !temPlano} onClick={excluir}>Excluir</Button>
+        <Button variant="secondary" size="sm" disabled={travado || !temPlano} onClick={limpar}>Limpar</Button>
         <Button variant="secondary" size="sm" disabled={!sujo} onClick={() => setEd(null)}>Cancelar</Button>
         <Button variant="secondary" size="sm" icon="calendar" disabled={travado || !temPlano || sujo} onClick={() => setReplicando(true)}>Replicar</Button>
         <Button size="sm" disabled={!sujo || vazio} onClick={salvar}>Salvar</Button>
@@ -213,10 +214,13 @@ export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAul
       </div>
 
       {confirmar && (
-        <Modal open onClose={() => setConfirmar(null)} title={confirmar.titulo} width={420}
+        <Modal open onClose={() => setConfirmar(null)} title={confirmar.titulo} width={confirmar.salvarE ? 500 : 420}
           footer={<>
             <Button variant="secondary" size="sm" onClick={() => setConfirmar(null)}>Voltar</Button>
-            <Button size="sm" variant={confirmar.tom === 'perigo' ? 'danger' : 'primary'} onClick={() => { confirmar.acao(); setConfirmar(null); }}>{confirmar.ok}</Button>
+            <Button size="sm" variant={confirmar.salvarE ? 'secondary' : confirmar.tom === 'perigo' ? 'danger' : 'primary'} onClick={() => { confirmar.acao(); setConfirmar(null); }}>{confirmar.ok}</Button>
+            {confirmar.salvarE && (
+              <Button size="sm" disabled={!confirmar.salvarE.pode} onClick={() => { confirmar.salvarE!.acao(); setConfirmar(null); }}>Salvar e continuar</Button>
+            )}
           </>}>
           <p className="pp-plan__modal-txt">{confirmar.texto}</p>
         </Modal>
@@ -253,11 +257,41 @@ const CAMPOS_FANTASMA: CampoPlano[] = [
 
 /* ============================================================ status */
 export function StatusValidacao({ aula, vazio }: { aula: Aula | null; vazio?: boolean }) {
-  // Badge única (estilo das badges da Agenda): verde = validado pelo coordenador; cinza = ainda não validado.
+  // Badge única (estilo das badges da Agenda): verde = validado; cinza = ainda não validado;
+  // roxo = rejeitado pelo coordenador (clicável: abre a observação).
+  const [vendo, setVendo] = useState(false);
   if (!aula) return null;
   if (vazio || !aula.plano) return <span className="pp-tag pp-vbadge" title="Esta aula ainda não tem plano salvo">Sem plano</span>;
+  const rej = aula.plano.rejeicao;
+  if (rej) return (
+    <>
+      <button type="button" className="pp-tag pp-vbadge pp-vbadge--rej" onClick={() => setVendo(true)} aria-haspopup="dialog"
+        title="Ver a observação do coordenador">
+        <DoubleCheck />Plano rejeitado<Icon name="olho" size={15} className="pp-vbadge__go" />
+      </button>
+      <ObservacaoModal open={vendo} rejeicao={rej} aula={aula} onClose={() => setVendo(false)} />
+    </>
+  );
   if (aula.plano.validado) return <span className="pp-tag pp-vbadge pp-vbadge--ok" title="O coordenador validou este plano"><DoubleCheck />Plano validado</span>;
   return <span className="pp-tag pp-vbadge" title="Plano salvo, aguardando a validação do coordenador"><Icon name="check" size={11} />Plano não validado</span>;
+}
+
+/** Observação do coordenador sobre o plano rejeitado (somente leitura). */
+function ObservacaoModal({ open, rejeicao, aula, onClose }: { open: boolean; rejeicao: NonNullable<NonNullable<Aula['plano']>['rejeicao']>; aula: Aula; onClose: () => void }) {
+  const em = fromISO(rejeicao.em);
+  return (
+    <Modal open={open} onClose={onClose} title="Plano rejeitado" subtitle={`${dataResumida(aula.data)} · ${aula.ordem}ª aula`} width={480}
+      footer={<Button size="sm" onClick={onClose}>Entendi</Button>}>
+      <div className="pp-obs">
+        <p className="pp-obs__meta"><Icon name="mensagem" size={14} /><span><b>{rejeicao.por}</b> · {em.getDate()} de {MESES[em.getMonth()]}</span></p>
+        <div className="pp-field">
+          <label className="pp-field__label" htmlFor={`obs-${aula.id}`}>Observação do coordenador</label>
+          <textarea id={`obs-${aula.id}`} className="pp-field__control pp-field__control--area pp-obs__txt" rows={5} readOnly value={rejeicao.obs} />
+        </div>
+        <p className="pp-obs__dica">Faça as correções e salve o plano: ele volta para a validação do coordenador.</p>
+      </div>
+    </Modal>
+  );
 }
 
 /* ============================================================ Matriz */
@@ -520,7 +554,18 @@ function NovaAulaModal({ turma, disc, unidade, periodo, aulasEntre, sugestao, on
   aulasEntre: (ini: Date, fim: Date) => Aula[]; sugestao: string; onClose: () => void; onCriar: (a: Aula) => void;
 }) {
   const t = turmas.find(x => x.id === turma)!;
-  const [data, setData] = useState(sugestao);
+  const motivoBloqueio = (iso: string) => {
+    const d = fromISO(iso);
+    if (d.getDay() === 0 || d.getDay() === 6) return 'Fim de semana';
+    const f = feriado(iso); if (f) return `Feriado: ${f}`;
+    if (periodo && (iso < periodo.inicio || iso > periodo.fim)) return `Fora do ${periodo.nome.toLowerCase()}`;
+    return '';
+  };
+  const [data, setData] = useState(() => {
+    // sugere a própria data; se ela estiver bloqueada, o próximo dia disponível
+    for (let i = 0, d = fromISO(sugestao); i < 60; i++, d = addDays(d, 1)) if (!motivoBloqueio(toISO(d))) return toISO(d);
+    return '';
+  });
   const [inicio, setInicio] = useState(t.turno === 'Matutino' ? '11:30' : '15:30');
   const [fim, setFim] = useState(t.turno === 'Matutino' ? '12:20' : '16:20');
   const doDia = data ? aulasEntre(fromISO(data), fromISO(data)).filter(a => a.turmaId === turma) : [];
@@ -535,12 +580,11 @@ function NovaAulaModal({ turma, disc, unidade, periodo, aulasEntre, sugestao, on
     });
   };
   return (
-    <Modal open onClose={onClose} title="Nova aula" width={460}
+    <Modal open onClose={onClose} title="Nova aula" width={460} bodyClass="pp-modal__body--solta"
       subtitle={`Crie uma aula fora da grade de horários (sem modulação) para ${disciplinas.find(d => d.id === disc)?.nome} · ${t.nome}, ${unidades.find(u => u.id === unidade)?.nome}.`}
       footer={<><Button variant="secondary" size="sm" onClick={onClose}>Cancelar</Button><Button size="sm" disabled={!!erro} onClick={criar}>Criar aula</Button></>}>
       <div className="pp-nova">
-        <label className="pp-field"><span className="pp-field__label">Data</span>
-          <input type="date" className="pp-field__control" value={data} min={periodo?.inicio} max={periodo?.fim} onChange={e => setData(e.target.value)} /></label>
+        <CampoData valor={data} onEscolher={setData} bloqueio={motivoBloqueio} />
         <div className="pp-nova__row">
           <label className="pp-field"><span className="pp-field__label">Início</span><input type="time" className="pp-field__control" value={inicio} onChange={e => setInicio(e.target.value)} /></label>
           <label className="pp-field"><span className="pp-field__label">Fim</span><input type="time" className="pp-field__control" value={fim} onChange={e => setFim(e.target.value)} /></label>
@@ -549,6 +593,62 @@ function NovaAulaModal({ turma, disc, unidade, periodo, aulasEntre, sugestao, on
         {erro && data && <p className="pp-nova__err" role="alert">{erro}</p>}
       </div>
     </Modal>
+  );
+}
+
+/* ====================================================== Campo de data
+   Mesmo calendário do seletor de aula: dias disponíveis em caixa branca com
+   contorno cinza; dias bloqueados (fim de semana, feriado, fora do período)
+   em caixa cinza desabilitada; o dia escolhido preenchido no verde-azulado. */
+function CampoData({ valor, onEscolher, bloqueio }: { valor: string; onEscolher: (iso: string) => void; bloqueio: (iso: string) => string }) {
+  const [aberto, setAberto] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const refs = useMemo(() => [wrap], []);
+  useClickOutside(refs, () => setAberto(false), aberto);
+  useEffect(() => {
+    if (!aberto) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setAberto(false); } };
+    addEventListener('keydown', h, true); return () => removeEventListener('keydown', h, true);
+  }, [aberto]);
+  const base = fromISO(valor || toISO(TODAY));
+  const [mes, setMes] = useState(new Date(base.getFullYear(), base.getMonth(), 1));
+  useEffect(() => { if (aberto) setMes(new Date(base.getFullYear(), base.getMonth(), 1)); }, [aberto]); // eslint-disable-line react-hooks/exhaustive-deps
+  const s0 = startOfWeek(mes);
+  const dias = Array.from({ length: 42 }, (_, i) => addDays(s0, i));
+  const nomeMes = MESES[mes.getMonth()];
+  return (
+    <div ref={wrap} className="pp-field pp-cdata">
+      <span className="pp-field__label">Data</span>
+      <button type="button" className="pp-field__control pp-cdata__btn" aria-haspopup="dialog" aria-expanded={aberto} onClick={() => setAberto(o => !o)}>
+        <Icon name="calendar" size={15} />
+        {valor ? <span><b>{dataResumida(valor)}</b> · {fromISO(valor).getFullYear()}</span> : <span className="is-empty">Escolha a data</span>}
+        <Icon name="chevron-down" size={9} className={`pp-dpick__chev ${aberto ? 'is-open' : ''}`} />
+      </button>
+      {aberto && (
+        <div className="pp-dpick__pop pp-cdata__pop" role="dialog" aria-label="Escolher a data da nova aula">
+          <div className="pp-dpick__nav">
+            <button type="button" className="pp-datenav__btn" aria-label="Mês anterior" onClick={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))}>‹</button>
+            <b>{nomeMes[0].toUpperCase() + nomeMes.slice(1)} de {mes.getFullYear()}</b>
+            <button type="button" className="pp-datenav__btn" aria-label="Próximo mês" onClick={() => setMes(new Date(mes.getFullYear(), mes.getMonth() + 1, 1))}>›</button>
+          </div>
+          <div className="pp-dpick__grid">
+            {DIAS_MINI.map((d, i) => <span key={i} className="pp-dpick__dow" aria-hidden>{d}</span>)}
+            {dias.map(d => {
+              const iso = toISO(d);
+              if (d.getMonth() !== mes.getMonth()) return <span key={iso} className="pp-dpick__day is-out" />;
+              const hojeCls = iso === toISO(TODAY) ? 'is-today' : '';
+              const motivo = bloqueio(iso);
+              if (motivo) return <span key={iso} className={`pp-dpick__day is-feriado ${hojeCls}`} title={motivo} aria-label={`${dataLonga(iso)}: indisponível (${motivo.toLowerCase()})`}>{d.getDate()}</span>;
+              return (
+                <button key={iso} type="button" className={`pp-dpick__day is-livre is-pick ${iso === valor ? 'is-on' : ''} ${hojeCls}`} aria-pressed={iso === valor}
+                  aria-label={dataLonga(iso)} onClick={() => { onEscolher(iso); setAberto(false); }}>{d.getDate()}</button>
+              );
+            })}
+          </div>
+          <p className="pp-dpick__legend"><span><i className="pp-dpick__k is-livre" />Disponível</span><span><i className="pp-dpick__k is-feriado" />Indisponível</span></p>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -603,14 +703,21 @@ function SeletorAula({ aulas, atual, onEscolher, disabled }: { aulas: Aula[]; at
               const lista = porDia.get(iso) ?? [];
               const fora = d.getMonth() !== mes.getMonth();
               if (fora) return <span key={iso} className="pp-dpick__day is-out" />;
-              if (!lista.length) return <span key={iso} className={`pp-dpick__day ${iso === toISO(TODAY) ? 'is-today' : ''}`}>{d.getDate()}</span>;
+              const hojeCls = iso === toISO(TODAY) ? 'is-today' : '';
+              const fds = d.getDay() === 0 || d.getDay() === 6;
+              const fer = feriado(iso);
+              if (fds) return <span key={iso} className={`pp-dpick__day is-fds ${hojeCls}`} title={fer}>{d.getDate()}</span>;
+              if (fer) return <span key={iso} className={`pp-dpick__day is-feriado ${hojeCls}`} title={fer} aria-label={`${dataLonga(iso)}: feriado (${fer})`}>{d.getDate()}</span>;
+              if (!lista.length) return <span key={iso} className={`pp-dpick__day is-livre ${hojeCls}`} aria-label={`${dataLonga(iso)}: sem aula`}>{d.getDate()}</span>;
               const semPlano = lista.every(a => !a.plano); // marca só a data sem nenhum plano salvo (a validação não entra aqui)
+              const rejeitado = !semPlano && lista.some(a => a.plano?.rejeicao); // roxo: algum plano do dia foi rejeitado
               return (
-                <button key={iso} type="button" className={`pp-dpick__day is-aula ${iso === dia ? 'is-on' : ''} ${iso === atual?.data ? 'is-current' : ''} ${iso === toISO(TODAY) ? 'is-today' : ''}`}
-                  aria-label={`${dataLonga(iso)}: ${lista.length} ${lista.length === 1 ? 'aula' : 'aulas'}${semPlano ? ', sem plano salvo' : ''}`}
+                <button key={iso} type="button" className={`pp-dpick__day is-aula ${iso === dia ? 'is-on' : ''} ${hojeCls}`} aria-pressed={iso === dia}
+                  aria-label={`${dataLonga(iso)}: ${lista.length} ${lista.length === 1 ? 'aula' : 'aulas'}${semPlano ? ', sem plano salvo' : ''}${rejeitado ? ', plano rejeitado' : ''}`}
                   onClick={() => (lista.length === 1 ? escolher(lista[0]) : setDia(iso))}>
                   {d.getDate()}
                   {semPlano && <i aria-hidden />}
+                  {rejeitado && <i className="is-rej" aria-hidden />}
                 </button>
               );
             })}
@@ -620,12 +727,12 @@ function SeletorAula({ aulas, atual, onEscolher, disabled }: { aulas: Aula[]; at
               <p>Escolha a aula:</p>
               {doDia.map(a => (
                 <button key={a.id} type="button" className={`pp-dpick__aula ${a.id === atual?.id ? 'is-current' : ''}`} onClick={() => escolher(a)}>
-                  <b>{a.ordem}ª aula</b><span>{a.inicio} – {a.fim}</span><small>{statusTxt(a)}</small>
+                  <b>{a.ordem}ª aula</b><span>{a.inicio} – {a.fim}</span><small className={a.plano?.rejeicao ? 'is-rej' : ''}>{statusTxt(a)}</small>
                 </button>
               ))}
             </div>
           )}
-          <p className="pp-dpick__legend"><span><i className="pp-dpick__k" />Dia com aula</span><span><i className="pp-dpick__dot" />Data sem plano</span></p>
+          <p className="pp-dpick__legend"><span><i className="pp-dpick__k" />Dia com aula</span><span><i className="pp-dpick__dot" />Data sem plano</span><span><i className="pp-dpick__dot is-rej" />Plano rejeitado</span><span><i className="pp-dpick__k is-feriado" />Feriado</span></p>
         </div>
       )}
     </div>
