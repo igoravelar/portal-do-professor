@@ -38,7 +38,7 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
     toast(aba === 'plano' ? 'Plano de aula salvo.' : aba === 'conteudo' ? 'Conteúdo ministrado salvo.' : `Chamada salva: ${next.chamada.naoMinistrada ? 'aula não ministrada' : `${next.chamada.faltas.length} falta(s)`}.`);
   };
 
-  const matriculados = alunos.filter(a => a.situacao === 'Matriculado');
+  const matriculados = alunos.filter(a => a.situacao === 'Cursando');
   const presentes = matriculados.length - draft.chamada.faltas.length;
   const chamadaBloqueio = st.tempo === 'futura' ? 'futura' : EXIGE_PLANEJAMENTO && !draft.plano ? 'sem-plano' : null;
   const lista = alunos.filter(a => (!busca || a.nome.toLowerCase().includes(busca.toLowerCase())) && (soFaltas === 'todos' || draft.chamada.faltas.includes(a.id)));
@@ -132,7 +132,7 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
               <ul className="pp-roll__list">
                 {lista.map(al => {
                   const faltou = draft.chamada.faltas.includes(al.id);
-                  const inativo = al.situacao !== 'Matriculado';
+                  const inativo = al.situacao !== 'Cursando';
                   return (
                     <li key={al.id} className={`pp-roll__item ${faltou ? 'is-absent' : ''} ${inativo ? 'is-inactive' : ''}`}>
                       <span className="pp-roll__num">{String(al.numero).padStart(2, '0')}</span>

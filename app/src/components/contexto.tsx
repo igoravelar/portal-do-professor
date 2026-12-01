@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton, Select } from './controls';
 import { Modal } from './overlays';
 import { disciplinas, lotacao, periodos, turmas, unidades } from '../data/mock';
@@ -54,7 +54,10 @@ export function ContextoModal({ open, ctx, onClose, onAplicar, dentro, obrigator
   open: boolean; ctx: Contexto; onClose: () => void; onAplicar: (c: Contexto) => void; dentro?: boolean; obrigatorio?: boolean;
 }) {
   const [d, setD] = useState<Contexto>(ctx);
-  useEffect(() => { if (open) setD(ctx); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Suas turmas" só é filtrada pelas combos que o usuário mexeu nesta abertura
+  // (ao abrir com o contexto atual preenchido, todas as turmas continuam à mão)
+  const [filtrando, setFiltrando] = useState(false);
+  useEffect(() => { if (open) { setD(ctx); setFiltrando(false); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!open || !dentro) return;
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.pp-select.is-open')) onClose(); };
@@ -63,9 +66,11 @@ export function ContextoModal({ open, ctx, onClose, onAplicar, dentro, obrigator
   if (!open) return null;
   const turmasOpts = turmas.filter(t => t.unidadeId === d.unidadeId).map(t => ({ value: t.id, label: `${t.nome} · ${t.turno}` }));
   const discOpts = d.turmaId ? disciplinas.filter(x => lotacao[d.turmaId!]?.includes(x.id)).map(x => ({ value: x.id, label: x.nome })) : [];
-  const escolherTurma = (turmaId: string) => { const ds = lotacao[turmaId] ?? []; setD({ ...d, turmaId, disciplinaId: ds.length === 1 ? ds[0] : undefined }); };
+  const escolherTurma = (turmaId: string) => { const ds = lotacao[turmaId] ?? []; setFiltrando(true); setD({ ...d, turmaId, disciplinaId: ds.length === 1 ? ds[0] : undefined }); };
   const completo = !!(d.ano && d.unidadeId && d.turmaId && d.disciplinaId && d.periodoId);
-  const atalhos = turmas.flatMap(t => (lotacao[t.id] ?? []).map(dId => ({ t, disc: disciplinas.find(x => x.id === dId)! })));
+  const todos = turmas.flatMap(t => (lotacao[t.id] ?? []).map(dId => ({ t, disc: disciplinas.find(x => x.id === dId)! })));
+  const atalhos = !filtrando ? todos : todos.filter(({ t, disc }) =>
+    (!d.unidadeId || t.unidadeId === d.unidadeId) && (!d.turmaId || t.id === d.turmaId) && (!d.disciplinaId || disc.id === d.disciplinaId));
   const titulo = 'Onde você quer trabalhar?';
   const sub = 'Escolha o ano letivo, a escola, a turma, a disciplina e o período.';
   const rodape = <>
@@ -76,15 +81,15 @@ export function ContextoModal({ open, ctx, onClose, onAplicar, dentro, obrigator
     <div className="pp-ctxmodal__grid">
       <Campo rotulo="Ano letivo">
         <Select label="Ano letivo" accent placeholder="Selecione o ano..." width="100%" value={d.ano}
-          options={ANOS_LETIVOS.map(a => ({ value: a, label: a }))} onChange={v => setD({ ...d, ano: v })} />
+          options={ANOS_LETIVOS.map(a => ({ value: a, label: a }))} onChange={v => { setFiltrando(true); setD({ ...d, ano: v }); }} />
       </Campo>
       <Campo rotulo="Período">
         <Select label="Período" accent icon="ctx-periodo" placeholder="Selecione o período..." width="100%" value={d.periodoId}
-          options={periodos.map(p => ({ value: p.id, label: p.nome }))} onChange={v => setD({ ...d, periodoId: v })} />
+          options={periodos.map(p => ({ value: p.id, label: p.nome }))} onChange={v => { setFiltrando(true); setD({ ...d, periodoId: v }); }} />
       </Campo>
       <Campo rotulo="Escola" largo>
         <Select label="Escola" accent icon="ctx-unidade" placeholder="Selecione a escola..." width="100%" value={d.unidadeId}
-          options={unidades.map(u => ({ value: u.id, label: u.nome }))} onChange={v => setD({ ...d, unidadeId: v, turmaId: undefined, disciplinaId: undefined })} />
+          options={unidades.map(u => ({ value: u.id, label: u.nome }))} onChange={v => { setFiltrando(true); setD({ ...d, unidadeId: v, turmaId: undefined, disciplinaId: undefined }); }} />
       </Campo>
       <Campo rotulo="Turma">
         <Select label="Turma" accent icon="ctx-turma" placeholder={d.unidadeId ? 'Selecione a turma...' : 'Escolha a escola antes'} width="100%" disabled={!d.unidadeId}
@@ -92,23 +97,29 @@ export function ContextoModal({ open, ctx, onClose, onAplicar, dentro, obrigator
       </Campo>
       <Campo rotulo="Disciplina">
         <Select label="Disciplina" accent icon="ctx-disciplina" placeholder={d.turmaId ? 'Selecione a disciplina...' : 'Escolha a turma antes'} width="100%" disabled={!d.turmaId}
-          value={d.disciplinaId} options={discOpts} onChange={v => setD({ ...d, disciplinaId: v })} />
+          value={d.disciplinaId} options={discOpts} onChange={v => { setFiltrando(true); setD({ ...d, disciplinaId: v }); }} />
       </Campo>
     </div>
     <section className="pp-ctxmodal__atalhos">
-      <h3>Suas turmas</h3>
-      <div className="pp-switch-grid">
+      <h3>
+        Suas turmas
+        {filtrando && atalhos.length < todos.length && <>
+          <span className="pp-ctxmodal__conta">{atalhos.length} de {todos.length}</span>
+          <button type="button" className="pp-ctxmodal__todas" onClick={() => setFiltrando(false)}>Ver todas</button>
+        </>}
+      </h3>
+      <GradeAnimada ordem={todos.map(({ t, disc }) => t.id + disc.id)} vazio={<p className="pp-ctxmodal__vazio">Nenhuma turma sua com essa combinação.</p>}>
         {atalhos.map(({ t, disc }) => {
           const on = d.turmaId === t.id && d.disciplinaId === disc.id;
           return (
             <button key={t.id + disc.id} type="button" className={`pp-switch-card ${on ? 'is-on' : ''}`}
               onClick={() => setD({ ...d, unidadeId: t.unidadeId, turmaId: t.id, disciplinaId: disc.id, ano: d.ano ?? ANOS_LETIVOS[0], periodoId: d.periodoId ?? 'b4' })}>
-              <span className="pp-switch-card__badge">{t.nome.replace(/º ANO /, '')}</span>
+              <span className="pp-switch-card__badge">{t.curto ?? t.nome.replace(/º ANO /, '')}</span>
               <span className="pp-switch-card__txt"><b>{t.nome} · {disc.nome}</b><small>{curtoEscola(unidades.find(u => u.id === t.unidadeId)!.nome)} · {t.turno}</small></span>
             </button>
           );
         })}
-      </div>
+      </GradeAnimada>
     </section>
   </>;
 
@@ -131,4 +142,53 @@ export function ContextoModal({ open, ctx, onClose, onAplicar, dentro, obrigator
 
 function Campo({ rotulo, largo, children }: { rotulo: string; largo?: boolean; children: React.ReactNode }) {
   return <div className={`pp-ctxmodal__field ${largo ? 'is-wide' : ''}`}><span className="pp-field__label">{rotulo}</span>{children}</div>;
+}
+
+/* Grade com animação: os cartões que saem somem (fade + leve encolhida) e os que ficam
+   deslizam para as novas posições (técnica FLIP), sempre ocupando o canto superior esquerdo. */
+function GradeAnimada({ children, vazio, ordem }: { children: React.ReactElement[]; vazio: ReactNode; ordem: string[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const pos = useRef(new Map<string, DOMRect>());
+  const [saindo, setSaindo] = useState<React.ReactElement[]>([]);
+  const chaves = children.map(c => String(c.key)).join('|');
+  const [ultimo, setUltimo] = useState({ chaves, els: children });
+  // quem saiu fica um instante na tela, desaparecendo, antes de a grade se reorganizar
+  if (ultimo.chaves !== chaves) {
+    const agora = new Set(children.map(c => String(c.key)));
+    const foram = [...ultimo.els, ...saindo].filter((c, i, arr) => !agora.has(String(c.key)) && arr.findIndex(x => x.key === c.key) === i);
+    setUltimo({ chaves, els: children });
+    setSaindo(foram);
+  }
+  useEffect(() => {
+    if (!saindo.length) return;
+    const t = setTimeout(() => setSaindo([]), 170);
+    return () => clearTimeout(t);
+  }, [saindo]);
+
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const novo = new Map<string, DOMRect>();
+    el.querySelectorAll<HTMLElement>(':scope > [data-k]').forEach(c => {
+      const k = c.dataset.k!, r = c.getBoundingClientRect();
+      novo.set(k, r);
+      const v = pos.current.get(k);
+      if (reduz || c.classList.contains('is-saindo')) return;
+      if (!v) { c.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' }); return; }
+      const dx = v.left - r.left, dy = v.top - r.top;
+      if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    });
+    pos.current = novo;
+  });
+
+  const ix = (c: React.ReactElement) => ordem.indexOf(String(c.key));
+  const itens = saindo.length ? [...children, ...saindo].sort((a, b) => ix(a) - ix(b)) : children;
+  return (
+    <div ref={ref} className="pp-switch-grid">
+      {itens.map(c => (
+        <div key={String(c.key)} data-k={String(c.key)} className={`pp-switch-grid__cel ${saindo.includes(c) ? 'is-saindo' : ''}`} aria-hidden={saindo.includes(c) || undefined}>{c}</div>
+      ))}
+      {!children.length && !saindo.length && vazio}
+    </div>
+  );
 }

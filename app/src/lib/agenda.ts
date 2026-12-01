@@ -62,7 +62,8 @@ export function tempoDaAula(a: Aula, now = NOW): Tempo {
 export const turmaDe = (a: Aula) => turmas.find(t => t.id === a.turmaId)!;
 export const disciplinaDe = (a: Aula) => disciplinas.find(d => d.id === a.disciplinaId)!;
 export const unidadeDe = (a: Aula) => unidades.find(u => u.id === a.unidadeId)!;
-export const periodoDaData = (iso: string) => periodos.find(p => iso >= p.inicio && iso <= p.fim);
+// Mesmo calendário de bimestres em qualquer ano letivo (o mock traz as datas de 2026).
+export const periodoDaData = (iso: string) => periodos.find(p => iso.slice(5) >= p.inicio.slice(5) && iso.slice(5) <= p.fim.slice(5));
 
 /* ------------------------------------------------------------- geração */
 function rand(seed: string) {
@@ -83,6 +84,7 @@ const REJEITADOS_SEMANA_ATUAL = new Set(['2-1-5c', '4-4-5a']);
 
 const TEMAS: Record<string, string[]> = {
   mat: ['Frações equivalentes', 'Números decimais', 'Polígonos e lados', 'Medidas de comprimento', 'Problemas com as quatro operações'],
+  dc: ['Roda de conversa: como me sinto hoje', 'Brincadeiras com cores e formas', 'Contação de histórias', 'Movimento e música', 'Explorando a natureza do pátio'],
   cie: ['Ciclo da água', 'Misturas e separação', 'Sistema digestório', 'Cadeias alimentares', 'Estados físicos da matéria'],
 };
 
@@ -120,7 +122,7 @@ function gerarAula(data: Date, dia: number, ordem: number, turmaId: string, disc
   const r = rand(id);
   let c: Cenario;
   if (semana === SEMANA_ATUAL && CENARIO_SEMANA_ATUAL[`${dia}-${ordem}-${turmaId}`]) c = CENARIO_SEMANA_ATUAL[`${dia}-${ordem}-${turmaId}`];
-  else if (semana < SEMANA_ATUAL) c = { plano: r > 0.04, conteudo: r > 0.1, chamada: r > 0.07, faltas: Math.floor(r * 7) };
+  else if (semana < SEMANA_ATUAL) c = { plano: r > 0.04, conteudo: r > 0.1, chamada: r > 0.07, faltas: Math.floor(r * r * 5) };
   else c = { plano: semana === SEMANA_ATUAL ? r > 0.4 : r > 0.75, conteudo: false, chamada: false, faltas: 0 };
 
   const tema = TEMAS[disciplinaId][Math.floor(r * 5)];
@@ -133,9 +135,9 @@ function gerarAula(data: Date, dia: number, ordem: number, turmaId: string, disc
     ? { obs: OBS_REJEICAO[Math.floor(rr * 1000) % OBS_REJEICAO.length], por: COORDENADORA, em: toISO(addDays(data, semana < SEMANA_ATUAL ? 1 : -2)) }
     : undefined;
   if (c.plano) base.plano = { tema, objetivos: `Compreender ${tema.toLowerCase()} a partir de situações do cotidiano.`, metodologia: 'Exposição dialogada, atividade em duplas e correção coletiva.', validado: validado && !rejeitado, ...(rejeicao ? { rejeicao } : {}) };
-  if (c.conteudo) base.conteudo = { objetos: tema, habilidades: disciplinaId === 'mat' ? 'EF05MA03, EF05MA04' : 'EF05CI02', ministrado: true };
+  if (c.conteudo) base.conteudo = { objetos: tema, habilidades: disciplinaId === 'mat' ? 'EF05MA03, EF05MA04' : disciplinaId === 'dc' ? 'EI03EO03, EI03CG02' : 'EF05CI02', ministrado: true };
   if (c.chamada) {
-    const alunos = alunosDaTurma(turmaId).filter(a => a.situacao === 'Matriculado');
+    const alunos = alunosDaTurma(turmaId).filter(a => a.situacao === 'Cursando');
     const faltas = [...alunos].sort((a, b) => rand(id + a.id) - rand(id + b.id)).slice(0, c.faltas).map(a => a.id);
     base.chamada = { feita: true, faltas, naoMinistrada: false };
   }

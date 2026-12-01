@@ -87,3 +87,4 @@
 @media (max-width: 900px) { .pp-ds__plandemo { grid-template-columns: minmax(0, 1fr); height: auto; } .pp-ds__plandemo > * { height: 520px; } }
 
 .pp-ds__tabsdemo { display: flex; align-items: center; padding: 15px 16px; background: var(--pp-white); border: 1px solid var(--pp-border); border-radius: 10px; max-width: 900px; }
+.pp-ds__notas { border: 1px solid var(--pp-border); border-radius: 10px; overflow: auto; background: var(--pp-white); padding-bottom: 6px; margin-bottom: 12px; }

@@ -5,6 +5,8 @@ import { LessonDrawer } from './components/LessonDrawer';
 import type { AbaAula } from './components/LessonCard';
 import { AgendaPage } from './pages/AgendaPage';
 import { PlanejamentosPage } from './pages/PlanejamentosPage';
+import { AntropometriaPage } from './pages/AntropometriaPage';
+import { NotasPage } from './pages/NotasPage';
 import { gerarAulas, statusDaAula, toISO, type Aula } from './lib/agenda';
 
 const ROTAS: NavKey[] = ['inicio', 'agenda', 'planejamentos', 'avaliacoes', 'notas', 'grade', 'antropometria', 'relatorios', 'atividades'];
@@ -81,10 +83,12 @@ export function App() {
     const k = a?.rota ?? 'inicio';
     if (a && k === 'agenda') return <AgendaPage aulasEntre={aulasEntre} ctx={a.ctx} setCtx={setCtxDe(a.id)} onOpen={openAula} />;
     if (a && k === 'planejamentos') return <PlanejamentosPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onSalvar={salvarAulas} onNovaAula={x => setExtras(e => [...e, x])} />;
+    if (a && k === 'antropometria') return <AntropometriaPage ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
+    if (a && k === 'notas') return <NotasPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onAbrirAula={x => openAula(x, 'chamada')} />;
     return (
       <div className="pp-page">
-        <div className="pp-page__head"><div><h1 className="pp-page__title">{rotuloDe(k)}</h1><p className="pp-page__subtitle">Tela ainda não prototipada. Nesta etapa, só a Agenda e Planejamentos estão prontos.</p></div></div>
-        <div className="pp-panel pp-empty"><h3>Em breve</h3><p>Use o menu para abrir a Agenda ou Planejamentos.</p></div>
+        <div className="pp-page__head"><div><h1 className="pp-page__title">{rotuloDe(k)}</h1><p className="pp-page__subtitle">Tela ainda não prototipada. Nesta etapa, estão prontos a Agenda, Planejamentos, Notas e conceitos e Antropometria.</p></div></div>
+        <div className="pp-panel pp-empty"><h3>Em breve</h3><p>Use o menu para abrir a Agenda, Planejamentos ou Avaliações › Notas e conceitos / Antropometria.</p></div>
       </div>
     );
   };

@@ -7,6 +7,7 @@ import './styles/base.css';
 import './styles/components.css';
 import './styles/agenda.css';
 import './styles/planejamento.css';
+import './styles/notas.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

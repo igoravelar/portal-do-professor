@@ -10,13 +10,22 @@ import { PageTabs, type Aba } from '@portal/components/layout';
 import { ContextoModal, ContextoPagina, type Contexto } from '@portal/components/contexto';
 import { cadeia, matrizDa, ordenar, subarvore } from '@portal/lib/planejamento';
 import { useToast } from '@portal/components/overlays';
+import { CampoNota } from '@portal/components/CampoNota';
+import { FaltasBtn, FiltroAlunos, FiltroSituacao, Legenda, LegendaConceitos, LegendaDescritiva, MediaChip, Situacao, type Filtro } from '@portal/pages/NotasPage';
+import { EditorRico } from '@portal/components/Descritiva';
+import { DiagChip } from '@portal/pages/AntropometriaPage';
+import { DIAGNOSTICOS } from '@portal/lib/antropometria';
+import { CampoConceito, Pilula } from '@portal/components/CampoConceito';
+import { SITUACOES, type Situacao as Sit } from '@portal/data/mock';
+import { CONCEITO_INFANTIL, NUMERICA } from '@portal/lib/notas';
+import { alunosDaTurma } from '@portal/data/mock';
 import logoPortal from '@portal/assets/logo-portal.svg';
 import logoSimbolo from '@portal/assets/logo-portal-simbolo.svg';
 import logoCenti from '@portal/assets/logo-centi.svg';
 
 export const SECOES: [string, string][] = [
   ['marca', 'Marca'], ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['medidas', 'Raios e espaços'], ['icones', 'Ícones'],
-  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['feedback', 'Controles e feedback'],
+  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['feedback', 'Controles e feedback'],
 ];
 
 const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }[] = [
@@ -70,6 +79,7 @@ export function DesignSystemPage() {
   const toast = useToast();
   const [sel, setSel] = useState<string | undefined>('5c');
   const [txt, setTxt] = useState('');
+  const [descDemo, setDescDemo] = useState('<p>Ana compreende o valor posicional dos números até a unidade de milhar.</p><ul><li><b>Avançou</b> no cálculo mental.</li><li>Precisa de apoio na subtração com reagrupamento.</li></ul>');
   const [filtro, setFiltro] = useState('');
   const [sw, setSw] = useState(true);
   const [seg, setSeg] = useState<'p' | 'f'>('p');
@@ -81,6 +91,12 @@ export function DesignSystemPage() {
   const matrizDemo = useMemo(() => matrizDa('ml', '5c', 'mat').matriz!, []);
   const [topicosDemo, setTopicosDemo] = useState<string[]>(() => cadeia(matrizDemo, 'b5-3-1-EF05MA14'));
   const [recolhidosDemo, setRecolhidosDemo] = useState<Set<string>>(new Set());
+  const [notasDemo, setNotasDemo] = useState<(number | null)[][]>([[85, 90, null], [45, 55, 60], [100, null, null]]);
+  const [filtroDemo, setFiltroDemo] = useState<Filtro>('todos');
+  const [sitDemo, setSitDemo] = useState<Sit | 'todas'>('todas');
+  const [concDemo, setConcDemo] = useState<(number | null)[]>([1, 2, null]);
+  const avsDemo = NUMERICA.avaliacoes;
+  const alunosDemo = alunosDaTurma('5c');
   const aulaFake = (plano: Aula['plano']) => ({ id: 'x', data: '2026-11-24', ordem: 1, plano } as Aula);
   const [abasDemo, setAbasDemo] = useState<Aba[]>([
     { id: 'a1', rota: 'agenda', n: 1 }, { id: 'p1', rota: 'planejamentos', n: 1 }, { id: 'p2', rota: 'planejamentos', n: 2 },
@@ -338,7 +354,7 @@ export function DesignSystemPage() {
         <Spec>
           Fica no topo das telas que precisam de filtro (à direita do título). Sempre numa linha só, ao lado do título: o que não cabe vira reticências. Enquanto falta algum filtro, um balão escuro abaixo do botão ⇄ diz “Clique aqui para escolher / escola, turma e disciplina.” (duas linhas). O balão só informa: não é clicável e fica atrás de janelas suspensas, como a lista de abas.
           A janela de escolha abre <b>só sobre a área dos containers</b>, com véu preto 50%, como a escolha de escola da Agenda. Mostra a sequência <b>Ano › Escola › Turma › Disciplina › Período</b> (rótulo 10px em caixa alta, valor Bold 13; escola abreviada como “EM”), com filete lima à esquerda — vermelho quando falta algo.
-          O botão ⇄ (sólido <code>brand-500</code>, hover verde-escuro) fica colado à direita da caixa, quadrado e na mesma altura (48px), só com os cantos da direita arredondados. Ele abre a janela <b>“Onde você quer trabalhar?”</b>: selects de Ano letivo, Período, Escola, Turma e Disciplina (cada um habilita o seguinte) e, abaixo de “Suas turmas” (com uma linha até a borda direita dos campos), atalhos com as turmas do professor. “Aplicar” só habilita com tudo escolhido.
+          O botão ⇄ (sólido <code>brand-500</code>, hover verde-escuro) fica colado à direita da caixa, quadrado e na mesma altura (48px), só com os cantos da direita arredondados. Ele abre a janela <b>“Onde você quer trabalhar?”</b>: selects de Ano letivo, Período, Escola, Turma e Disciplina (cada um habilita o seguinte) e, abaixo de “Suas turmas” (com uma linha até a borda direita dos campos), atalhos com as turmas do professor. “Aplicar” só habilita com tudo escolhido. <b>Filtro dos atalhos</b>: ao abrir, todas as turmas aparecem; quando o usuário mexe em alguma combo (Escola, Turma, Disciplina…), os cartões que não combinam somem (fade de 170ms) e os restantes deslizam para o canto superior esquerdo (FLIP, 320ms; sem animação com “reduzir movimento”). Ao lado do título aparecem “3 de 6” e “Ver todas”.
         </Spec>
       </Section>
 
@@ -500,6 +516,133 @@ export function DesignSystemPage() {
           <b> Seletor de aula</b>: setas ‹ › passam de aula em aula; o botão do meio mostra a data resumida (“26 Nov (Qui) · 2ª aula”) e abre um calendário. Estados dos dias: <b>com aula</b> = fundo verde-claro e borda verde (ponto vermelho = data sem nenhum plano salvo, sem considerar a validação); <b>dia aberto</b> (o da aula atual ou o dia de várias aulas clicado) = preenchido no verde-azulado da aula em andamento (<code>--pp-now</code>); <b>dia útil sem aula</b> = caixa branca com contorno cinza; <b>feriado em dia útil</b> = caixa cinza-clara desabilitada; <b>fim de semana</b> = só o número apagado. Não há aula em feriados. A modal <b>Nova aula</b> usa o mesmo calendário no campo Data: dias disponíveis em caixa branca com contorno cinza; dias em que não dá para criar aula (fim de semana, feriado ou fora do período) em caixa cinza desabilitada, com o motivo ao passar o mouse; o dia escolhido no verde-azulado. Dia com mais de uma aula mostra, abaixo do calendário, “Escolha a aula:” com uma linha à frente e a lista das aulas.
           A Matriz vem do ERP Centi e quase sempre já está configurada no início do ano letivo. No caso raro de ainda não estar, o container mostra “Matriz não configurada” e orienta a falar com a coordenação; os campos continuam disponíveis.
           Cada escola configura a matriz (BNCC, DCGO ou nenhuma) e os campos de texto. Sem matriz, o container da Matriz some e os campos ocupam a largura toda, em duas colunas.
+        </Spec>
+      </Section>
+
+      <Section id="notas" title="Notas e conceitos" intro={<>Grade de notas da turma por bimestre (N1, N2, N3, Média e Faltas) ou por ano (médias dos bimestres, R.S, M.A, R.F e Média final). Cenário desta etapa: escola com notas numéricas de 0,0 a 10,0 e média 6,0. <Derived /></>}>
+        <h3>Campo de nota</h3>
+        <div className="pp-ds__notas">
+          <table className="pp-grid" data-grade>
+            <thead><tr><th className="is-num">Nº</th><th className="is-nome">Nome completo</th><th className="is-sit">Situação</th>{avsDemo.map(a => <th key={a.id} className="is-nota"><b>{a.sigla}</b><small>{a.nome}</small></th>)}<th className="is-media"><b>Média</b><small>do bimestre</small></th><th className="is-faltas"><b>Faltas</b><small>no bimestre</small></th></tr></thead>
+            <tbody>
+              {notasDemo.map((linha, l) => {
+                const vs = linha.filter((v): v is number => v != null);
+                const m = vs.length ? Math.round(vs.reduce((a, b) => a + b, 0) / vs.length) : null;
+                const al = l === 2 ? alunosDemo[26] : alunosDemo[l];
+                return (
+                  <tr key={l} className={al.situacao !== 'Cursando' ? 'is-saida' : ''}>
+                    <td className="is-num">{String(al.numero).padStart(2, '0')}</td><td className="is-nome">{al.nome}</td><td className="is-sit"><Situacao sit={al.situacao} desde={al.desde} /></td>
+                    {linha.map((v, c) => (
+                      <td key={c} className="is-nota">
+                        <CampoNota valor={v} rotulo={`N${c + 1}`} linha={l} col={c} baixa={v != null && v < 60} travado={al.situacao !== 'Cursando'}
+                          onMudar={x => setNotasDemo(n => n.map((r, i) => (i === l ? r.map((y, j) => (j === c ? x : y)) : r)))}
+                          onReplicar={() => toast('Abriria o menu Replicar: alunos sem nota, todos os alunos ou escolher alunos.', 'info')} />
+                      </td>
+                    ))}
+                    <td className="is-media"><MediaChip m={m} minima={60} parcial={vs.length && vs.length < 3 ? `Média parcial: ${vs.length} de 3 notas` : undefined} /></td>
+                    <td className="is-faltas"><FaltasBtn n={l === 1 ? 4 : 0} titulo="Ver as faltas do aluno no bimestre" onClick={() => toast('Abriria a lista de faltas do aluno no período.', 'info')} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <Spec>
+          <b>Campo</b>: 112×32, raio 6, borda <code>neutral-250</code>, texto Semibold 14 com números tabulares; sempre com vírgula e 1 casa decimal (a nota é guardada em décimos: 7,5 = 75). <b>Clique</b> seleciona todo o texto (seleção em lima <code>#d6f07a</code>); digitar com tudo selecionado troca o valor. Com o texto selecionado, um <b>novo clique</b> ou uma seta (← → Home End) solta a seleção e põe o cursor à direita do último número; outro clique volta a selecionar tudo.
+          <b> Digitação</b> “de calculadora”: 7 → 0,7 · 75 → 7,5 · 100 → 10,0. A vírgula fixa a parte inteira: “8,” → 8,0 e “8,5” → 8,5. Backspace apaga o último dígito; Delete limpa. Colar “7.5”, “7,5” ou “8” também funciona. Valor fora da faixa ou letra: a tecla é recusada, o campo treme e um balão escuro explica (“Nota máxima: 10,0”).
+          <b> Teclado</b>: Enter e ↓ descem para o aluno de baixo (Shift+Enter e ↑ sobem); sem seleção, ← → vão para a avaliação ao lado; Esc devolve o valor que o campo tinha ao receber o foco.
+          <b> Hover</b>: com nota lançada, aparecem à direita (20px cada) o ícone <b>Replicar</b> e a <b>Lixeira</b>; a lixeira fica vermelha no hover e apaga a nota. <b>Abaixo da média</b>: texto <code>#d12424</code> sobre <code>--pp-danger-bg</code>. <b>Alterada e não salva</b>: ponto âmbar no canto superior esquerdo. <b>Somente consulta</b> (bimestre fechado ou aluno transferido): sem caixa, só o número.
+        </Spec>
+        <h3>Média, faltas e situação</h3>
+        <div className="pp-ds__row">
+          <MediaChip m={82} minima={60} /><MediaChip m={48} minima={60} /><MediaChip m={75} minima={60} parcial="Média parcial" /><MediaChip m={null} minima={60} />
+          <MediaChip m={70} minima={60} direta /><MediaChip m={78} minima={60} forte /><MediaChip m={52} minima={60} forte />
+          <FaltasBtn n={3} titulo="Ver faltas" onClick={() => {}} /><FaltasBtn n={0} titulo="Ver faltas" onClick={() => {}} />
+          {SITUACOES.map(x => <Situacao key={x} sit={x} />)}
+        </div>
+        <Spec>
+          <b>Média</b>: pílula de 26px, Bold 13. Verde-claro (<code>brand-100</code>, texto <code>brand-900</code>) a partir de 6,0; vermelha (<code>--pp-danger-bg</code>, texto <code>#d12424</code>) abaixo. <b>Parcial</b> (faltam avaliações): só o contorno. <b>MD</b> = média lançada direto, sem notas. <b>Média final</b>: pílula cheia (verde <code>brand-500</code> ou vermelha). Na visão anual, as médias dos bimestres são clicáveis e abrem aquele bimestre.
+          <b> Faltas</b>: pílula com contorno, número com 2 dígitos e seta; abre a lista de faltas do aluno no período (cada falta abre a chamada da aula). <b>Situação</b>: as 14 situações do ERP (Cursando, Transferido, Trancado, Aprovado, Aproveitamento, Reprovado, Reprovado por Falta, Aprovado c/ progressão, Cancelado, Aprovado pelo conselho, Desistente, Promoção Automática, Reclassificado, Sem movimentação — as duas “Aprovado com progressão” do sistema atual viraram uma). Quatro cores: <b>Cursando</b> verde (único que aceita lançamentos); <b>saiu da turma</b> (Transferido, Trancado, Cancelado, Desistente, Sem movimentação) cinza, com o nome riscado e a data no tooltip; <b>resultado positivo</b> (Aprovado e variações, Promoção Automática, Reclassificado) azul-esverdeado; <b>reprovado</b> vermelho. No ano em curso vale a situação do cadastro; num ano encerrado, o resultado final. O título da coluna Situação tem um filtro (funil) com todas as situações e a contagem de cada uma; as que não têm alunos ficam desabilitadas.
+        </Spec>
+        <h3>Barra do topo da grid e legenda</h3>
+        <div className="pp-ds__row" style={{ alignItems: 'flex-start' }}>
+          <div style={{ width: 280 }}><SearchField size="sm" value="" onChange={() => {}} placeholder="Buscar aluno pelo nome ou número..." /></div>
+          <FiltroAlunos filtro={filtroDemo} setFiltro={setFiltroDemo} contagem={f => ({ todos: 27, recuperacao: 7, atencao: 3, sem: 1, com: 26, incompletas: 20, faltas: 18 } as Record<Filtro, number>)[f]} disabled={false} />
+          <FiltroSituacao valor={sitDemo} onChange={setSitDemo} contagem={x => (x === 'todas' ? 27 : x === 'Cursando' ? 24 : ['Transferido', 'Desistente', 'Trancado'].includes(x) ? 1 : 0)} />
+          <div className="pp-toggle-pair"><button type="button" className="pp-iconbtn pp-iconbtn--toggle pp-toggle-pair__a pp-vtoggle" aria-pressed disabled>Bimestre</button><button type="button" className="pp-iconbtn pp-iconbtn--toggle pp-toggle-pair__b pp-vtoggle" aria-pressed={false}>Anual</button></div>
+        </div>
+        <div className="pp-ds__row"><Legenda visao="bimestre" avs={avsDemo} pronto /></div>
+        <Spec>
+          <b>Topo da tela</b>: só o contexto (Ano › Escola › Turma › Disciplina › Período) com o botão ⇄. <b>Topo da grid</b>: busca por nome ou número, botão <b>Filtrar alunos</b> (Todos, Em recuperação, Sem notas, Com notas, Notas incompletas, Com faltas, com a contagem de cada um; ponto vermelho quando há filtro ativo, que também aparece como chip removível), contagem “x de y alunos” e, à direita, o par <b>Bimestre | Anual</b> (mesmo padrão do par de escolas da Agenda) com o select do bimestre (visão por bimestre) ou do ano letivo (visão anual). O select de bimestre e o Período do topo são o mesmo filtro.
+          <b> Grid</b>: zebrada (<code>#f6f8f1</code> nas linhas pares), sem linhas horizontais e com divisórias verticais suaves (<code>#e4e8dd</code>) entre as colunas, cantos das linhas arredondados (6px), hover <code>brand-75</code>, cabeçalho fixo com sigla em Bold e descrição em 10px. Na visão anual, as colunas de recuperação (R.S, R.F) têm um leve fundo roxo. <b>Largura das colunas</b>: cada cabeçalho (exceto Nº) tem uma alça na borda direita — arrastar ajusta a largura (a linha fica verde no hover), duplo clique volta ao padrão, ←/→ com a alça em foco ajustam de 16 em 16px. A coluna não fica menor que o conteúdo (campos encolhem até 76–88px; Nome até 140px) e a largura fica guardada no navegador do professor. O número do item fica centralizado num quadrado cinza-claro (<code>neutral-150</code>). Os cabeçalhos ficam centralizados na vertical (mesmo respiro em cima e embaixo) em qualquer largura; o número do item acompanha o centro do texto, seja ele de 1 ou de 3 linhas.
+          <b> Barra de ações</b>: legenda das siglas à esquerda; à direita, o aviso “x alterações não salvas · Descartar” e os botões <b>Limpar</b>, <b>Replicar</b>, <b>Imprimir</b> e <b>Salvar</b>. As notas não gravam sozinhas: tudo fica em rascunho até Salvar, e trocar de turma/ano com alterações pede Voltar / Descartar e continuar / Salvar e continuar.
+          <b> Replicar</b>: pelo ícone no campo, um menu oferece replicar aquela nota para os alunos sem nota naquela avaliação, para todos os alunos cursando ou escolher alunos; o botão da barra abre a janela com avaliação, nota e a lista de alunos (atalhos Sem nota / Todos / Nenhum) e avisa quantas notas serão substituídas. <b>Limpar</b> pergunta quais avaliações (todas ou uma) e vale para os alunos exibidos pela busca/filtro. Bimestre fechado: campos somente leitura e badge “Bimestre fechado”.
+        </Spec>
+        <h3>Avaliação por conceito (Educação Infantil)</h3>
+        <div className="pp-ds__notas">
+          <table className="pp-grid pp-grid--conc" data-grade>
+            <thead><tr><th className="is-num">Nº</th><th className="is-nome">Nome completo</th><th className="is-obs"><b>Obs.</b><small>descritiva</small></th>
+              {CONCEITO_INFANTIL.itens.slice(0, 3).map((it, i) => <th key={it.id} className="is-item" title={it.texto}><span className="pp-item"><b>{i + 1}</b><span>{it.texto}</span></span></th>)}
+              <th className="is-evol"><b>Visão anual</b><small>1º ao 4º bim.</small></th></tr></thead>
+            <tbody><tr>
+              <td className="is-num">01</td><td className="is-nome">Alice Moura Lima</td>
+              <td className="is-obs"><button type="button" className="pp-obsbtn is-tem" aria-label="Observação"><Icon name="mensagem" size={15} /></button></td>
+              {concDemo.map((v, c) => (
+                <td key={c} className="is-item"><CampoConceito valor={v} conceitos={CONCEITO_INFANTIL.conceitos} rotulo={`Item ${c + 1}`} linha={0} col={c}
+                  onMudar={x => setConcDemo(a => a.map((y, j) => (j === c ? x : y)))} onReplicar={() => toast('Abriria o menu Replicar do conceito.', 'info')} /></td>
+              ))}
+              <td><span className="pp-evol">{[3, 2, 1, null].map((v, i) => <span key={i} className="pp-evol__b"><Pilula mini c={CONCEITO_INFANTIL.conceitos.find(x => x.v === v)} /></span>)}</span></td>
+            </tr></tbody>
+          </table>
+        </div>
+        <div className="pp-ds__row"><LegendaConceitos conc={CONCEITO_INFANTIL} pronto /></div>
+        <Spec>
+          Usada na Educação Infantil da EM Paulo Freire (disciplina “Diário comum”). Cada coluna é um <b>item avaliado</b>: número centralizado num quadrado cinza-claro e o texto em até 3 linhas (10px); o texto completo aparece no hover. Nº e Nome ficam fixos ao rolar a grade para o lado.
+          <b> Campo de conceito</b>: 118×32, mesmo contorno do campo de nota; vazio mostra “Selecione”; escolhido mostra a <b>pílula</b> do conceito — S <code>brand-100</code>/<code>brand-900</code>, AV âmbar <code>#fff6dc</code>/<code>#8a6200</code>, ED verde-azulado <code>#e6f8f4</code>/<code>#1f7a67</code>, ONA <code>--pp-danger-bg</code>/<code>#c42020</code>. Clique abre a lista (pílula + significado + tecla de atalho) e “Limpar (Selecione)”. Com o campo em foco: a letra inicial (S, A, E, O) ou 1–4 escolhem direto, Backspace/Delete limpam, ↑/↓/Enter vão para a criança de cima/baixo, ←/→ para o item ao lado, Alt+↓ abre a lista. No hover, Replicar e Lixeira, como no campo de nota.
+          <b> Obs.</b>: botão 30px por criança para a observação descritiva do bimestre — tracejado com lápis quando vazio; verde com balão quando já tem texto. A janela traz contador (2000 caracteres) e a observação do bimestre anterior, que pode servir de base.
+          <b> Avaliados</b>: barra de progresso dos itens avaliados (“4/6”) e a quantidade de ONA em vermelho. <b>Visão anual</b>: cada item mostra 4 mini pílulas (1º ao 4º bimestre), que mostram a evolução da criança; clicar abre aquele bimestre.
+          <b> Replicar</b>: no menu do campo, também “Os outros itens desta criança” (só os vazios). Pelo botão da barra: <b>Copiar de outro bimestre</b> (itens iguais; conceito vazio na origem não apaga o destino; opção de substituir os já lançados; mostra quantos itens cada criança vai receber) ou <b>Mesmo conceito para várias crianças</b> (item, conceito e lista). Filtros próprios: Precisam de atenção (algum ONA), Sem conceitos, Com conceitos, Itens incompletos, Com faltas. Educação Infantil não reprova: num ano encerrado a situação vira “Promoção Automática”.
+        </Spec>
+        <h3>Avaliação descritiva (EM Cora Coralina)</h3>
+        <div className="pp-ds__notas">
+          <table className="pp-grid pp-grid--desc">
+            <thead><tr><th className="is-num">Nº</th><th className="is-nome">Nome completo</th><th className="is-texto"><b>Avaliação descritiva</b><small>4º bimestre · clique para escrever ou ler</small></th></tr></thead>
+            <tbody>
+              <tr><td className="is-num">01</td><td className="is-nome">Ana Beatriz Oliveira</td><td className="is-texto">
+                <button type="button" className="pp-dtxt is-tem"><span className="pp-dtxt__prev">Ana lê e interpreta tabelas e gráficos de colunas, e organizou com a turma uma pesquisa sobre o lanche preferido da escola. Relaciona décimos e centésimos ao sistema monetário.</span><span className="pp-dtxt__meta"><Icon name="pencil" size={10} /></span></button>
+              </td></tr>
+              <tr><td className="is-num">02</td><td className="is-nome">Bruno Henrique Santos</td><td className="is-texto">
+                <button type="button" className="pp-dtxt"><span className="pp-dtxt__vazio"><Icon name="pencil" size={10} />Escrever a avaliação</span></button>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="pp-ds__row">
+          <button type="button" className="pp-dbim is-tem"><Icon name="mensagem" size={14} /><span>30 pal.</span></button>
+          <button type="button" className="pp-dbim"><Icon name="pencil" size={10} /><span>Pendente</span></button>
+          <LegendaDescritiva pronto visao="bimestre" escritas={14} total={27} bim="4º bimestre" />
+        </div>
+        <div style={{ maxWidth: 560 }}>
+          <EditorRico doc="ds" autoFoco={false} valor={descDemo} onMudar={setDescDemo} max={3000} rotulo="Exemplo de avaliação descritiva" placeholder="Como o aluno se desenvolveu neste bimestre..." />
+        </div>
+        <Spec>
+          Usada na EM Cora Coralina: <b>um único texto por aluno e bimestre</b>, sem notas (regra NT-06). <b>Visão bimestre</b>: a coluna “Avaliação descritiva” ocupa o espaço que sobra; com texto, mostra as 2 primeiras linhas e o ícone de editar (sem contador de palavras no campo — a contagem fica no editor); sem texto, botão tracejado “Escrever a avaliação”. Somente consulta (aluno fora de “Cursando” ou bimestre fechado): o texto aparece sem contorno, com ícone de olho, ou “Sem avaliação”.
+          <b> Painel lateral</b> (560px): nome e situação do aluno, uma aba por bimestre (bolinha verde = tem texto, âmbar = alterado, cadeado = somente consulta), editor com <b>negrito, itálico, sublinhado, lista com marcadores, lista numerada</b> e “Limpar formatação” (atalhos ⌘/Ctrl+B, I, U), contador de palavras e de caracteres (limite 3.000; colar entra como texto puro). “Ver a avaliação do bimestre anterior” com “Usar como base” quando o texto está vazio. <b>Anterior / Próximo</b> passam para o aluno seguinte da lista exibida sem fechar o painel. O texto entra nas alterações da tela a cada digitação e é gravado no <b>Salvar</b>.
+          <b> Visão anual</b>: uma pílula por bimestre — verde com balão e “N pal.” quando escrita, tracejada “Pendente” quando não — e a coluna Escritas (barra x/4). Clicar abre o painel naquele bimestre. Filtros: Sem avaliação, Com avaliação, Bimestres pendentes (só na visão anual), Com faltas. Sem Replicar; Limpar esvazia os textos dos alunos exibidos. Num ano encerrado a situação vem da frequência (Aprovado ou Reprovado por Falta).
+        </Spec>
+      </Section>
+
+      <Section id="antropometria" title="Antropometria" intro={<>Lançamento de altura, peso, calçado e roupa por aluno e bimestre, com IMC, percentil e diagnóstico calculados na hora e gráfico de evolução com as datas das medições (regras AN-01 a AN-03). Habilitada para todas as turmas. <Derived /></>}>
+        <h3>Diagnóstico (IMC por idade e sexo)</h3>
+        <div className="pp-ds__row pp-antro">
+          {DIAGNOSTICOS.map((d, i) => <DiagChip key={d.id} d={d} pct={[2, 55, 90, 92, 98][i]} />)}
+        </div>
+        <Spec>
+          Pílula 22px com o nome e o percentil (P55). Faixas: abaixo do P3 <b>magreza</b> (âmbar), P3–P85 <b>eutrofia</b> (verde da marca), P85–P97 <b>risco de sobrepeso</b> até 5 anos ou <b>sobrepeso</b> a partir de 5 anos (laranja), acima do P97 <b>sobrepeso</b> até 5 anos ou <b>obesidade</b> (vermelho). A tabela de referência do protótipo é aproximada das curvas da OMS; o sistema real usa a oficial.
+          <b> Colunas congeladas</b>: Nº e Nome ficam fixos à esquerda e Evolução (ou “IMC no ano”, na visão anual) fixa à direita, com uma linha de separação; o resto rola por baixo.<b> Visão bimestre</b>: Nº, Nome, Situação, Data da medição (campo de data limitado ao bimestre e a hoje; sem data, ao lançar altura ou peso, vale a de hoje — e mudar só a data também conta como alteração), Idade na medição (“13a 5m”), Sexo, Altura (m, 2 casas: digitar 162 → 1,62), Peso (kg, 1 casa: 551 → 55,1), IMC (2 casas, colorido pela faixa), Diagnóstico + percentil, Calçado (inteiro), Roupa (até 20 caracteres) e o botão do gráfico. Os campos seguem o padrão do campo de nota: clique seleciona tudo, Enter desce, setas navegam.
+          <b> Validação</b>: altura 0,50–2,20 m, peso 8,0–150,0 kg, calçado 15–48; acima do máximo a tecla é recusada com aviso; abaixo do mínimo a linha fica rosada com “Conferir” no IMC e o <b>Salvar</b> espera a correção (nada é gravado como zero).
+          <b> Visão anual</b>: um cartão por bimestre com altura · peso, IMC (ponto na cor da faixa) e a data; “Sem medição” tracejado. Minigráfico do IMC no ano. Clicar num cartão abre aquele bimestre.
+          <b> Gráfico de evolução</b>: janela com IMC / Altura / Peso (um eixo por vez), todas as medições do aluno (anos anteriores inclusive) no eixo de datas, faixas de referência P3/P85/P97 no IMC, ponto cheio para o ano atual, tooltip com data, bimestre, idade, valor e diagnóstico, e a tabela de medições logo abaixo. No rodapé da janela, <b>Imprimir</b> (botão verde-claro, à esquerda de Fechar) imprime só a janela: gráfico da medida escolhida e tabela, sem os botões.
         </Spec>
       </Section>
 
