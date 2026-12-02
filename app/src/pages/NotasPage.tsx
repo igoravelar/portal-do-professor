@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '../components/Icon';
 import { Button, RadioGroup, SearchField, Select, useClickOutside } from '../components/controls';
 import { Modal, useToast } from '../components/overlays';
@@ -52,7 +53,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const [trocando, setTrocando] = useState(false);
   const [visao, setVisao] = useState<Visao>('bimestre');
   const [busca, setBusca] = useState('');
-  const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [filtro, setFiltro] = useState<Filtro[]>([]); // vazio = todos; marcados combinam (o aluno precisa atender a todos)
   const [sitFiltro, setSitFiltro] = useState<Sit | 'todas'>('todas');
 
   const turma = turmas.find(t => t.id === ctx.turmaId && t.unidadeId === ctx.unidadeId);
@@ -95,7 +96,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const k = (alunoId: string, p: string, col: Parameters<typeof chave>[4]) => chave(ano, disc?.id ?? '', alunoId, p, col);
 
   const ctxChave = `${ano}|${ctx.unidadeId}|${ctx.turmaId}|${ctx.disciplinaId}`;
-  useEffect(() => { setRasc({}); setObsRasc({}); setFiltro('todos'); setSitFiltro('todas'); setBusca(''); }, [ctxChave]);
+  useEffect(() => { setRasc({}); setObsRasc({}); setFiltro([]); setSitFiltro('todas'); setBusca(''); }, [ctxChave]);
 
   /* ---------- confirmação ao sair com notas não salvas */
   const [confirmar, setConfirmar] = useState<null | { acao: () => void }>(null);
@@ -182,7 +183,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const daBusca = linhas.filter(l => !q || norm(l.a.nome).includes(q) || String(l.a.numero) === q);
   const base2 = daBusca.filter(l => sitFiltro === 'todas' || l.sit === sitFiltro);
   const contagemSit = (x: Sit | 'todas') => daBusca.filter(l => x === 'todas' || l.sit === x).length;
-  const visiveis = base2.filter(l => passa(l, filtro));
+  const visiveis = base2.filter(l => filtro.every(f => passa(l, f)));
   const contagem = (f: Filtro) => base2.filter(l => passa(l, f)).length;
   const cursando = linhas.filter(l => l.sit === 'Cursando').map(l => l.a);
 
@@ -225,11 +226,11 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
         <div className={`pp-notas__bar ${pronto ? '' : 'is-locked'}`}>
           <div className="pp-notas__busca"><SearchField size="sm" value={busca} onChange={setBusca} placeholder="Buscar aluno pelo nome ou número..." label="Buscar aluno" /></div>
           <FiltroAlunos filtro={filtro} setFiltro={setFiltro} contagem={contagem} disabled={!pronto} opcoes={filtros} />
-          {filtro !== 'todos' && (
-            <button type="button" className="pp-notas__chip" onClick={() => setFiltro('todos')} aria-label={`Remover filtro ${filtros.find(f => f.id === filtro)!.rotulo}`}>
-              {filtros.find(f => f.id === filtro)!.rotulo}<span aria-hidden>×</span>
+          {filtro.map(id => (
+            <button key={id} type="button" className="pp-notas__chip" onClick={() => setFiltro(filtro.filter(x => x !== id))} aria-label={`Remover filtro ${rotuloFiltro(filtros, id)}`}>
+              {rotuloFiltro(filtros, id)}<span aria-hidden>×</span>
             </button>
-          )}
+          ))}
           {sitFiltro !== 'todas' && (
             <button type="button" className="pp-notas__chip" onClick={() => setSitFiltro('todas')} aria-label={`Remover filtro de situação ${sitFiltro}`}>
               Situação: {sitFiltro}<span aria-hidden>×</span>
@@ -363,8 +364,8 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
           {pronto && visiveis.length === 0 && (
             <div className="pp-notas__vazio" role="status">
               <Icon name="search" size={18} />
-              <p>Nenhum aluno encontrado{q ? ` para “${busca.trim()}”` : ''}{filtro !== 'todos' ? ` em “${filtros.find(f => f.id === filtro)!.rotulo}”` : ''}.</p>
-              <Button variant="secondary" size="sm" onClick={() => { setBusca(''); setFiltro('todos'); }}>Limpar busca e filtro</Button>
+              <p>Nenhum aluno encontrado{q ? ` para “${busca.trim()}”` : ''}{filtro.length ? ` em “${filtro.map(id => rotuloFiltro(filtros, id)).join(' + ')}”` : ''}.</p>
+              <Button variant="secondary" size="sm" onClick={() => { setBusca(''); setFiltro([]); }}>Limpar busca e filtro</Button>
             </div>
           )}
           {etapa === 'outro' && !trocando && (
@@ -586,7 +587,13 @@ export function Legenda({ visao, avs, pronto }: { visao: Visao; avs: Avaliacao[]
 }
 
 /* ---------------------------------------------------- filtro de alunos */
-export function FiltroAlunos({ filtro, setFiltro, contagem, disabled, opcoes = FILTROS }: { filtro: Filtro; setFiltro: (f: Filtro) => void; contagem: (f: Filtro) => number; disabled: boolean; opcoes?: typeof FILTROS }) {
+export const rotuloFiltro = (opcoes: typeof FILTROS, id: Filtro) => opcoes.find(f => f.id === id)?.rotulo ?? id;
+/** Critérios que não podem valer juntos: marcar um desmarca o outro. */
+const OPOSTOS: Partial<Record<Filtro, Filtro>> = { sem: 'com', com: 'sem' };
+
+/** Filtro de alunos com caixas de marcação: os critérios marcados se somam (o aluno precisa atender a todos).
+    “Todos os alunos” limpa a seleção. A janela fica aberta para marcar vários. */
+export function FiltroAlunos({ filtro, setFiltro, contagem, disabled, opcoes = FILTROS }: { filtro: Filtro[]; setFiltro: (f: Filtro[]) => void; contagem: (f: Filtro) => number; disabled: boolean; opcoes?: typeof FILTROS }) {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
@@ -597,7 +604,12 @@ export function FiltroAlunos({ filtro, setFiltro, contagem, disabled, opcoes = F
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
     addEventListener('keydown', h); return () => removeEventListener('keydown', h);
   }, [open]);
-  const ativo = filtro !== 'todos';
+  const ativo = filtro.length > 0;
+  const alternar = (id: Filtro) => {
+    if (id === 'todos') { setFiltro([]); return; }
+    if (filtro.includes(id)) { setFiltro(filtro.filter(x => x !== id)); return; }
+    setFiltro([...filtro.filter(x => x !== OPOSTOS[id]), id]);
+  };
   return (
     <div className="pp-filtro">
       <button ref={btn} type="button" className={`pp-filtro__btn ${ativo ? 'is-ativo' : ''}`} aria-expanded={open} aria-haspopup="dialog" disabled={disabled} onClick={() => setOpen(o => !o)}>
@@ -605,17 +617,19 @@ export function FiltroAlunos({ filtro, setFiltro, contagem, disabled, opcoes = F
       </button>
       {open && (
         <div ref={popRef} className="pp-filtro__pop" role="dialog" aria-label="Filtrar alunos">
-          <div className="pp-filtro__lista" role="radiogroup" aria-label="Mostrar">
-            {opcoes.map(f => (
-              <button key={f.id} type="button" role="radio" aria-checked={filtro === f.id} className={`pp-filtro__opt ${filtro === f.id ? 'is-on' : ''}`}
-                onClick={() => { setFiltro(f.id); setOpen(false); }}>
-                <span className="pp-filtro__radio" aria-hidden />
+          <div className="pp-filtro__lista" role="group" aria-label="Mostrar">
+            {opcoes.map(f => {
+              const on = f.id === 'todos' ? !ativo : filtro.includes(f.id);
+              return (
+              <button key={f.id} type="button" role="checkbox" aria-checked={on} className={`pp-filtro__opt ${on ? 'is-on' : ''} ${f.id === 'todos' ? 'is-todos' : ''}`}
+                onClick={() => alternar(f.id)}>
+                <span className="pp-filtro__check" aria-hidden><Icon name="check" size={9} /></span>
                 <span className="pp-filtro__txt"><b>{f.rotulo}</b>{f.dica && <small>{f.dica}</small>}</span>
                 <span className="pp-filtro__n">{contagem(f.id)}</span>
               </button>
-            ))}
+              );
+            })}
           </div>
-          <p className="pp-filtro__rodape">Para filtrar pela situação (cursando, transferido…), use o filtro no título da coluna <b>Situação</b>.</p>
         </div>
       )}
     </div>
@@ -639,14 +653,14 @@ function ReplicarPop({ el, rotuloValor, rotuloCol, termo, semNota, todos, linha,
   return (
     <div ref={ref} className="pp-menu pp-reppop" role="menu" style={{ position: 'fixed', ...pos }}>
       <p className="pp-reppop__head">Replicar <b>{rotuloValor}</b> {termo === 'nota' ? 'em' : 'do'} <b>{rotuloCol}</b> para:</p>
-      <button role="menuitem" type="button" disabled={!semNota} onClick={() => onEscolher('sem')}>
+      <button role="menuitem" type="button" className="pp-reppop__opt" disabled={!semNota} onClick={() => onEscolher('sem')}>
         <span><b>Alunos sem {termo} {termo === 'nota' ? 'em' : 'no'} {rotuloCol}</b><small>{semNota ? `mantém ${termo === 'nota' ? 'as notas já lançadas' : 'os conceitos já lançados'}` : `todos já têm ${termo}`}</small></span><em>{semNota}</em>
       </button>
-      <button role="menuitem" type="button" onClick={() => onEscolher('todos')}>
+      <button role="menuitem" type="button" className="pp-reppop__opt" onClick={() => onEscolher('todos')}>
         <span><b>Todos os alunos cursando</b><small>substitui {termo === 'nota' ? 'as notas já lançadas' : 'os conceitos já lançados'}</small></span><em>{todos}</em>
       </button>
       {linha != null && (
-        <button role="menuitem" type="button" disabled={!linha} onClick={() => onEscolher('linha')}>
+        <button role="menuitem" type="button" className="pp-reppop__opt" disabled={!linha} onClick={() => onEscolher('linha')}>
           <span><b>Os outros itens desta criança</b><small>{linha ? 'só os itens ainda sem conceito' : 'todos os itens já avaliados'}</small></span><em>{linha}</em>
         </button>
       )}
@@ -777,13 +791,30 @@ function FaltasModal({ aluno, titulo, faltas, dadas, onClose, onAbrir }: { aluno
    ===================================================================== */
 export type LinhaConc = { a: Aluno; sit: Sit; inativo: boolean; saiu: boolean; faltas: number; c: { lanc: number; total: number; ona: number }; cAno: { lanc: number; total: number; ona: number } };
 
-function Progresso({ c, rotulo = 'itens avaliados' }: { c: LinhaConc['c']; rotulo?: string }) {
+/** "1, 4 e 6" */
+const listaE = (xs: (string | number)[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
+
+/** Barra de avaliados. Ao passar o mouse, um balão verde (acima da barra, com seta) mostra o que falta avaliar. */
+function Progresso({ c, rotulo = 'itens avaliados', pendentes }: { c: LinhaConc['c']; rotulo?: string; pendentes?: string[] }) {
   const pct = c.total ? Math.round((c.lanc / c.total) * 100) : 0;
+  const ref = useRef<HTMLSpanElement>(null);
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
+  const abrir = () => { const r = ref.current?.querySelector('.pp-prog__bar')?.getBoundingClientRect(); if (r) setTip({ x: r.left + r.width / 2, y: r.top }); };
+  const completo = c.lanc === c.total && c.total > 0;
   return (
-    <span className={`pp-prog ${c.lanc === c.total && c.total ? 'is-completo' : ''}`} title={`${c.lanc} de ${c.total} ${rotulo}${c.ona ? ` · ${c.ona} com ONA` : ''}`}>
+    <span ref={ref} className={`pp-prog ${completo ? 'is-completo' : ''}`} onMouseEnter={abrir} onMouseLeave={() => setTip(null)}
+      aria-label={`${c.lanc} de ${c.total} ${rotulo}${pendentes?.length ? `. Falta: ${pendentes.join('; ')}` : ''}`}>
       <span className="pp-prog__bar"><i style={{ width: `${pct}%` }} /></span>
       <small>{c.lanc}/{c.total}</small>
       {c.ona > 0 && <em>{c.ona} ONA</em>}
+      {tip && createPortal(
+        <div className="pp-ptip" role="tooltip" style={{ left: tip.x, top: tip.y }}>
+          <b>{c.lanc} de {c.total} {rotulo}</b>
+          {completo ? <span>Tudo avaliado.</span>
+            : pendentes?.length ? <>{pendentes.map(p => <span key={p}>{p}</span>)}</>
+            : <span>Nada avaliado ainda.</span>}
+          {c.ona > 0 && <span className="pp-ptip__ona">{c.ona} com ONA</span>}
+        </div>, document.body)}
     </span>
   );
 }
@@ -795,6 +826,12 @@ export function GradeConceitos({ conc, visao, linhas, per, podeEditar, fechado, 
   onMudar: (alunoId: string, item: string, v: number | null) => void; onReplicar: (alunoId: string, item: string, v: number, el: HTMLElement) => void;
   onObs: (a: Aluno) => void; onFaltas: (a: Aluno, p: string) => void; irParaBimestre: (p: string) => void; filtroSit: React.ReactNode;
 }) {
+  // o que falta avaliar: números dos itens sem conceito (por bimestre, na visão anual)
+  const faltando = (alunoId: string, p: string) => conc.itens.map((it, i) => (ler(alunoId, p, it.id) == null ? i + 1 : null)).filter((n): n is number => n != null);
+  const pendentesDe = (alunoId: string) => {
+    if (visao !== 'ano') { const f = faltando(alunoId, per); return f.length ? [`Falta avaliar ${f.length === 1 ? 'o item' : 'os itens'} ${listaE(f)}`] : []; }
+    return periodos.flatMap(p => { const f = faltando(alunoId, p.id); return f.length ? [`${nomeBim(p.id)}: ${f.length === conc.itens.length ? 'nenhum item avaliado' : `${f.length === 1 ? 'item' : 'itens'} ${listaE(f)}`}`] : []; });
+  };
   const cabItens = conc.itens.map((it, i) => (
     <th key={it.id} className="is-item" title={it.texto}><span className="pp-item"><b>{i + 1}</b><span>{it.texto}</span></span></th>
   ));
@@ -847,7 +884,7 @@ export function GradeConceitos({ conc, visao, linhas, per, podeEditar, fechado, 
                 )}
               </td>
             ))}
-            <td className="is-prog"><Progresso c={visao === 'ano' ? l.cAno : l.c} /></td>
+            <td className="is-prog"><Progresso c={visao === 'ano' ? l.cAno : l.c} rotulo={visao === 'ano' ? 'avaliações no ano' : 'itens avaliados'} pendentes={pendentesDe(l.a.id)} /></td>
             <td className="is-faltas"><FaltasBtn n={l.faltas} onClick={() => onFaltas(l.a, visao === 'ano' ? 'ano' : per)} titulo={`Ver as faltas de ${l.a.nome}`} /></td>
           </tr>
         ))}
@@ -911,7 +948,8 @@ export function GradeDescritiva({ visao, linhas, per, podeEditar, fechado, ler, 
                     </td>
                   );
                 })}
-                <td className="is-prog"><Progresso c={{ lanc: l.dAno, total: periodos.length, ona: 0 }} rotulo="bimestres com avaliação" /></td>
+                <td className="is-prog"><Progresso c={{ lanc: l.dAno, total: periodos.length, ona: 0 }} rotulo="bimestres com avaliação"
+                  pendentes={(() => { const f = periodos.filter(p => !palavrasDe(ler(l.a.id, p.id))).map(p => p.nome.replace(' BIMESTRE', '')); return f.length ? [`Falta escrever: ${listaE(f)} ${f.length === 1 ? 'bimestre' : 'bimestres'}`] : []; })()} /></td>
               </>}
               <td className="is-faltas"><FaltasBtn n={l.faltas} onClick={() => onFaltas(l.a, visao === 'ano' ? 'ano' : per)} titulo={`Ver as faltas de ${l.a.nome}`} /></td>
             </tr>

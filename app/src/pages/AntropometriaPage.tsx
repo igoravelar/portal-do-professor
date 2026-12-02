@@ -4,7 +4,7 @@ import { Button, SearchField, Select } from '../components/controls';
 import { Modal, useToast } from '../components/overlays';
 import { ANOS_LETIVOS, ContextoModal, ContextoPagina, type Contexto } from '../components/contexto';
 import { CampoNota } from '../components/CampoNota';
-import { FiltroAlunos, FiltroSituacao, Situacao, type Filtro } from './NotasPage';
+import { FiltroAlunos, FiltroSituacao, rotuloFiltro, Situacao, type Filtro } from './NotasPage';
 import { useColunasRedimensionaveis } from '../lib/colunas';
 import { alunosDaTurma, disciplinas, periodos, turmas, unidades, type Aluno, type Situacao as Sit } from '../data/mock';
 import { pad, TODAY, toISO } from '../lib/agenda';
@@ -45,7 +45,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
   const [trocando, setTrocando] = useState(false);
   const [visao, setVisao] = useState<Visao>('bimestre');
   const [busca, setBusca] = useState('');
-  const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [filtro, setFiltro] = useState<Filtro[]>([]);
   const [sitFiltro, setSitFiltro] = useState<Sit | 'todas'>('todas');
   const [evolucao, setEvolucao] = useState<Aluno | null>(null);
 
@@ -73,7 +73,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
     if (c !== 'data' && !atual.data) novo.data = HOJE < datas.fim ? (HOJE > datas.inicio ? HOJE : datas.inicio) : datas.fim; // AN-03: sem data, vale hoje
     return { ...r, [k]: novo };
   });
-  useEffect(() => { setRasc({}); setFiltro('todos'); setSitFiltro('todas'); setBusca(''); }, [ano, ctx.turmaId]);
+  useEffect(() => { setRasc({}); setFiltro([]); setSitFiltro('todas'); setBusca(''); }, [ano, ctx.turmaId]);
 
   const [confirmar, setConfirmar] = useState<null | { acao: () => void }>(null);
   const comCuidado = (acao: () => void) => (sujo ? setConfirmar({ acao }) : acao());
@@ -106,7 +106,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
   const daBusca = linhas.filter(l => !q || norm(l.a.nome).includes(q) || String(l.a.numero) === q);
   const base2 = daBusca.filter(l => sitFiltro === 'todas' || l.sit === sitFiltro);
   const contagemSit = (x: Sit | 'todas') => daBusca.filter(l => x === 'todas' || l.sit === x).length;
-  const visiveis = base2.filter(l => passa(l, filtro));
+  const visiveis = base2.filter(l => filtro.every(f => passa(l, f)));
   const contagem = (f: Filtro) => base2.filter(l => passa(l, f)).length;
   const comErro = linhas.filter(l => l.erros.length).length;
   const medidos = linhas.filter(l => !l.inativo && l.m.altura != null && l.m.peso != null).length;
@@ -145,9 +145,9 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
         <div className={`pp-notas__bar ${pronto ? '' : 'is-locked'}`}>
           <div className="pp-notas__busca"><SearchField size="sm" value={busca} onChange={setBusca} placeholder="Buscar aluno pelo nome ou número..." label="Buscar aluno" /></div>
           <FiltroAlunos filtro={filtro} setFiltro={setFiltro} contagem={contagem} disabled={!pronto} opcoes={FILTROS} />
-          {filtro !== 'todos' && (
-            <button type="button" className="pp-notas__chip" onClick={() => setFiltro('todos')}>{FILTROS.find(f => f.id === filtro)!.rotulo}<span aria-hidden>×</span></button>
-          )}
+          {filtro.map(id => (
+            <button key={id} type="button" className="pp-notas__chip" onClick={() => setFiltro(filtro.filter(x => x !== id))}>{rotuloFiltro(FILTROS, id)}<span aria-hidden>×</span></button>
+          ))}
           {sitFiltro !== 'todas' && <button type="button" className="pp-notas__chip" onClick={() => setSitFiltro('todas')}>Situação: {sitFiltro}<span aria-hidden>×</span></button>}
           <span className="pp-notas__conta" aria-live="polite">{pronto ? `${visiveis.length} de ${alunos.length} alunos` : ''}</span>
           <div className="pp-notas__visao">
@@ -283,7 +283,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
             <div className="pp-notas__vazio" role="status">
               <Icon name="search" size={18} />
               <p>Nenhum aluno encontrado{q ? ` para “${busca.trim()}”` : ''}.</p>
-              <Button variant="secondary" size="sm" onClick={() => { setBusca(''); setFiltro('todos'); setSitFiltro('todas'); }}>Limpar busca e filtro</Button>
+              <Button variant="secondary" size="sm" onClick={() => { setBusca(''); setFiltro([]); setSitFiltro('todas'); }}>Limpar busca e filtro</Button>
             </div>
           )}
         </div>

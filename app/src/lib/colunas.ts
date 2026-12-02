@@ -79,15 +79,25 @@ export function useColunasRedimensionaveis(ref: RefObject<HTMLElement>) {
     };
     const parar = (e: Event) => { if ((e.target as HTMLElement).closest?.('.pp-redim')) e.stopPropagation(); };
 
-    preparar();
-    const obs = new MutationObserver(preparar);
+    // colunas presas à direita: Avaliados fica encostada em Faltas, seja qual for a largura de Faltas
+    const ro = new ResizeObserver(ents => ents.forEach(en => {
+      const th = en.target as HTMLElement;
+      th.closest('table')?.style.setProperty('--pp-faltas-w', `${th.getBoundingClientRect().width}px`);
+    }));
+    const vigiar = () => raiz.querySelectorAll<HTMLElement>('table.pp-grid thead th.is-faltas').forEach(th => {
+      if (th.dataset.vigiada) return; th.dataset.vigiada = '1'; ro.observe(th);
+    });
+
+    preparar(); vigiar();
+    const obs = new MutationObserver(() => { preparar(); vigiar(); });
     obs.observe(raiz, { childList: true, subtree: true });
     raiz.addEventListener('pointerdown', onDown);
     raiz.addEventListener('dblclick', onDbl);
     raiz.addEventListener('keydown', onKey);
     raiz.addEventListener('click', parar, true);
     return () => {
-      obs.disconnect();
+      obs.disconnect(); ro.disconnect();
+      raiz.querySelectorAll<HTMLElement>('th[data-vigiada]').forEach(th => delete th.dataset.vigiada);
       raiz.removeEventListener('pointerdown', onDown);
       raiz.removeEventListener('dblclick', onDbl);
       raiz.removeEventListener('keydown', onKey);
