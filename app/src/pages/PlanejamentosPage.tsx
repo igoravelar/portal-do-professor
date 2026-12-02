@@ -203,10 +203,10 @@ export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAul
           <StatusValidacao aula={aula} vazio={planoVazio} />
           {sujo && <span className="pp-plan__dirty"><i aria-hidden />Alterações não salvas{aula?.plano?.validado || aula?.plano?.rejeicao ? ' · ao salvar, volta para validação' : ''}</span>}
         </div>
-        <Button variant="secondary" size="sm" disabled={travado || !temPlano} onClick={limpar}>Limpar</Button>
-        <Button variant="secondary" size="sm" disabled={!sujo} onClick={() => setEd(null)}>Cancelar</Button>
+        <Button variant="secondary" size="sm" icon="limpar" disabled={travado || !temPlano} onClick={limpar}>Limpar</Button>
+        <Button variant="secondary" size="sm" icon="desfazer" disabled={!sujo} onClick={() => setEd(null)}>Cancelar</Button>
         <Button variant="secondary" size="sm" icon="calendar" disabled={travado || !temPlano || sujo} onClick={() => setReplicando(true)}>Replicar</Button>
-        <Button size="sm" disabled={!sujo || vazio} onClick={salvar}>Salvar</Button>
+        <Button size="sm" icon="salvar" disabled={!sujo || vazio} onClick={salvar}>Salvar</Button>
         <span className="pp-plan__sep" aria-hidden />
         <Button size="sm" icon="plus" disabled={etapa !== 'pronto'} onClick={() => comCuidado(() => setCriando(true))}>Nova aula</Button>
       </footer>

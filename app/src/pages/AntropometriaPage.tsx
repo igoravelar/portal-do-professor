@@ -303,7 +303,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
           )}
           <div className="pp-notas__btns">
             <Button variant="secondary" size="sm" icon="imprimir" disabled={!pronto} onClick={() => window.print()}>Imprimir</Button>
-            <Button size="sm" disabled={!sujo || comErro > 0} onClick={salvar}>Salvar</Button>
+            <Button size="sm" icon="salvar" disabled={!sujo || comErro > 0} onClick={salvar}>Salvar</Button>
           </div>
         </footer>
         <ContextoModal dentro open={trocando} ctx={ctx} onClose={() => setTrocando(false)} onAplicar={c => setCtx(c)} />

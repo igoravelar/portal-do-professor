@@ -387,10 +387,10 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
             </span>
           )}
           <div className="pp-notas__btns">
-            <Button variant="secondary" size="sm" disabled={!podeEditar} onClick={() => (desc ? setLimpandoDesc(true) : setLimpando(true))}>Limpar</Button>
+            <Button variant="secondary" size="sm" icon="limpar" disabled={!podeEditar} onClick={() => (desc ? setLimpandoDesc(true) : setLimpando(true))}>Limpar</Button>
             {!desc && <Button variant="secondary" size="sm" icon="replicar" disabled={!podeEditar} onClick={() => (conc ? setRepConc({ modo: 'bimestre' }) : setRep({ col: (avs.find(av => semNotaEm(av.id).length) ?? avs[0]).id, valor: null }))}>Replicar</Button>}
             <Button variant="secondary" size="sm" icon="imprimir" disabled={!pronto} onClick={() => window.print()}>Imprimir</Button>
-            <Button size="sm" disabled={!sujo} onClick={salvar}>Salvar</Button>
+            <Button size="sm" icon="salvar" disabled={!sujo} onClick={salvar}>Salvar</Button>
           </div>
         </footer>
         <ContextoModal dentro open={trocando} ctx={ctx} onClose={() => setTrocando(false)} onAplicar={c => setCtx(c)} />
@@ -575,13 +575,12 @@ function GradeFantasma() {
 export function Legenda({ visao, avs, pronto }: { visao: Visao; avs: Avaliacao[]; pronto: boolean }) {
   if (!pronto) return <div className="pp-legenda" />;
   const itens: [string, string][] = visao === 'bimestre'
-    ? [...avs.map(a => [a.sigla, a.nome] as [string, string]), ['Média', 'média aritmética das notas']]
-    : [['Bim', 'média do bimestre'], ['MD', 'média direta'], ['R.S', 'recuperação semestral'], ['M.A', 'média anual'], ['R.F', 'recuperação final']];
+    ? [...avs.map(a => [a.sigla, a.nome] as [string, string]), ['Média', 'média das notas']]
+    : [['Bim', 'média do bim.'], ['MD', 'média direta'], ['R.S', 'recup. semestral'], ['M.A', 'média anual'], ['R.F', 'recup. final']];
   return (
     <dl className="pp-legenda" aria-label="Legenda">
       {itens.map(([s, n]) => <div key={s}><dt>{s}</dt><dd>{n}</dd></div>)}
       <div><dt className="is-baixa">5,5</dt><dd>abaixo de 6,0</dd></div>
-      <div className="is-escala"><dd>Notas de 0,0 a 10,0</dd></div>
     </dl>
   );
 }
@@ -939,7 +938,6 @@ export function LegendaConceitos({ conc, pronto }: { conc: ConfigConceito; pront
   return (
     <dl className="pp-legenda" aria-label="Legenda">
       {conc.conceitos.map(c => <div key={c.v}><dt className={`pp-cpill is-${c.tom}`}>{c.sigla}</dt><dd>{c.nome}</dd></div>)}
-      <div className="is-escala"><dd>Itens 1 a {conc.itens.length}: passe o mouse no título para ler o item</dd></div>
     </dl>
   );
 }

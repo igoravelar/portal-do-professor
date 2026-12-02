@@ -55,7 +55,7 @@
 .pp-dpick__k { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--pp-brand-300); background: var(--pp-brand-75); display: inline-block; }
 .pp-dpick__k.is-feriado { border-color: var(--pp-neutral-200); background: var(--pp-neutral-125); }
 .pp-dpick__legend .pp-dpick__dot { position: static; display: inline-block; }
-.pp-plan__status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-right: auto; } /* validação à esquerda do rodapé de ações */
+.pp-plan__status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 11px; margin-right: auto; } /* validação à esquerda do rodapé de ações */
 .pp-plan__status-label { color: var(--pp-text-muted); }
 .pp-plan__dirty { display: inline-flex; align-items: center; gap: 6px; color: #9a6a00; font-weight: 600; }
 .pp-plan__dirty i { width: 8px; height: 8px; border-radius: 50%; background: #f0b400; }
@@ -100,13 +100,12 @@ body.pp-resizing { cursor: col-resize; user-select: none; }
 body.pp-resizing iframe, body.pp-resizing textarea { pointer-events: none; }
 .pp-plan__work.is-sem-matriz { grid-template-columns: minmax(0, 1fr); }
 .pp-plan__work.is-locked > section { opacity: .5; filter: grayscale(.5); pointer-events: none; user-select: none; }
-.pp-ctxscrim { z-index: 20; align-items: flex-start; overflow: auto; padding: 32px 16px; }
-.pp-ctxcard { width: min(600px, 100%); margin: auto; background: var(--pp-white); border-radius: 12px; box-shadow: var(--pp-shadow-pop); animation: pp-pop 200ms var(--pp-ease); }
-.pp-ctxcard__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid var(--pp-border); }
+.pp-ctxscrim { z-index: 20; align-items: flex-start; overflow: hidden; padding: var(--pp-page-gap); } /* a janela respeita a mesma moldura do container */
+.pp-ctxcard { width: min(680px, 100%); max-height: 100%; margin: auto; display: flex; flex-direction: column; background: var(--pp-white); border-radius: 12px; box-shadow: var(--pp-shadow-pop); animation: pp-pop 200ms var(--pp-ease); }
+.pp-ctxcard__head { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px 10px 22px; border-bottom: 1px solid var(--pp-border); }
 .pp-ctxcard__head h2 { font-size: 16px; font-weight: 700; }
-.pp-ctxcard__head p { margin-top: 4px; font-size: 12px; color: var(--pp-text-muted); }
-.pp-ctxcard__body { padding: 16px 22px 20px; display: flex; flex-direction: column; gap: 16px; }
-.pp-ctxcard__foot { padding: 12px 22px; border-top: 1px solid var(--pp-border); display: flex; justify-content: flex-end; gap: 8px; }
+.pp-ctxcard__body { flex: 0 1 auto; min-height: 0; padding: 14px 22px; display: flex; flex-direction: column; gap: 14px; }
+.pp-ctxcard__foot { flex: none; padding: 10px 22px; border-top: 1px solid var(--pp-border); display: flex; justify-content: flex-end; gap: 8px; }
 .pp-plan__gate {
   position: absolute; inset: 0; margin: auto; height: fit-content; z-index: 6; width: min(440px, calc(100% - 32px));
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 28px; text-align: center;
@@ -233,8 +232,8 @@ body.pp-dragging .pp-tree__drop { display: flex; }
 .pp-plan__info .pp-icon { color: var(--pp-icon); margin-top: 1px; flex: none; }
 
 /* ---------- barra de ações */
-.pp-plan__actions { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--pp-border); background: var(--pp-white); } /* rodapé do bloco */
-.pp-plan__sep { width: 1px; height: 24px; background: var(--pp-border); margin: 0 6px; }
+.pp-plan__actions { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 8px 8px 12px; border-top: 1px solid var(--pp-border); background: var(--pp-white); } /* rodapé do bloco */
+.pp-plan__sep { width: 1px; height: 20px; background: var(--pp-border); margin: 0 6px; }
 
 /* ---------- janelas */
 .pp-plan__modal-txt { font-size: 13px; line-height: 1.5; color: var(--pp-text-muted); }

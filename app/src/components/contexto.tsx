@@ -72,7 +72,6 @@ export function ContextoModal({ open, ctx, onClose, onAplicar, dentro, obrigator
   const atalhos = !filtrando ? todos : todos.filter(({ t, disc }) =>
     (!d.unidadeId || t.unidadeId === d.unidadeId) && (!d.turmaId || t.id === d.turmaId) && (!d.disciplinaId || disc.id === d.disciplinaId));
   const titulo = 'Onde você quer trabalhar?';
-  const sub = 'Escolha o ano letivo, a escola, a turma, a disciplina e o período.';
   const rodape = <>
     {!obrigatorio && <Button variant="secondary" size="sm" onClick={onClose}>Cancelar</Button>}
     <Button size="sm" disabled={!completo} onClick={() => { onAplicar(d); onClose(); }}>Aplicar</Button>
@@ -124,13 +123,13 @@ export function ContextoModal({ open, ctx, onClose, onAplicar, dentro, obrigator
   </>;
 
   if (!dentro) {
-    return <Modal open onClose={onClose} title={titulo} subtitle={sub} width={600} bodyClass="pp-ctxmodal" footer={rodape}>{corpo}</Modal>;
+    return <Modal open onClose={onClose} title={titulo} width={600} bodyClass="pp-ctxmodal" footer={rodape}>{corpo}</Modal>;
   }
   return (
     <div className="pp-agenda__scrim pp-ctxscrim" onMouseDown={e => { if (!obrigatorio && e.target === e.currentTarget) onClose(); }}>
       <div className="pp-ctxcard" role="dialog" aria-modal="false" aria-label={titulo}>
         <header className="pp-ctxcard__head">
-          <div><h2>{titulo}</h2><p>{sub}</p></div>
+          <h2>{titulo}</h2>
           {!obrigatorio && <button type="button" className="pp-close" aria-label="Fechar" onClick={onClose}>×</button>}
         </header>
         <div className="pp-ctxcard__body pp-ctxmodal">{corpo}</div>
@@ -149,6 +148,7 @@ function Campo({ rotulo, largo, children }: { rotulo: string; largo?: boolean; c
 function GradeAnimada({ children, vazio, ordem }: { children: React.ReactElement[]; vazio: ReactNode; ordem: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const pos = useRef(new Map<string, DOMRect>());
+  const altura = useRef<{ h: number; anim?: Animation }>({ h: 0 });
   const [saindo, setSaindo] = useState<React.ReactElement[]>([]);
   const chaves = children.map(c => String(c.key)).join('|');
   const [ultimo, setUltimo] = useState({ chaves, els: children });
@@ -179,6 +179,18 @@ function GradeAnimada({ children, vazio, ordem }: { children: React.ReactElement
       if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
     });
     pos.current = novo;
+    // a lista (e com ela a janela) encolhe ou cresce com animação quando o filtro muda
+    const a = altura.current;
+    const mostrada = el.getBoundingClientRect().height;
+    const rodando = !!a.anim;
+    a.anim?.cancel(); a.anim = undefined;
+    const natural = el.getBoundingClientRect().height;
+    const de = rodando ? mostrada : a.h; // parte de onde está (no meio de outra animação) ou da altura anterior
+    if (a.h && !reduz && Math.abs(de - natural) > 1) {
+      a.anim = el.animate([{ height: `${de}px` }, { height: `${natural}px` }], { duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      a.anim.onfinish = () => { a.anim = undefined; };
+    }
+    a.h = natural;
   });
 
   const ix = (c: React.ReactElement) => ordem.indexOf(String(c.key));
