@@ -9,7 +9,7 @@ import { AntropometriaPage } from './pages/AntropometriaPage';
 import { NotasPage } from './pages/NotasPage';
 import { gerarAulas, statusDaAula, toISO, type Aula } from './lib/agenda';
 
-const ROTAS: NavKey[] = ['inicio', 'agenda', 'planejamentos', 'avaliacoes', 'notas', 'grade', 'antropometria', 'relatorios', 'atividades'];
+const ROTAS: NavKey[] = ['inicio', 'agenda', 'planejamentos', 'avaliacoes', 'notas', 'antropometria', 'relatorios', 'atividades'];
 const rotaDoHash = (): NavKey => { const h = window.location.hash.replace('#/', '').split('/')[0] as NavKey; return ROTAS.includes(h) ? h : 'agenda'; };
 const CTX_INICIAL: Contexto = { ano: '2026', periodoId: 'b4' };
 

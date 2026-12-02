@@ -106,9 +106,10 @@
   --pp-space-8: 32px;
 
   /* ---------- Dimensões ---------- */
-  --pp-sidebar-w: 260px;
-  --pp-sidebar-w-collapsed: 72px;
-  --pp-topbar-h: 70px;
+  --pp-page-gap: 15px;     /* moldura das telas: mesma distância em cima, nos lados, embaixo e entre título e container */
+  --pp-sidebar-w: 220px;   /* compacto: cabe bem em 1280×720 */
+  --pp-sidebar-w-collapsed: 60px;
+  --pp-topbar-h: 54px;
   --pp-control-h: 34px;   /* selects e botões-ícone */
   --pp-field-h: 40px;     /* campos de texto */
   --pp-accent-bar: 3px;   /* filete à esquerda dos selects de contexto */

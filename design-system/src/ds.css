@@ -29,8 +29,8 @@
 .pp-ds__icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .pp-ds__icon { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--pp-neutral-150); border-radius: 8px; color: var(--pp-icon); }
 .pp-ds__icon code { font-size: 10px; background: none; padding: 0; }
-.pp-ds__navdemo { width: 230px; display: flex; flex-direction: column; padding: 8px 0; }
-.pp-ds__subdemo { width: 260px; flex: none; padding: 12px 0; border: 1px solid var(--pp-border); border-radius: 8px; background: var(--pp-white); overflow: hidden; }
+.pp-ds__navdemo { width: 196px; display: flex; flex-direction: column; padding: 8px 0; }
+.pp-ds__subdemo { width: 220px; flex: none; padding: 12px 0; border: 1px solid var(--pp-border); border-radius: 8px; background: var(--pp-white); overflow: hidden; }
 .pp-ds__yeardemo { height: 560px; display: flex; flex-direction: column; overflow: hidden; }
 .pp-ds__bardemo { overflow: hidden; }
 .pp-ds__cards { display: flex; gap: 18px; flex-wrap: wrap; padding: 10px; background: var(--pp-canvas); border-radius: 8px; }
@@ -67,9 +67,9 @@
 /* Menu recolhido */
 .pp-ds__collapse-demo { display: flex; flex-direction: column; gap: 8px; }
 .pp-ds__collapse-demo small { color: var(--pp-text-muted); }
-.pp-ds__collapse-open { width: 260px; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px; border: 1px solid var(--pp-border); border-radius: 8px; background: var(--pp-white); }
-.pp-ds__collapse-closed { width: 72px; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 0; border: 1px solid var(--pp-border); border-radius: 8px; background: linear-gradient(180deg, var(--pp-white), #f6feef); }
-.pp-ds__collapse-active { width: 46px; height: 40px; border-radius: 8px; background: var(--pp-brand-100); display: flex; align-items: center; justify-content: center; }
+.pp-ds__collapse-open { width: 220px; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 16px; border: 1px solid var(--pp-border); border-radius: 8px; background: var(--pp-white); }
+.pp-ds__collapse-closed { width: 60px; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 0; border: 1px solid var(--pp-border); border-radius: 8px; background: linear-gradient(180deg, var(--pp-white), #f6feef); }
+.pp-ds__collapse-active { width: 40px; height: 38px; border-radius: 8px; background: var(--pp-brand-100); display: flex; align-items: center; justify-content: center; }
 
 @media (max-width: 860px) {
   .ds-doc { grid-template-columns: 1fr; }

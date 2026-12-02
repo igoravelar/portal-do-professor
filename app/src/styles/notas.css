@@ -1,11 +1,11 @@
 /* =====================================================================
    Notas e conceitos
    ===================================================================== */
-.pp-notas { height: 100%; min-height: 0; padding-bottom: 0; }
+.pp-notas { height: 100%; min-height: 0; }
 .pp-notas > .pp-page__head { flex-wrap: nowrap; align-items: center; }
 .pp-notas > .pp-page__head > div:first-child { flex: none; }
 .pp-notas > .pp-page__head > .pp-pagectx { flex: 1; justify-content: flex-end; }
-.pp-notas__box { flex: 1; min-height: 480px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.pp-notas__box { flex: 1; min-height: 240px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
 
 /* ---------- barra do topo da grid */
 .pp-notas__bar { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--pp-border); }

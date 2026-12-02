@@ -14,7 +14,7 @@
 .pp-legend--realizada { background: var(--pp-neutral-150); border: 1px solid var(--pp-neutral-275); }
 .pp-legend--agora { background: var(--pp-now); }
 .pp-legend--futura { background: var(--pp-white); border: 1px solid var(--pp-brand-500); }
-.pp-agenda__panel { flex: 1; min-height: 360px; overflow: hidden; display: flex; flex-direction: column; }
+.pp-agenda__panel { flex: 1; min-height: 220px; overflow: hidden; display: flex; flex-direction: column; }
 .pp-agenda__panel > .pp-empty { flex: 1; justify-content: center; overflow: auto; }
 
 /* Navegação de datas [derivado: não existe no Figma] */

@@ -8,7 +8,7 @@ import avatar from '../assets/avatar.jpg';
 import { notificacoesIniciais, type Notificacao } from '../data/mock';
 
 /* ============================================================ Sidebar */
-export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'grade' | 'antropometria' | 'relatorios' | 'atividades';
+export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'antropometria' | 'relatorios' | 'atividades';
 type NavDef = { key: NavKey; label: string; icon: IconName; children?: { key: NavKey; label: string }[] };
 
 export const NAV: NavDef[] = [
@@ -17,7 +17,6 @@ export const NAV: NavDef[] = [
   { key: 'planejamentos', label: 'Planejamentos', icon: 'nav-planejamentos' },
   { key: 'avaliacoes', label: 'Avaliações', icon: 'nav-avaliacoes', children: [
     { key: 'notas', label: 'Notas e conceitos' },
-    { key: 'grade', label: 'Grade de notas' },
     { key: 'antropometria', label: 'Antropometria' },
   ] },
   { key: 'relatorios', label: 'Relatórios', icon: 'nav-relatorios' },
@@ -46,11 +45,11 @@ export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, 
           {collapsed
             ? <img src={logoSimbolo} alt="Portal do Professor" className="pp-sidebar__symbol" />
             : <img src={logoPortal} alt="Portal do Professor" className="pp-sidebar__logo" />}
-          {!collapsed && <IconButton variant="plain" icon="sidebar-collapse" iconSize={20} label="Recolher menu" onClick={onToggle} className="pp-sidebar__collapse" />}
+          {!collapsed && <IconButton variant="plain" icon="sidebar-collapse" iconSize={16} label="Recolher menu" onClick={onToggle} className="pp-sidebar__collapse" />}
         </div>
         <div className="pp-sidebar__filter">
           {collapsed
-            ? <IconButton variant="plain" icon="sidebar-collapse" iconSize={20} label="Expandir menu" onClick={onToggle} className="pp-sidebar__collapse is-expand" />
+            ? <IconButton variant="plain" icon="sidebar-collapse" iconSize={16} label="Expandir menu" onClick={onToggle} className="pp-sidebar__collapse is-expand" />
             : <SearchField value={filtroDigitado} onChange={setFiltro} label="Filtrar menu" />}
         </div>
         <ul className="pp-nav">
@@ -66,7 +65,7 @@ export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, 
                     if (n.children) { if (collapsed) { onToggle(); setExpanded(n.key); } else setExpanded(e => (e === n.key ? null : n.key)); }
                     else { onNavigate(n.key); onCloseMobile(); }
                   }}>
-                  <Icon name={n.icon} size={16} className="pp-nav__icon" />
+                  <Icon name={n.icon} size={15} className="pp-nav__icon" />
                   <span className="pp-nav__label">{n.label}</span>
                   {n.children && <Icon name="chevron-down" size={9} className={`pp-nav__chev ${isOpen ? 'is-open' : ''}`} />}
                 </button>
@@ -88,7 +87,6 @@ export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, 
           })}
           {items.length === 0 && <li className="pp-nav__empty">Nada encontrado para “{filtro}”.</li>}
         </ul>
-        <div className="pp-sidebar__spacer" />
         <UserCard collapsed={collapsed} />
       </nav>
     </>
@@ -209,14 +207,14 @@ export function PageTabs({ abas, ativa, onIr, onFechar, onFecharTodas }: AbasPro
     <div className={`pp-ptabs ${abas.length ? 'has-tabs' : ''}`}>
       <button type="button" className={`pp-ptab pp-ptab--home ${ativa === 'inicio' ? 'is-active' : ''}`} aria-label="Início" title="Início"
         aria-current={ativa === 'inicio' ? 'page' : undefined} onClick={() => onIr('inicio')}>
-        <Icon name="nav-inicio" size={16} />
+        <Icon name="nav-inicio" size={14} />
       </button>
       <div className={`pp-ptabs__mask ${borda.esq ? 'has-left' : ''} ${borda.dir ? 'has-right' : ''}`}>
         <div ref={fila} className="pp-ptabs__scroll" onScroll={medir} role="tablist" aria-label="Páginas abertas">
           {abas.map(a => (
             <div key={a.id} className={`pp-ptab ${ativa === a.id ? 'is-active' : ''}`}>
               <button type="button" role="tab" aria-selected={ativa === a.id} className="pp-ptab__go" onClick={() => onIr(a.id)} title={rotuloAba(a)}>
-                <Icon name={iconeDe(a.rota)} size={15} className="pp-ptab__icon" />
+                <Icon name={iconeDe(a.rota)} size={13} className="pp-ptab__icon" />
                 <span>{rotuloAba(a)}</span>
               </button>
               <button type="button" className="pp-ptab__x" aria-label={`Fechar ${rotuloAba(a)}`} onClick={() => onFechar(a.id)}>×</button>
@@ -225,13 +223,13 @@ export function PageTabs({ abas, ativa, onIr, onFechar, onFecharTodas }: AbasPro
         </div>
       </div>
       <div className="pp-ptabs__arrows" role="group" aria-label="Rolar abas">
-        <button type="button" aria-label="Ver abas à esquerda" disabled={!borda.esq} onClick={() => rolar(-1)}><Icon name="seta-esq" size={16} /></button>
-        <button type="button" aria-label="Ver abas à direita" disabled={!borda.dir} onClick={() => rolar(1)}><Icon name="seta-dir" size={16} /></button>
+        <button type="button" aria-label="Ver abas à esquerda" disabled={!borda.esq} onClick={() => rolar(-1)}><Icon name="seta-esq" size={14} /></button>
+        <button type="button" aria-label="Ver abas à direita" disabled={!borda.dir} onClick={() => rolar(1)}><Icon name="seta-dir" size={14} /></button>
       </div>
       <div ref={wrap} className="pp-ptabs__all">
         <button type="button" className={`pp-ptabs__allbtn ${aberto ? 'is-on' : ''}`} aria-label="Ver todas as páginas abertas" title="Ver todas as páginas abertas"
           aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto(o => !o)}>
-          <Icon name="abas" size={18} />
+          <Icon name="abas" size={15} />
         </button>
         {aberto && (
           <div className="pp-ptabs__pop" role="menu" aria-label="Páginas abertas">

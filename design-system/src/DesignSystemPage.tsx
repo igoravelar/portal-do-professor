@@ -86,7 +86,7 @@ export function DesignSystemPage() {
   const [radio, setRadio] = useState<'sel' | 'tudo'>('sel');
   const [pressed, setPressed] = useState<'a' | 'b'>('b');
   const [subAberto, setSubAberto] = useState(true);
-  const [subAtivo, setSubAtivo] = useState('grade');
+  const [subAtivo, setSubAtivo] = useState('notas');
   const [ano, setAno] = useState(TODAY.getFullYear());
   const matrizDemo = useMemo(() => matrizDa('ml', '5c', 'mat').matriz!, []);
   const [topicosDemo, setTopicosDemo] = useState<string[]>(() => cadeia(matrizDemo, 'b5-3-1-EF05MA14'));
@@ -100,7 +100,7 @@ export function DesignSystemPage() {
   const aulaFake = (plano: Aula['plano']) => ({ id: 'x', data: '2026-11-24', ordem: 1, plano } as Aula);
   const [abasDemo, setAbasDemo] = useState<Aba[]>([
     { id: 'a1', rota: 'agenda', n: 1 }, { id: 'p1', rota: 'planejamentos', n: 1 }, { id: 'p2', rota: 'planejamentos', n: 2 },
-    { id: 'n1', rota: 'notas', n: 1 }, { id: 'g1', rota: 'grade', n: 1 }, { id: 'r1', rota: 'relatorios', n: 1 }, { id: 'x1', rota: 'atividades', n: 1 },
+    { id: 'n1', rota: 'notas', n: 1 }, { id: 'r1', rota: 'relatorios', n: 1 }, { id: 'x1', rota: 'atividades', n: 1 },
   ]);
   const [abaAtiva, setAbaAtiva] = useState('p2');
   const fecharDemo = (id: string) => { const i = abasDemo.findIndex(a => a.id === id); const r = abasDemo.filter(a => a.id !== id); setAbasDemo(r); if (abaAtiva === id) setAbaAtiva(r[i]?.id ?? r[i - 1]?.id ?? 'inicio'); };
@@ -125,7 +125,7 @@ export function DesignSystemPage() {
         <div className="pp-ds__brand">
           <figure><div className="pp-ds__brand-box"><img src={logoPortal} alt="Portal do Professor, versão completa" style={{ height: 40 }} /></div><figcaption><b>Logo completo</b><small>Menu lateral aberto · altura 40px</small></figcaption></figure>
           <figure><div className="pp-ds__brand-box"><img src={logoSimbolo} alt="Portal do Professor, símbolo" style={{ height: 30 }} /></div><figcaption><b>Símbolo</b><small>Menu lateral recolhido · altura 30px · favicon</small></figcaption></figure>
-          <figure><div className="pp-ds__brand-box"><img src={logoCenti} alt="Centi" style={{ height: 16 }} /></div><figcaption><b>Assinatura Centi</b><small>Rodapé · altura 16px</small></figcaption></figure>
+          <figure><div className="pp-ds__brand-box"><img src={logoCenti} alt="Centi" style={{ height: 16 }} /></div><figcaption><b>Assinatura Centi</b><small>Rodapé (rola com a página) · altura 16px</small></figcaption></figure>
         </div>
       </Section>
 
@@ -164,7 +164,7 @@ export function DesignSystemPage() {
             <div key={k as string} className="pp-ds__radius"><span style={{ borderRadius: r as number }} /><b>--pp-radius-{k} · {r}px</b><small>{uso}</small></div>
           ))}
         </div>
-        <Spec>Espaçamento em base 4 (<code>--pp-space-1…8</code> = 4, 8, 12, 16, 20, 24, 32). Alturas: controles 34px, campos 40px, item de menu 46px, barra do topo 70px, menu lateral 260px (72px recolhido).</Spec>
+        <Spec>Espaçamento em base 4 (<code>--pp-space-1…8</code> = 4, 8, 12, 16, 20, 24, 32). Alturas: controles 34px, campos 40px, item de menu 38px, barra do topo 54px, menu lateral 220px (60px recolhido). Medidas compactas para caber bem em 1280×720, resolução de boa parte dos professores. <b>Moldura das telas</b> (<code>--pp-page-gap</code> = 15px): mesma distância do topo até o título, do título até o container, nas laterais e na base.</Spec>
       </Section>
 
       <Section id="icones" title="Ícones" intro="Vetores originais do Figma, monocromáticos (herdam a cor do texto). Tamanho base 14–16px.">
@@ -251,11 +251,11 @@ export function DesignSystemPage() {
       <Section id="menu" title="Menu lateral">
         <div className="pp-ds__row pp-ds__row--top">
           <div className="pp-ds__navdemo">
-            <button type="button" className="pp-nav__item"><Icon name="nav-planejamentos" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Planejamentos</span></button>
-            <button type="button" className="pp-nav__item is-active"><Icon name="nav-agenda" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Agenda</span></button>
-            <button type="button" className="pp-nav__item is-parent-open"><Icon name="nav-avaliacoes" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Avaliações</span><Icon name="chevron-down" size={9} className="pp-nav__chev is-open" /></button>
+            <button type="button" className="pp-nav__item"><Icon name="nav-planejamentos" size={15} className="pp-nav__icon" /><span className="pp-nav__label">Planejamentos</span></button>
+            <button type="button" className="pp-nav__item is-active"><Icon name="nav-agenda" size={15} className="pp-nav__icon" /><span className="pp-nav__label">Agenda</span></button>
+            <button type="button" className="pp-nav__item is-parent-open"><Icon name="nav-avaliacoes" size={15} className="pp-nav__icon" /><span className="pp-nav__label">Avaliações</span><Icon name="chevron-down" size={9} className="pp-nav__chev is-open" /></button>
           </div>
-          <Spec>Item: 46px, raio 8, texto Bold 14 <code>neutral-700</code>, ícone <code>brand-600</code>. Ativo: fundo <code>brand-100</code>, filete de 4×20px <code>brand-400</code>, texto <code>brand-700</code>. Grupo aberto: mesmo fundo, seta girada. Passe o mouse para ver o hover <Derived />.</Spec>
+          <Spec>Item: 38px, raio 8, padding lateral 12, ícone 15px a 12px do texto, texto Bold 13 <code>neutral-700</code>, ícone <code>brand-600</code>. Subitem: 32px, SemiBold 12, alinhado ao texto do pai. Ativo: fundo <code>brand-100</code>, filete de 4×18px <code>brand-400</code>, texto <code>brand-700</code>. Grupo aberto: mesmo fundo, seta girada. Passe o mouse para ver o hover <Derived />.</Spec>
         </div>
         <h3>Submenu em fenda <Derived /></h3>
         <div className="pp-ds__row pp-ds__row--top">
@@ -263,20 +263,20 @@ export function DesignSystemPage() {
             <ul className="pp-nav">
               <li>
                 <button type="button" className={`pp-nav__item ${subAberto ? 'is-parent-open' : 'is-active'}`} aria-expanded={subAberto} onClick={() => setSubAberto(o => !o)}>
-                  <Icon name="nav-avaliacoes" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Avaliações</span>
+                  <Icon name="nav-avaliacoes" size={15} className="pp-nav__icon" /><span className="pp-nav__label">Avaliações</span>
                   <Icon name="chevron-down" size={9} className={`pp-nav__chev ${subAberto ? 'is-open' : ''}`} />
                 </button>
                 <div className={`pp-nav__slot ${subAberto ? 'is-open' : ''}`} aria-hidden={!subAberto}>
                   <div className="pp-nav__slot-inner">
                     <ul className="pp-nav__sub" aria-label="Submenu Avaliações">
-                      {[['notas', 'Notas e conceitos'], ['grade', 'Grade de notas'], ['antropometria', 'Antropometria']].map(([k, l]) => (
+                      {[['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria']].map(([k, l]) => (
                         <li key={k}><button type="button" tabIndex={subAberto ? undefined : -1} className={`pp-nav__subitem ${subAtivo === k ? 'is-active' : ''}`} onClick={() => setSubAtivo(k)}>{l}</button></li>
                       ))}
                     </ul>
                   </div>
                 </div>
               </li>
-              <li><button type="button" className="pp-nav__item"><Icon name="nav-relatorios" size={16} className="pp-nav__icon" /><span className="pp-nav__label">Relatórios</span></button></li>
+              <li><button type="button" className="pp-nav__item"><Icon name="nav-relatorios" size={15} className="pp-nav__icon" /><span className="pp-nav__label">Relatórios</span></button></li>
             </ul>
           </div>
           <Spec>
@@ -308,22 +308,22 @@ export function DesignSystemPage() {
         <div className="pp-ds__row pp-ds__row--top">
           <div className="pp-ds__collapse-demo">
             <div className="pp-ds__collapse-open">
-              <img src={logoPortal} alt="" style={{ height: 40 }} />
-              <IconButton variant="plain" icon="sidebar-collapse" iconSize={20} label="Recolher menu" className="pp-sidebar__collapse" />
+              <img src={logoPortal} alt="" style={{ height: 30 }} />
+              <IconButton variant="plain" icon="sidebar-collapse" iconSize={16} label="Recolher menu" className="pp-sidebar__collapse" />
             </div>
-            <small>Aberto · 260px</small>
+            <small>Aberto · 220px</small>
           </div>
           <div className="pp-ds__collapse-demo">
             <div className="pp-ds__collapse-closed">
-              <img src={logoSimbolo} alt="" style={{ height: 30 }} />
-              <IconButton variant="plain" icon="sidebar-collapse" iconSize={20} label="Expandir menu" className="pp-sidebar__collapse is-expand" />
+              <img src={logoSimbolo} alt="" style={{ height: 26 }} />
+              <IconButton variant="plain" icon="sidebar-collapse" iconSize={16} label="Expandir menu" className="pp-sidebar__collapse is-expand" />
               <Icon name="nav-inicio" size={16} className="pp-nav__icon" />
               <span className="pp-ds__collapse-active"><Icon name="nav-agenda" size={16} className="pp-nav__icon" /></span>
               <Icon name="nav-planejamentos" size={16} className="pp-nav__icon" />
             </div>
-            <small>Recolhido · 72px</small>
+            <small>Recolhido · 60px</small>
           </div>
-          <Spec>O ícone <code>sidebar-collapse</code> (20px, de <code>_arquivos/ico-recolher-menu.svg</code>) fica ao lado do logo. Recolhido, o logo vira o símbolo, o ícone é espelhado (seta para a direita) e desce para o lugar do campo de filtro. Os itens mostram só o ícone, com o nome no tooltip.</Spec>
+          <Spec>Logo com 30px de altura (símbolo 26px). O ícone <code>sidebar-collapse</code> (16px, de <code>_arquivos/ico-recolher-menu.svg</code>) fica ao lado do logo. Recolhido, o logo vira o símbolo, o ícone é espelhado (seta para a direita) e desce para o lugar do campo de filtro. Os itens mostram só o ícone, com o nome no tooltip.<br /><b>Rolagem:</b> o logo e o filtro ficam fixos no alto e o bloco do usuário (instituição + cartão de 66px, avatar 34px) fica preso no rodapé da faixa; só a lista de itens rola quando falta altura.</Spec>
         </div>
       </Section>
 
@@ -336,7 +336,7 @@ export function DesignSystemPage() {
         <span className="pp-ds__caption">Interativo: clique nas abas, feche, use as setas e o botão de janela.</span>
         <Spec>
           <b>Cada clique no menu abre uma nova aba</b>, mesmo que a tela já esteja aberta — a segunda vira “Planejamentos 2”. Assim o professor compara ou copia entre dois planos. Cada aba guarda o seu contexto e o que estava fazendo.
-          <b> Início</b> (casinha) fica fixo à esquerda e nunca fecha. Aba: 40px, ícone da seção + nome + ×.
+          <b> Início</b> (casinha, 36×32px) fica fixo à esquerda e nunca fecha. Aba: 32px de altura, padding 0 4 0 11, ícone 13px + 7px + nome SemiBold 12 (até 180px) + × de 20px (12px antes, 6px depois). Setas 30×32px, botão de janela 36×32px, sino 30px; gap de 6px no grupo e 12px até o sino. Barra do topo: 54px, padding 0 16, fixa no alto ao rolar a página.
           <b> Abas coladas</b>: só os cantos que não encostam em outra aba são arredondados (raio 6). Início sozinho tem os 4 cantos redondos; com abas à direita, os da direita ficam retos. A última aba tem os cantos da direita redondos; as do meio, todos retos.
           Normal: branca, borda <code>neutral-250</code>, ícone <code>neutral-450</code>. Hover: borda <code>brand-500</code>, texto <code>brand-700</code>, × num quadrado <code>brand-75</code>. Ativa: fundo <code>brand-500</code>, texto branco, × num quadrado <code>brand-75</code>.
           Fechar a aba ativa leva para a vizinha da direita (ou da esquerda; sem abas, Início). A fila rola na horizontal; as <b>sombras em degradê branco</b> (44px) aparecem só nas pontas da fila quando há abas escondidas daquele lado — não cobrem Início, setas nem o botão de janela.

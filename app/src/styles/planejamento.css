@@ -1,7 +1,7 @@
 /* ======================================================== Planejamentos
    Matriz Curricular (esquerda) + Plano da aula (direita, 60% árvore / 40%
    campos) + barra de ações. [derivado: não existe no Figma]             */
-.pp-plan { height: 100%; min-height: 0; padding-bottom: 0; }
+.pp-plan { height: 100%; min-height: 0; }
 .pp-plan > .pp-page__head { flex-wrap: nowrap; align-items: center; }
 .pp-plan > .pp-page__head > div:first-child { flex: none; }
 .pp-plan > .pp-page__head > .pp-pagectx { flex: 1; justify-content: flex-end; }
@@ -86,7 +86,7 @@
 
 /* ---------- área de trabalho */
 /* Um único bloco: Matriz | Plano da aula, com a barra de ações embaixo */
-.pp-plan__box { flex: 1; min-height: 520px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.pp-plan__box { flex: 1; min-height: 260px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
 .pp-plan__work { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--mw, 340px) minmax(0, 1fr); position: relative; }
 /* ---------- divisórias arrastáveis entre as colunas */
 .pp-split { position: absolute; top: 0; bottom: 0; z-index: 4; width: 9px; cursor: col-resize; touch-action: none; display: flex; justify-content: center; outline: none; }
