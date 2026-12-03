@@ -7,6 +7,7 @@ import { ANOS_LETIVOS, ContextoModal, ContextoPagina, curtoEscola, type Contexto
 import { CampoNota } from '../components/CampoNota';
 import { CampoConceito, Pilula } from '../components/CampoConceito';
 import { useColunasRedimensionaveis } from '../lib/colunas';
+import { usePendencia } from '../lib/pendencias';
 import { PainelDescritiva } from '../components/Descritiva';
 import { alunosDaTurma, disciplinas, grupoSituacao, periodos, SITUACOES, turmas, unidades, type Aluno, type Situacao as Sit } from '../data/mock';
 import { fromISO, MESES, pad, toISO, TODAY, type Aula } from '../lib/agenda';
@@ -54,7 +55,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const [visao, setVisao] = useState<Visao>('bimestre');
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState<Filtro[]>([]); // vazio = todos; marcados combinam (o aluno precisa atender a todos)
-  const [sitFiltro, setSitFiltro] = useState<Sit | 'todas'>('todas');
+  const [sitFiltro, setSitFiltro] = useState<Sit[]>([]); // vazio = todas; marcadas somam (cursando OU transferido…)
 
   const turma = turmas.find(t => t.id === ctx.turmaId && t.unidadeId === ctx.unidadeId);
   const disc = disciplinas.find(d => d.id === ctx.disciplinaId);
@@ -96,7 +97,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const k = (alunoId: string, p: string, col: Parameters<typeof chave>[4]) => chave(ano, disc?.id ?? '', alunoId, p, col);
 
   const ctxChave = `${ano}|${ctx.unidadeId}|${ctx.turmaId}|${ctx.disciplinaId}`;
-  useEffect(() => { setRasc({}); setObsRasc({}); setFiltro([]); setSitFiltro('todas'); setBusca(''); }, [ctxChave]);
+  useEffect(() => { setRasc({}); setObsRasc({}); setFiltro([]); setSitFiltro([]); setBusca(''); }, [ctxChave]);
 
   /* ---------- confirmação ao sair com notas não salvas */
   const [confirmar, setConfirmar] = useState<null | { acao: () => void }>(null);
@@ -108,6 +109,8 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
     descartar();
     toast(`${n} ${n === 1 ? 'alteração salva' : 'alterações salvas'}.${conc ? '' : ' Médias atualizadas.'}`);
   };
+
+  usePendencia({ sujo, resumo: `${nAlt} ${nAlt === 1 ? 'alteração' : 'alterações'} ${desc ? 'na avaliação descritiva' : conc ? 'nos conceitos' : 'nas notas'}`, salvar });
 
   /* ---------- alunos, faltas e médias */
   const alunos = useMemo(() => (turma ? alunosDaTurma(turma.id) : []), [turma]);
@@ -181,7 +184,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   };
   const q = norm(busca.trim());
   const daBusca = linhas.filter(l => !q || norm(l.a.nome).includes(q) || String(l.a.numero) === q);
-  const base2 = daBusca.filter(l => sitFiltro === 'todas' || l.sit === sitFiltro);
+  const base2 = daBusca.filter(l => !sitFiltro.length || sitFiltro.includes(l.sit));
   const contagemSit = (x: Sit | 'todas') => daBusca.filter(l => x === 'todas' || l.sit === x).length;
   const visiveis = base2.filter(l => filtro.every(f => passa(l, f)));
   const contagem = (f: Filtro) => base2.filter(l => passa(l, f)).length;
@@ -231,11 +234,6 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
               {rotuloFiltro(filtros, id)}<span aria-hidden>×</span>
             </button>
           ))}
-          {sitFiltro !== 'todas' && (
-            <button type="button" className="pp-notas__chip" onClick={() => setSitFiltro('todas')} aria-label={`Remover filtro de situação ${sitFiltro}`}>
-              Situação: {sitFiltro}<span aria-hidden>×</span>
-            </button>
-          )}
           <span className="pp-notas__conta" aria-live="polite">{pronto ? `${visiveis.length} de ${alunos.length} alunos` : ''}</span>
           <div className="pp-notas__visao">
             {pronto && visao === 'bimestre' && fechado && <span className="pp-tag pp-notas__fechado" title="O período de lançamento deste bimestre foi encerrado pela secretaria"><Icon name="cadeado" size={12} />Bimestre fechado</span>}
@@ -459,7 +457,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
                 setLimpandoDesc(false); toast('Avaliações limpas. Clique em Salvar para confirmar.', 'info');
               }}>{alvo.length ? `Limpar ${alvo.length} ${alvo.length === 1 ? 'texto' : 'textos'}` : 'Nada para limpar'}</Button>
             </>}>
-            <p className="pp-plan__modal-txt">Os textos de {alvo.length} {alvo.length === 1 ? 'aluno' : 'alunos'}{visiveis.length !== linhas.length ? ' exibidos pela busca/filtro' : ''} ficam em branco no {nomeBim(per)}. Nada muda até você clicar em <b>Salvar</b> — e dá para desfazer com <b>Descartar</b>.</p>
+            <p className="pp-plan__modal-txt pp-avisobox">Os textos de {alvo.length} {alvo.length === 1 ? 'aluno' : 'alunos'}{visiveis.length !== linhas.length ? ' exibidos pela busca/filtro' : ''} ficam em branco no {nomeBim(per)}. Nada muda até você clicar em <b>Salvar</b> — e dá para desfazer com <b>Descartar</b>.</p>
           </Modal>
         );
       })()}
@@ -501,8 +499,9 @@ export function Situacao({ sit, desde }: { sit: Sit; desde?: string }) {
   return <span className={`pp-tag pp-sit is-${g}`} title={titulo}>{sit}</span>;
 }
 
-/** Filtro por situação no cabeçalho da coluna (como no sistema atual), com a contagem de cada uma. */
-export function FiltroSituacao({ valor, onChange, contagem }: { valor: Sit | 'todas'; onChange: (v: Sit | 'todas') => void; contagem: (v: Sit | 'todas') => number }) {
+/** Filtro por situação no cabeçalho da coluna, com a contagem de cada uma. Caixas de marcação:
+    as situações marcadas se somam (aparece quem está em qualquer uma delas); “Todas” limpa. */
+export function FiltroSituacao({ valor, onChange, contagem }: { valor: Sit[]; onChange: (v: Sit[]) => void; contagem: (v: Sit | 'todas') => number }) {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
@@ -514,27 +513,32 @@ export function FiltroSituacao({ valor, onChange, contagem }: { valor: Sit | 'to
     addEventListener('keydown', h); return () => removeEventListener('keydown', h);
   }, [open]);
   const opcoes: (Sit | 'todas')[] = ['todas', ...SITUACOES];
+  const ativo = valor.length > 0;
+  const filtrados = ativo ? valor.reduce((t, s) => t + contagem(s), 0) : contagem('todas');
+  const marcado = (o: Sit | 'todas') => (o === 'todas' ? !ativo : valor.includes(o));
+  const alternar = (o: Sit | 'todas') => onChange(o === 'todas' ? [] : valor.includes(o) ? valor.filter(x => x !== o) : [...valor, o]);
   return (
     <div className="pp-sitfiltro">
-      <button ref={btn} type="button" className={`pp-sitfiltro__btn ${valor !== 'todas' ? 'is-ativo' : ''}`} aria-expanded={open} aria-haspopup="dialog"
+      <button ref={btn} type="button" className={`pp-sitfiltro__btn ${ativo ? 'is-ativo' : ''}`} aria-expanded={open} aria-haspopup="dialog"
         title="Filtrar pela situação do aluno" onClick={() => setOpen(o => !o)}>
-        Situação<Icon name="filtro" size={12} />{valor !== 'todas' && <span className="pp-filtro__dot" aria-hidden />}
+        Situação<Icon name="filtro" size={12} />{ativo && <span className="pp-filtro__dot" aria-hidden />}
       </button>
       {open && (
         <div ref={popRef} className="pp-filtro__pop pp-sitfiltro__pop" role="dialog" aria-label="Filtrar pela situação">
-          <div className="pp-filtro__lista" role="radiogroup" aria-label="Situação">
+          <div className="pp-filtro__lista" role="group" aria-label="Situação">
             {opcoes.map(o => {
-              const n = contagem(o);
+              const n = contagem(o), on = marcado(o);
               return (
-                <button key={o} type="button" role="radio" aria-checked={valor === o} disabled={!n && valor !== o}
-                  className={`pp-filtro__opt ${valor === o ? 'is-on' : ''}`} onClick={() => { onChange(o); setOpen(false); }}>
-                  <span className="pp-filtro__radio" aria-hidden />
+                <button key={o} type="button" role="checkbox" aria-checked={on} disabled={!n && !on}
+                  className={`pp-filtro__opt ${on ? 'is-on' : ''} ${o === 'todas' ? 'is-todos' : ''}`} onClick={() => alternar(o)}>
+                  <span className="pp-filtro__check" aria-hidden><Icon name="check" size={9} /></span>
                   <span className="pp-filtro__txt"><b>{o === 'todas' ? 'Todas as situações' : o}</b></span>
                   <span className="pp-filtro__n">{n}</span>
                 </button>
               );
             })}
           </div>
+          <p className="pp-sitfiltro__total" aria-live="polite"><b>{filtrados}</b> de {contagem('todas')} alunos</p>
         </div>
       )}
     </div>
@@ -637,7 +641,8 @@ export function FiltroAlunos({ filtro, setFiltro, contagem, disabled, opcoes = F
 }
 
 /* ------------------------------------------- replicar a partir do campo */
-function ReplicarPop({ el, rotuloValor, rotuloCol, termo, semNota, todos, linha, onClose, onEscolher }: { el: HTMLElement; rotuloValor: string; rotuloCol: string; termo: string; semNota: number; todos: number; linha?: number; onClose: () => void; onEscolher: (m: 'sem' | 'todos' | 'linha' | 'escolher') => void }) {
+export type TextosReplicar = { cabeca?: string; sem: string; semDica: string; semVazio: string; todosDica: string };
+export function ReplicarPop({ el, rotuloValor, rotuloCol, termo, semNota, todos, linha, onClose, onEscolher, textos }: { el: HTMLElement; rotuloValor: string; rotuloCol: string; termo: string; semNota: number; todos: number; linha?: number; onClose: () => void; onEscolher: (m: 'sem' | 'todos' | 'linha' | 'escolher') => void; textos?: TextosReplicar }) {
   const ref = useRef<HTMLDivElement>(null);
   const refs = useMemo(() => [ref], []);
   useClickOutside(refs, onClose);
@@ -652,12 +657,12 @@ function ReplicarPop({ el, rotuloValor, rotuloCol, termo, semNota, todos, linha,
   }, [el, onClose]);
   return (
     <div ref={ref} className="pp-menu pp-reppop" role="menu" style={{ position: 'fixed', ...pos }}>
-      <p className="pp-reppop__head">Replicar <b>{rotuloValor}</b> {termo === 'nota' ? 'em' : 'do'} <b>{rotuloCol}</b> para:</p>
+      <p className="pp-reppop__head">Replicar <b>{rotuloValor}</b> {textos?.cabeca ?? (termo === 'nota' ? 'em' : 'do')} <b>{rotuloCol}</b> para:</p>
       <button role="menuitem" type="button" className="pp-reppop__opt" disabled={!semNota} onClick={() => onEscolher('sem')}>
-        <span><b>Alunos sem {termo} {termo === 'nota' ? 'em' : 'no'} {rotuloCol}</b><small>{semNota ? `mantém ${termo === 'nota' ? 'as notas já lançadas' : 'os conceitos já lançados'}` : `todos já têm ${termo}`}</small></span><em>{semNota}</em>
+        <span><b>{textos?.sem ?? `Alunos sem ${termo} ${termo === 'nota' ? 'em' : 'no'} ${rotuloCol}`}</b><small>{semNota ? (textos?.semDica ?? `mantém ${termo === 'nota' ? 'as notas já lançadas' : 'os conceitos já lançados'}`) : (textos?.semVazio ?? `todos já têm ${termo}`)}</small></span><em>{semNota}</em>
       </button>
       <button role="menuitem" type="button" className="pp-reppop__opt" onClick={() => onEscolher('todos')}>
-        <span><b>Todos os alunos cursando</b><small>substitui {termo === 'nota' ? 'as notas já lançadas' : 'os conceitos já lançados'}</small></span><em>{todos}</em>
+        <span><b>Todos os alunos cursando</b><small>{textos?.todosDica ?? `substitui ${termo === 'nota' ? 'as notas já lançadas' : 'os conceitos já lançados'}`}</small></span><em>{todos}</em>
       </button>
       {linha != null && (
         <button role="menuitem" type="button" className="pp-reppop__opt" disabled={!linha} onClick={() => onEscolher('linha')}>
@@ -744,10 +749,10 @@ function LimparModal({ termo, avs, bimestre, alunos, filtrado, lancadas, onClose
         <Button variant="danger" size="sm" disabled={!total} onClick={() => onConfirmar(cols, ids)}>{total ? `Limpar ${total} ${total === 1 ? termo.slice(0, -1) : termo}` : 'Nada para limpar'}</Button>
       </>}>
       <div className="pp-limpar">
-        <span className="pp-field__label">O que limpar</span>
+        <span className="pp-field__label">O que limpar:</span>
         <RadioGroup label="Avaliações" value={esc} onChange={setEsc}
           options={[{ value: 'todas', label: termo === 'conceitos' ? `Todos os itens (${avs.length})` : `Todas as avaliações (${avs.map(a => a.sigla).join(', ')})` }, ...avs.map(a => ({ value: a.id, label: `Só ${a.sigla} · ${a.nome}` }))]} />
-        <p className="pp-plan__modal-txt">{termo === 'conceitos' ? 'Os conceitos' : 'As notas'} de {alunos.length} {alunos.length === 1 ? 'aluno' : 'alunos'}{filtrado ? ' exibidos pela busca/filtro' : ''} ficam em branco. Nada muda até você clicar em <b>Salvar</b>.</p>
+        <p className="pp-plan__modal-txt pp-avisobox">{termo === 'conceitos' ? 'Os conceitos' : 'As notas'} de {alunos.length} {alunos.length === 1 ? 'aluno' : 'alunos'}{filtrado ? ' exibidos pela busca/filtro' : ''} ficam em branco. Nada muda até você clicar em <b>Salvar</b>.</p>
       </div>
     </Modal>
   );
@@ -1096,7 +1101,7 @@ function ObservacaoAlunoModal({ aluno, per, texto, anterior, somenteLeitura, onC
     <Modal open onClose={onClose} title={`Observação · ${aluno.nome}`} subtitle={periodos.find(p => p.id === per)!.nome.replace('BIMESTRE', 'bimestre')} width={560}
       footer={somenteLeitura ? <Button size="sm" onClick={onClose}>Fechar</Button> : <>
         <Button variant="secondary" size="sm" onClick={onClose}>Voltar</Button>
-        <Button size="sm" disabled={t === texto} onClick={() => onAplicar(t.trim())}>Concluir</Button>
+        <Button size="sm" disabled={t === texto} onClick={() => onAplicar(t.trim())}>Avaliar</Button>
       </>}>
       <div className="pp-obsal">
         <div className="pp-field">
@@ -1112,7 +1117,6 @@ function ObservacaoAlunoModal({ aluno, per, texto, anterior, somenteLeitura, onC
             {!t.trim() && <Button variant="secondary" size="sm" onClick={() => setT(anterior.texto)}>Usar como base</Button>}
           </details>
         )}
-        {!somenteLeitura && <p className="pp-obsal__dica">A observação entra nas alterações da tela: clique em <b>Salvar</b> na barra de ações para gravar.</p>}
       </div>
     </Modal>
   );

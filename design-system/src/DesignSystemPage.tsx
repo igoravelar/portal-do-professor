@@ -22,10 +22,12 @@ import { alunosDaTurma } from '@portal/data/mock';
 import logoPortal from '@portal/assets/logo-portal.svg';
 import logoSimbolo from '@portal/assets/logo-portal-simbolo.svg';
 import logoCenti from '@portal/assets/logo-centi.svg';
+import logoHor from '@portal/assets/logo-portal-hor.svg';
+import fundoLogin from '@portal/assets/login/login-fundo.jpg';
 
 export const SECOES: [string, string][] = [
   ['marca', 'Marca'], ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['medidas', 'Raios e espaços'], ['icones', 'Ícones'],
-  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['feedback', 'Controles e feedback'],
+  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
 ];
 
 const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }[] = [
@@ -93,7 +95,7 @@ export function DesignSystemPage() {
   const [recolhidosDemo, setRecolhidosDemo] = useState<Set<string>>(new Set());
   const [notasDemo, setNotasDemo] = useState<(number | null)[][]>([[85, 90, null], [45, 55, 60], [100, null, null]]);
   const [filtroDemo, setFiltroDemo] = useState<Filtro[]>([]);
-  const [sitDemo, setSitDemo] = useState<Sit | 'todas'>('todas');
+  const [sitDemo, setSitDemo] = useState<Sit[]>([]);
   const [concDemo, setConcDemo] = useState<(number | null)[]>([1, 2, null]);
   const avsDemo = NUMERICA.avaliacoes;
   const alunosDemo = alunosDaTurma('5c');
@@ -126,6 +128,7 @@ export function DesignSystemPage() {
           <figure><div className="pp-ds__brand-box"><img src={logoPortal} alt="Portal do Professor, versão completa" style={{ height: 40 }} /></div><figcaption><b>Logo completo</b><small>Menu lateral aberto · altura 40px</small></figcaption></figure>
           <figure><div className="pp-ds__brand-box"><img src={logoSimbolo} alt="Portal do Professor, símbolo" style={{ height: 30 }} /></div><figcaption><b>Símbolo</b><small>Menu lateral recolhido · altura 30px · favicon</small></figcaption></figure>
           <figure><div className="pp-ds__brand-box"><img src={logoCenti} alt="Centi" style={{ height: 16 }} /></div><figcaption><b>Assinatura Centi</b><small>Rodapé (rola com a página) · altura 16px</small></figcaption></figure>
+          <figure><div className="pp-ds__brand-box"><img src={logoHor} alt="Portal do Professor, versão horizontal" style={{ height: 44 }} /></div><figcaption><b>Logo horizontal (vetor)</b><small>Tela de login · largura 240px</small></figcaption></figure>
         </div>
       </Section>
 
@@ -299,7 +302,8 @@ export function DesignSystemPage() {
             <IconButton variant="soft" shape="round" icon="dots" label="Mais opções da conta" pressed />
           </div>
           <Spec>
-            Abre acima do botão de três pontos no rodapé do menu lateral (contorno <code>brand-500</code>). Janela branca, raio 8, borda <code>border</code>, sombra <code>shadow-pop</code>, padding 6, largura mínima 180.
+            Abre acima do botão de três pontos no rodapé do menu lateral (contorno <code>brand-500</code>). Janela branca, raio 8, borda <code>border</code>, sombra <code>shadow-pop</code>, padding 6. Ocupa a largura da barra lateral com <b>12px de margem dos dois lados</b> (recolhida: largura mínima 180, a 8px da esquerda).
+            Animação: ao abrir, sobe 8px em fade (180ms, desaceleração); ao fechar, faz o movimento inverso, descendo 8px enquanto some (140ms). Com “reduzir movimento” ativo, aparece e some sem animação.
             Opções: 13px, texto <code>text</code>, ícone 16px <code>icon</code> com 10px de espaço; hover <code>brand-75</code>. <b>Sair</b> usa a mesma cor das demais, separado por um filete.
             Ícones: <code>menu-dados</code>, <code>menu-senha</code>, <code>menu-tutoriais</code>, <code>menu-sair</code>. Fecha ao escolher uma opção ou clicar fora.
           </Spec>
@@ -339,7 +343,7 @@ export function DesignSystemPage() {
           <b> Início</b> (casinha, 36×32px) fica fixo à esquerda e nunca fecha. Aba: 32px de altura, padding 0 4 0 11, ícone 13px + 7px + nome SemiBold 12 (até 180px) + × de 20px (12px antes, 6px depois). Setas 30×32px, botão de janela 36×32px, sino 30px; gap de 6px no grupo e 12px até o sino. Barra do topo: 54px, padding 0 16, fixa no alto ao rolar a página.
           <b> Abas coladas</b>: só os cantos que não encostam em outra aba são arredondados (raio 6). Início sozinho tem os 4 cantos redondos; com abas à direita, os da direita ficam retos. A última aba tem os cantos da direita redondos; as do meio, todos retos.
           Normal: branca, borda <code>neutral-250</code>, ícone <code>neutral-450</code>. Hover: borda <code>brand-500</code>, texto <code>brand-700</code>, × num quadrado <code>brand-75</code>. Ativa: fundo <code>brand-500</code>, texto branco, × num quadrado <code>brand-75</code>.
-          Fechar a aba ativa leva para a vizinha da direita (ou da esquerda; sem abas, Início). A fila rola na horizontal; as <b>sombras em degradê branco</b> (44px) aparecem só nas pontas da fila quando há abas escondidas daquele lado — não cobrem Início, setas nem o botão de janela.
+          Fechar a aba ativa leva para a vizinha da direita (ou da esquerda; sem abas, Início). <b>Alterações não salvas</b>: fechar uma aba (ou “Fechar todas as abas”) com algo alterado mostra a tela e abre a modal <b>Salvar as alterações?</b> (ícone de disquete amarelo, quantas alterações e onde; aviso em caixa cinza de que serão perdidas), com <b>Voltar</b>, <b>Não salvar e fechar</b> e <b>Sim, salvar e fechar</b> — este desabilitado, com o motivo, quando há algo a conferir. Recarregar ou fechar o navegador com algo não salvo usa o aviso padrão do navegador. A fila rola na horizontal; as <b>sombras em degradê branco</b> (44px) aparecem só nas pontas da fila quando há abas escondidas daquele lado — não cobrem Início, setas nem o botão de janela.
           <b> Setas</b> (← →): rolam a fila para o lado indicado. Com clique, botão verde-claro (<code>brand-75</code>, borda <code>brand-300</code>); sem clique, o padrão de desabilitado cinza. <b>Botão de janela</b>: lista todas as páginas abertas (a ativa em verde, com × de borda verde; hover da linha <code>brand-75</code>) e, no rodapé, “Fechar todas as abas”.
         </Spec>
 
@@ -562,7 +566,7 @@ export function DesignSystemPage() {
         </div>
         <Spec>
           <b>Média</b>: pílula de 26px, Bold 13. Verde-claro (<code>brand-100</code>, texto <code>brand-900</code>) a partir de 6,0; vermelha (<code>--pp-danger-bg</code>, texto <code>#d12424</code>) abaixo. <b>Parcial</b> (faltam avaliações): só o contorno. <b>MD</b> = média lançada direto, sem notas. <b>Média final</b>: pílula cheia (verde <code>brand-500</code> ou vermelha). Na visão anual, as médias dos bimestres são clicáveis e abrem aquele bimestre.
-          <b> Faltas</b>: pílula com contorno, número com 2 dígitos e seta; abre a lista de faltas do aluno no período (cada falta abre a chamada da aula). <b>Situação</b>: as 14 situações do ERP (Cursando, Transferido, Trancado, Aprovado, Aproveitamento, Reprovado, Reprovado por Falta, Aprovado c/ progressão, Cancelado, Aprovado pelo conselho, Desistente, Promoção Automática, Reclassificado, Sem movimentação — as duas “Aprovado com progressão” do sistema atual viraram uma). Quatro cores: <b>Cursando</b> verde (único que aceita lançamentos); <b>saiu da turma</b> (Transferido, Trancado, Cancelado, Desistente, Sem movimentação) cinza, com o nome riscado e a data no tooltip; <b>resultado positivo</b> (Aprovado e variações, Promoção Automática, Reclassificado) azul-esverdeado; <b>reprovado</b> vermelho. No ano em curso vale a situação do cadastro; num ano encerrado, o resultado final. O título da coluna Situação tem um filtro (funil) com todas as situações e a contagem de cada uma; as que não têm alunos ficam desabilitadas.
+          <b> Faltas</b>: pílula com contorno, número com 2 dígitos e seta; abre a lista de faltas do aluno no período (cada falta abre a chamada da aula). <b>Aula prevista e não ministrada</b>: ligar a chave pede confirmação numa modal (ícone de alerta vermelho). Se a chamada tem faltas, o texto avisa quantas serão apagadas e o botão vira “Apagar N faltas e continuar” (estilo perigo); sem faltas, “Marcar como não ministrada”. Esc fecha só a modal, não o drawer. <b>Situação</b>: as 14 situações do ERP (Cursando, Transferido, Trancado, Aprovado, Aproveitamento, Reprovado, Reprovado por Falta, Aprovado c/ progressão, Cancelado, Aprovado pelo conselho, Desistente, Promoção Automática, Reclassificado, Sem movimentação — as duas “Aprovado com progressão” do sistema atual viraram uma). O filtro no título da coluna usa caixas de marcação: as situações marcadas se somam (aparece quem está em qualquer uma delas, ex.: Cursando + Transferido), “Todas as situações” limpa; não gera chips na barra — o rodapé da janela mostra quantos alunos ficaram (“25 de 27 alunos”, numa linha) e o ponto vermelho no título indica filtro ativo. Quatro cores: <b>Cursando</b> verde (único que aceita lançamentos); <b>saiu da turma</b> (Transferido, Trancado, Cancelado, Desistente, Sem movimentação) cinza, com o nome riscado e a data no tooltip; <b>resultado positivo</b> (Aprovado e variações, Promoção Automática, Reclassificado) azul-esverdeado; <b>reprovado</b> vermelho. No ano em curso vale a situação do cadastro; num ano encerrado, o resultado final. O título da coluna Situação tem um filtro (funil) com todas as situações e a contagem de cada uma; as que não têm alunos ficam desabilitadas.
         </Spec>
         <h3>Barra do topo da grid e legenda</h3>
         <div className="pp-ds__row" style={{ alignItems: 'flex-start' }}>
@@ -640,6 +644,7 @@ export function DesignSystemPage() {
         </div>
         <Spec>
           Pílula 22px com o nome e o percentil (P55). Faixas: abaixo do P3 <b>magreza</b> (âmbar), P3–P85 <b>eutrofia</b> (verde da marca), P85–P97 <b>risco de sobrepeso</b> até 5 anos ou <b>sobrepeso</b> a partir de 5 anos (laranja), acima do P97 <b>sobrepeso</b> até 5 anos ou <b>obesidade</b> (vermelho). A tabela de referência do protótipo é aproximada das curvas da OMS; o sistema real usa a oficial.
+          <b> Campo de data</b>: dd/mm/aaaa digitável (as barras entram sozinhas) com botão de calendário (ícone <code>ctx-periodo</code>, o mesmo do Período). O calendário do DS escolhe uma única data: cabeçalho com mês e setas no padrão verde-claro, dias de 32px (selecionado em <code>brand-500</code>, hoje com contorno verde), dias fora do período ou no futuro apagados, rodapé com o intervalo permitido e o botão “Hoje”. Teclado: setas, PageUp/PageDown, Enter e Esc. Ao passar o mouse, o campo mostra o ícone de replicar: a data vai para os alunos sem data, para todos os cursando ou para alunos escolhidos.<b> Replicar (barra de ações)</b>: copia altura, peso, calçado e roupa de um bimestre para os bimestres seguintes que estão abertos (fechados ou que ainda não começaram aparecem desabilitados), com opção de substituir o que já foi lançado; quem não tem data no destino recebe a de hoje. Tudo vira rascunho até salvar.
           <b> Colunas congeladas</b>: Nº e Nome ficam fixos à esquerda e Evolução (ou “IMC no ano”, na visão anual) fixa à direita, com uma linha de separação; o resto rola por baixo.<b> Visão bimestre</b>: Nº, Nome, Situação, Data da medição (campo de data limitado ao bimestre e a hoje; sem data, ao lançar altura ou peso, vale a de hoje — e mudar só a data também conta como alteração), Idade na medição (“13a 5m”), Sexo, Altura (m, 2 casas: digitar 162 → 1,62), Peso (kg, 1 casa: 551 → 55,1), IMC (2 casas, colorido pela faixa), Diagnóstico + percentil, Calçado (inteiro), Roupa (até 20 caracteres) e o botão do gráfico. Os campos seguem o padrão do campo de nota: clique seleciona tudo, Enter desce, setas navegam.
           <b> Validação</b>: altura 0,50–2,20 m, peso 8,0–150,0 kg, calçado 15–48; acima do máximo a tecla é recusada com aviso; abaixo do mínimo a linha fica rosada com “Conferir” no IMC e o <b>Salvar</b> espera a correção (nada é gravado como zero).
           <b> Visão anual</b>: um cartão por bimestre com altura · peso, IMC (ponto na cor da faixa) e a data; “Sem medição” tracejado. Minigráfico do IMC no ano. Clicar num cartão abre aquele bimestre.
@@ -647,6 +652,21 @@ export function DesignSystemPage() {
         </Spec>
       </Section>
 
+      <Section id="login" title="Login" intro={<>Tela de entrada (<code>#/login</code>; “Sair” no menu do usuário volta para ela). Mesmo desenho do login do Zarpi, nas cores e na fonte do Portal. <Derived /></>}>
+        <div className="pp-ds__row pp-ds__row--top">
+          <figure className="pp-ds__login-fundo"><img src={fundoLogin} alt="Fundo do login: cena 3D isométrica com livros, play de vídeo, fone de áudio, A+, capelo, lápis, prancheta e calendário ligados por fluxos, em tons suaves" /><figcaption>Fundo · <code>bg-login-portal-prof1.png</code>: cena 3D de educação em tons suaves, clareando no centro e esverdeando no canto inferior direito; <code>cover</code>, 2560px</figcaption></figure>
+          <Spec>
+            <b>Bloco:</b> cartão branco (400px) e banner de eventos (371 × 536, altura do cartão) colados, raio 20, sombra <code>0 8 20 rgba(0,0,0,.15)</code>; inclina em 3D com o mouse (até 8°) e um brilho <code>brand-300</code> desfocado fica atrás do canto superior esquerdo. Entra subindo 16px em fade.
+            <b> Cartão:</b> logo horizontal 240px; frase entre dois filetes que vão até a borda: “Aulas, planejamentos, avaliações e relatórios em um só lugar.” (12px, <code>brand-900</code>).
+            Campos de 38px, raio 6, rótulo 13 Semibold; vazio com fundo <code>#f9fbf1</code>, hover/foco <code>brand-400</code> com anel lima. Senha com olho para mostrar.
+            <b> Usuário Centi:</b> o clique na logo do Portal (atalho da equipe; outro clique fecha) ou um e-mail <code>@centi.com.br</code> abre deslizando o campo <b>Professor</b>, já com o cursor nele, (selo “Acesso Centi”), obrigatório, para entrar no ambiente daquele professor.
+            Erro em itálico 11px vermelho abaixo dos campos, que ficam com borda vermelha.
+            <b> Ações:</b> “Lembrar acesso” e “Esqueci minha senha”; ENTRAR (41px, pílula <code>brand-600</code>, hover <code>#698005</code>) sobre a faixa <code>#ebf7b9</code> do pé do cartão; “Entrar com Google” contornado.
+            <b> Banner:</b> carrossel que troca a cada 6s (pausa com o mouse), setas no hover e bolinhas. Abaixo de 860px o banner sai e o cartão fica sozinho.
+            <b> Selo Centi:</b> 20px abaixo do bloco, centralizado: “Este portal está integrado ao Sistema Centi.” (10px, <code>#393f16</code>, igual aos créditos do rodapé) e, embaixo, a logo da Centi com 104px, 8px entre os dois. Cabe em 1280×720 mesmo com o campo Professor.
+          </Spec>
+        </div>
+      </Section>
       <Section id="feedback" title="Controles e feedback">
         <div className="pp-ds__row">
           <Switch label="Conteúdo ministrado" checked={sw} onChange={setSw} />

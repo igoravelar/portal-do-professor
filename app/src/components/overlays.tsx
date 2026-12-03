@@ -1,9 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
-function useEscape(onClose: () => void, active: boolean) {
+/** Esc fecha só a janela que está por cima (uma modal aberta sobre o drawer não fecha os dois). */
+function useEscape(onClose: () => void, active: boolean, painel?: React.RefObject<HTMLElement>) {
   useEffect(() => {
     if (!active) return;
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const h = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const ovs = document.querySelectorAll('.pp-overlay');
+      if (painel?.current && ovs.length && !ovs[ovs.length - 1].contains(painel.current)) return;
+      onClose();
+    };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, [active, onClose]);
@@ -22,7 +28,7 @@ function useFocusReturn(open: boolean, panel: React.RefObject<HTMLElement | null
 /* --------------------------------------------------------------- Modal */
 export function Modal({ open, onClose, title, subtitle, children, footer, width = 520, bodyClass }: { open: boolean; onClose: () => void; title: string; subtitle?: string; children: ReactNode; footer?: ReactNode; width?: number; bodyClass?: string }) {
   const panel = useRef<HTMLDivElement>(null);
-  useEscape(onClose, open);
+  useEscape(onClose, open, panel);
   useFocusReturn(open, panel);
   if (!open) return null;
   return (
@@ -45,7 +51,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, width 
 /* -------------------------------------------------------------- Drawer */
 export function Drawer({ open, onClose, header, children, footer }: { open: boolean; onClose: () => void; header: ReactNode; children: ReactNode; footer?: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
-  useEscape(onClose, open);
+  useEscape(onClose, open, panel);
   useFocusReturn(open, panel);
   if (!open) return null;
   return (

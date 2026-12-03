@@ -163,7 +163,8 @@ export function PainelDescritiva({ aluno, alunos, per, ano, sub, max, ler, alter
       </Button>
       <span className="pp-desc__pos">{i + 1} de {alunos.length}</span>
       <span style={{ flex: 1 }} />
-      <Button size="sm" onClick={onClose}>Concluir</Button>
+      {/* verde só quando há texto novo ou o texto já salvo foi editado */}
+      <Button size="sm" disabled={!!bloq || !alterada(aluno.id, per)} onClick={onClose}>Avaliar</Button>
     </>
   );
 
@@ -203,7 +204,7 @@ export function PainelDescritiva({ aluno, alunos, per, ano, sub, max, ler, alter
             {!textoDe(valor) && <Button variant="secondary" size="sm" onClick={() => onMudar(aluno.id, per, txtAnt)}>Usar como base</Button>}
           </details>
         )}
-        {!bloq && <p className="pp-obsal__dica">O texto entra nas alterações da tela: use <b>Próximo</b> para seguir para o aluno seguinte e, no fim, clique em <b>Salvar</b> na barra de ações.</p>}
+        {!bloq && <p className="pp-plan__modal-txt pp-avisobox pp-desc__dica">O texto entra nas alterações da tela: use <b>Próximo</b> para seguir para o aluno seguinte e, no fim, clique em <b>Salvar</b> na barra de ações.</p>}
       </div>
     </Drawer>
   );

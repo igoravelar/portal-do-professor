@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Drawer, useToast } from './overlays';
+import { Drawer, Modal, useToast } from './overlays';
 import { Button, SearchField, Segmented, Switch, TextField } from './controls';
 import { Icon } from './Icon';
 import { DoubleCheck, type AbaAula } from './LessonCard';
@@ -17,6 +17,7 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
   const [dirty, setDirty] = useState(false);
   const [busca, setBusca] = useState('');
   const [soFaltas, setSoFaltas] = useState<'todos' | 'faltas'>('todos');
+  const [confirmarNM, setConfirmarNM] = useState(false); // confirmação de “aula não ministrada”
 
   useEffect(() => { setDraft(aula); setDirty(false); setBusca(''); setSoFaltas('todos'); }, [aula]);
 
@@ -60,7 +61,9 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
     </>
   );
 
+  const nFaltas = draft.chamada.faltas.length;
   return (
+    <>
     <Drawer open onClose={close} footer={footer} header={
       <>
         <div className={`pp-chip pp-chip--${st.tempo}`}>{st.tempo === 'agora' ? 'Aula em andamento' : st.tempo === 'realizada' ? 'Aula realizada' : 'Próxima aula'}</div>
@@ -121,7 +124,8 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
       )}
       {aba === 'chamada' && !chamadaBloqueio && (
         <div className="pp-roll">
-          <Switch label="Aula prevista e não ministrada" checked={draft.chamada.naoMinistrada} onChange={v => update(a => ({ ...a, chamada: { ...a.chamada, naoMinistrada: v, faltas: v ? [] : a.chamada.faltas } }))} />
+          <Switch label="Aula prevista e não ministrada" checked={draft.chamada.naoMinistrada}
+            onChange={v => (v ? setConfirmarNM(true) : update(a => ({ ...a, chamada: { ...a.chamada, naoMinistrada: false } })))} />
           {!draft.chamada.naoMinistrada && (
             <>
               <div className="pp-roll__tools">
@@ -153,5 +157,24 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
         </div>
       )}
     </Drawer>
+    {confirmarNM && (
+      <Modal open onClose={() => setConfirmarNM(false)} title="Marcar como aula não ministrada?" width={480}
+        footer={<>
+          <Button variant="secondary" size="sm" onClick={() => setConfirmarNM(false)}>Voltar</Button>
+          <Button variant="danger" size="sm" onClick={() => { update(a => ({ ...a, chamada: { ...a.chamada, naoMinistrada: true, faltas: [] } })); setConfirmarNM(false); }}>
+            {nFaltas ? `Apagar ${nFaltas} ${nFaltas === 1 ? 'falta' : 'faltas'} e continuar` : 'Marcar como não ministrada'}
+          </Button>
+        </>}>
+        <div className="pp-confirma">
+          <span className="pp-confirma__icone" aria-hidden><Icon name="question" size={16} /></span>
+          <p className="pp-plan__modal-txt">
+            {nFaltas
+              ? <>Esta chamada tem <b>{nFaltas} {nFaltas === 1 ? 'falta registrada' : 'faltas registradas'}</b>. Se você prosseguir, <b>todos os registros de faltas desta aula serão apagados</b> e a aula ficará sem chamada. Essa ação vale quando você salvar.</>
+              : <>A aula ficará registrada como prevista e não ministrada, sem chamada. Nenhuma falta foi registrada nesta aula, então nada será apagado.</>}
+          </p>
+        </div>
+      </Modal>
+    )}
+    </>
   );
 }

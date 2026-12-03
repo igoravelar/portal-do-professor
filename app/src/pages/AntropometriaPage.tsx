@@ -4,8 +4,10 @@ import { Button, SearchField, Select } from '../components/controls';
 import { Modal, useToast } from '../components/overlays';
 import { ANOS_LETIVOS, ContextoModal, ContextoPagina, type Contexto } from '../components/contexto';
 import { CampoNota } from '../components/CampoNota';
-import { FiltroAlunos, FiltroSituacao, rotuloFiltro, Situacao, type Filtro } from './NotasPage';
+import { CampoData } from '../components/CampoData';
+import { FiltroAlunos, FiltroSituacao, ReplicarPop, rotuloFiltro, Situacao, type Filtro } from './NotasPage';
 import { useColunasRedimensionaveis } from '../lib/colunas';
+import { usePendencia } from '../lib/pendencias';
 import { alunosDaTurma, disciplinas, periodos, turmas, unidades, type Aluno, type Situacao as Sit } from '../data/mock';
 import { pad, TODAY, toISO } from '../lib/agenda';
 import { periodoFechado } from '../lib/notas';
@@ -46,8 +48,11 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
   const [visao, setVisao] = useState<Visao>('bimestre');
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState<Filtro[]>([]);
-  const [sitFiltro, setSitFiltro] = useState<Sit | 'todas'>('todas');
+  const [sitFiltro, setSitFiltro] = useState<Sit[]>([]);
   const [evolucao, setEvolucao] = useState<Aluno | null>(null);
+  const [popData, setPopData] = useState<{ el: HTMLElement; valor: string } | null>(null);
+  const [escolherData, setEscolherData] = useState<string | null>(null);
+  const [repBim, setRepBim] = useState(false);
 
   const turma = turmas.find(t => t.id === ctx.turmaId && t.unidadeId === ctx.unidadeId);
   const disc = disciplinas.find(d => d.id === ctx.disciplinaId);
@@ -73,7 +78,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
     if (c !== 'data' && !atual.data) novo.data = HOJE < datas.fim ? (HOJE > datas.inicio ? HOJE : datas.inicio) : datas.fim; // AN-03: sem data, vale hoje
     return { ...r, [k]: novo };
   });
-  useEffect(() => { setRasc({}); setFiltro([]); setSitFiltro('todas'); setBusca(''); }, [ano, ctx.turmaId]);
+  useEffect(() => { setRasc({}); setFiltro([]); setSitFiltro([]); setBusca(''); }, [ano, ctx.turmaId]);
 
   const [confirmar, setConfirmar] = useState<null | { acao: () => void }>(null);
   const comCuidado = (acao: () => void) => (sujo ? setConfirmar({ acao }) : acao());
@@ -104,7 +109,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
   };
   const q = norm(busca.trim());
   const daBusca = linhas.filter(l => !q || norm(l.a.nome).includes(q) || String(l.a.numero) === q);
-  const base2 = daBusca.filter(l => sitFiltro === 'todas' || l.sit === sitFiltro);
+  const base2 = daBusca.filter(l => !sitFiltro.length || sitFiltro.includes(l.sit));
   const contagemSit = (x: Sit | 'todas') => daBusca.filter(l => x === 'todas' || l.sit === x).length;
   const visiveis = base2.filter(l => filtro.every(f => passa(l, f)));
   const contagem = (f: Filtro) => base2.filter(l => passa(l, f)).length;
@@ -118,7 +123,23 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
     setRasc({});
     toast(`${n} ${n === 1 ? 'medição salva' : 'medições salvas'}. IMC e diagnóstico atualizados.`);
   };
+  usePendencia({ sujo, resumo: `${alteradas.length} ${alteradas.length === 1 ? 'medição alterada' : 'medições alteradas'}`, salvar,
+    bloqueio: comErro ? `${comErro} ${comErro === 1 ? 'linha marcada' : 'linhas marcadas'} com “Conferir”.` : undefined });
   const podeEditar = pronto && visao === 'bimestre' && !fechado;
+  const maxData = HOJE < datas.fim ? HOJE : datas.fim;
+  /* replicar a data da medição para outros alunos (no mesmo bimestre) */
+  const cursando = linhas.filter(l => !l.inativo);
+  const semData = cursando.filter(l => !l.m.data);
+  const aplicarData = (ids: string[], v: string) => {
+    setRasc(r => { const o = { ...r }; for (const l of linhas) if (ids.includes(l.a.id)) o[l.k] = { ...o[l.k], data: v }; return o; });
+    toast(`Data ${dataCurta(v)} aplicada a ${ids.length} ${ids.length === 1 ? 'aluno' : 'alunos'}. Confira e salve.`);
+  };
+  /* replicar medições de um bimestre para os seguintes */
+  const aplicarBimestres = (mud: { k: string; patch: Partial<Medida> }[], destinos: string[]) => {
+    setRasc(r => { const o = { ...r }; for (const { k, patch } of mud) o[k] = { ...o[k], ...patch }; return o; });
+    const fora = destinos.filter(d => d !== per);
+    toast(`${mud.length} ${mud.length === 1 ? 'medição replicada' : 'medições replicadas'} para o ${destinos.map(nomeBim).join(' e o ')}. ${fora.length ? 'Abra o bimestre para conferir e' : 'Confira e'} salve.`);
+  };
   const irParaBimestre = (p: string) => { setVisao('bimestre'); setCtx({ ...ctx, periodoId: p }); };
 
   /* histórico completo do aluno (para o gráfico) */
@@ -148,7 +169,6 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
           {filtro.map(id => (
             <button key={id} type="button" className="pp-notas__chip" onClick={() => setFiltro(filtro.filter(x => x !== id))}>{rotuloFiltro(FILTROS, id)}<span aria-hidden>×</span></button>
           ))}
-          {sitFiltro !== 'todas' && <button type="button" className="pp-notas__chip" onClick={() => setSitFiltro('todas')}>Situação: {sitFiltro}<span aria-hidden>×</span></button>}
           <span className="pp-notas__conta" aria-live="polite">{pronto ? `${visiveis.length} de ${alunos.length} alunos` : ''}</span>
           <div className="pp-notas__visao">
             {pronto && visao === 'bimestre' && fechado && <span className="pp-tag pp-notas__fechado" title="O período de lançamento deste bimestre foi encerrado"><Icon name="cadeado" size={12} />Bimestre fechado</span>}
@@ -198,8 +218,8 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
                       <td className="is-sit"><Situacao sit={l.sit} desde={l.sit === l.a.situacao ? l.a.desde : undefined} /></td>
                       <td className="is-data">
                         {edita
-                          ? <input type="date" className={`pp-adata ${mudou(l.k, 'data') ? 'is-alterada' : ''}`} value={l.m.data} min={datas.inicio} max={HOJE < datas.fim ? HOJE : datas.fim}
-                              aria-label={`Data da medição de ${l.a.nome}`} onChange={e => mudar(l.k, 'data', e.target.value)} />
+                          ? <CampoData valor={l.m.data} min={datas.inicio} max={maxData} hoje={HOJE} rotulo={`Data da medição de ${l.a.nome}`} alterada={mudou(l.k, 'data')}
+                              onMudar={v => mudar(l.k, 'data', v)} onReplicar={el => setPopData({ el, valor: l.m.data })} />
                           : <span className="pp-adata is-leitura" title={dica}>{dataCurta(l.m.data)}</span>}
                       </td>
                       <td className="is-idade">{l.meses != null ? <span title={fmtIdade(l.meses)}>{fmtIdadeCurta(l.meses)}</span> : <Vazio />}</td>
@@ -283,7 +303,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
             <div className="pp-notas__vazio" role="status">
               <Icon name="search" size={18} />
               <p>Nenhum aluno encontrado{q ? ` para “${busca.trim()}”` : ''}.</p>
-              <Button variant="secondary" size="sm" onClick={() => { setBusca(''); setFiltro([]); setSitFiltro('todas'); }}>Limpar busca e filtro</Button>
+              <Button variant="secondary" size="sm" onClick={() => { setBusca(''); setFiltro([]); setSitFiltro([]); }}>Limpar busca e filtro</Button>
             </div>
           )}
         </div>
@@ -302,6 +322,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
             </span>
           )}
           <div className="pp-notas__btns">
+            <Button variant="secondary" size="sm" icon="replicar" disabled={!pronto || visao !== 'bimestre'} onClick={() => setRepBim(true)}>Replicar</Button>
             <Button variant="secondary" size="sm" icon="imprimir" disabled={!pronto} onClick={() => window.print()}>Imprimir</Button>
             <Button size="sm" icon="salvar" disabled={!sujo || comErro > 0} onClick={salvar}>Salvar</Button>
           </div>
@@ -313,6 +334,26 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
         <EvolucaoModal aluno={evolucao} turma={`${turma.nome} · ${turma.turno}`} sexo={sexoDe(evolucao)} nasc={nascimentoDe(evolucao, turma.id)}
           pontos={historico(evolucao)} onClose={() => setEvolucao(null)}
           onAbrir={p => { setEvolucao(null); irParaBimestre(p); }} anoAtual={ano} />
+      )}
+      {popData && (
+        <ReplicarPop el={popData.el} rotuloValor={dataCurta(popData.valor)} rotuloCol="data da medição" termo="data" semNota={semData.length} todos={cursando.length}
+          textos={{ cabeca: 'como', sem: 'Alunos sem data neste bimestre', semDica: 'mantém as datas já lançadas', semVazio: 'todos já têm data', todosDica: 'substitui as datas já lançadas' }}
+          onClose={() => setPopData(null)}
+          onEscolher={modo => {
+            const v = popData.valor; setPopData(null);
+            if (modo === 'escolher') setEscolherData(v);
+            else aplicarData((modo === 'sem' ? semData : cursando).map(l => l.a.id), v);
+          }} />
+      )}
+      {escolherData && (
+        <EscolherAlunosModal titulo="Replicar data da medição" subtitulo={`${dataCurta(escolherData)} · ${nomeBim(per)}`}
+          alunos={cursando.map(l => ({ a: l.a, info: l.m.data ? dataCurta(l.m.data) : 'sem data', vazio: !l.m.data }))}
+          inicial={semData.map(l => l.a.id)} rotuloSem={`Sem data (${semData.length})`}
+          onClose={() => setEscolherData(null)} onAplicar={ids => { aplicarData(ids, escolherData); setEscolherData(null); }} />
+      )}
+      {repBim && turma && (
+        <ReplicarMedicoesModal ano={ano} per={per} alunos={cursando.map(l => l.a)} ler={(a, p) => ler(chaveM(ano, a, p))}
+          onClose={() => setRepBim(false)} onAplicar={(mud, destinos) => { aplicarBimestres(mud, destinos); setRepBim(false); }} />
       )}
       {confirmar && (
         <Modal open onClose={() => setConfirmar(null)} title="Descartar alterações?" width={500}
@@ -514,6 +555,167 @@ function EvolucaoModal({ aluno, turma, sexo, nasc, pontos, onClose, onAbrir, ano
             </tbody>
           </table>
         )}
+      </div>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------ escolher alunos (replicar a data) */
+function EscolherAlunosModal({ titulo, subtitulo, alunos, inicial, rotuloSem, onClose, onAplicar }: {
+  titulo: string; subtitulo: string; alunos: { a: Aluno; info: string; vazio: boolean }[]; inicial: string[]; rotuloSem: string;
+  onClose: () => void; onAplicar: (ids: string[]) => void;
+}) {
+  const [sel, setSel] = useState(new Set(inicial));
+  const alternar = (id: string) => setSel(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  return (
+    <Modal open onClose={onClose} title={titulo} subtitle={subtitulo} width={520}
+      footer={<>
+        <Button variant="secondary" size="sm" onClick={onClose}>Voltar</Button>
+        <Button size="sm" disabled={!sel.size} onClick={() => onAplicar([...sel])}>{sel.size ? `Aplicar a ${sel.size} ${sel.size === 1 ? 'aluno' : 'alunos'}` : 'Escolha os alunos'}</Button>
+      </>}>
+      <div className="pp-rep">
+        <div className="pp-rep__acoes">
+          <span>Alunos <b>{sel.size}</b> de {alunos.length}</span>
+          <button type="button" onClick={() => setSel(new Set(inicial))}>{rotuloSem}</button>
+          <button type="button" onClick={() => setSel(new Set(alunos.map(x => x.a.id)))}>Todos</button>
+          <button type="button" onClick={() => setSel(new Set())}>Nenhum</button>
+        </div>
+        <ul className="pp-rep__lista">
+          {alunos.map(({ a, info, vazio }) => (
+            <li key={a.id}>
+              <label className={`pp-chk ${sel.has(a.id) ? 'is-on' : ''}`}>
+                <input type="checkbox" checked={sel.has(a.id)} onChange={() => alternar(a.id)} />
+                <span className="pp-chk__box" aria-hidden><Icon name="check" size={9} /></span>
+                <span className="pp-chk__n">{pad(a.numero)}</span>
+                <span className="pp-chk__nome">{a.nome}</span>
+                <span className={`pp-chk__atual ${vazio ? 'is-vazia' : ''}`}>{info}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------ replicar medições para os bimestres seguintes */
+const CAMPOS_REP: { c: 'altura' | 'peso' | 'calcado' | 'roupa'; rotulo: string }[] = [
+  { c: 'altura', rotulo: 'Altura' }, { c: 'peso', rotulo: 'Peso' }, { c: 'calcado', rotulo: 'Calçado' }, { c: 'roupa', rotulo: 'Roupa' },
+];
+const vazioM = (v: unknown) => v == null || v === '';
+const resumoM = (m: Medida) => {
+  const p = [m.altura != null ? `${fmt2(m.altura)} m` : null, m.peso != null ? `${fmt1(m.peso)} kg` : null, m.calcado != null ? `nº ${m.calcado}` : null, m.roupa ? `roupa ${m.roupa}` : null].filter(Boolean);
+  return p.length ? p.join(' · ') : 'sem medição';
+};
+
+function ReplicarMedicoesModal({ ano, per, alunos, ler, onClose, onAplicar }: {
+  ano: string; per: string; alunos: Aluno[]; ler: (alunoId: string, p: string) => Medida;
+  onClose: () => void; onAplicar: (mud: { k: string; patch: Partial<Medida> }[], destinos: string[]) => void;
+}) {
+  const idx = (p: string) => periodos.findIndex(x => x.id === p);
+  const origens = periodos.slice(0, -1); // o último bimestre não tem seguinte
+  const [origem, setOrigem] = useState(idx(per) < periodos.length - 1 ? per : periodos[periodos.length - 2].id);
+  const estado = (p: string) => (periodoFechado(ano, p) ? 'fechado' : periodoNoAno(ano, p).inicio > HOJE ? 'futuro' : 'aberto');
+  const seguintes = periodos.slice(idx(origem) + 1);
+  const abertos = seguintes.filter(p => estado(p.id) === 'aberto').map(p => p.id);
+  const [destinos, setDestinos] = useState<Set<string>>(new Set(abertos));
+  const [campos, setCampos] = useState<Set<string>>(new Set(CAMPOS_REP.map(x => x.c)));
+  const [substituir, setSubstituir] = useState(false);
+  const comMedida = (o: string) => alunos.filter(a => CAMPOS_REP.some(({ c }) => !vazioM(ler(a.id, o)[c]))).map(a => a.id);
+  const [sel, setSel] = useState(new Set(comMedida(origem)));
+  const trocarOrigem = (o: string) => {
+    setOrigem(o);
+    setDestinos(new Set(periodos.slice(idx(o) + 1).filter(p => estado(p.id) === 'aberto').map(p => p.id)));
+    setSel(new Set(comMedida(o)));
+  };
+  const alternar = <T,>(set: Set<T>, v: T) => { const n = new Set(set); if (n.has(v)) n.delete(v); else n.add(v); return n; };
+
+  const mud: { k: string; patch: Partial<Medida> }[] = [];
+  for (const a of alunos) {
+    if (!sel.has(a.id)) continue;
+    const m0 = ler(a.id, origem);
+    for (const d of destinos) {
+      const md = ler(a.id, d), patch: Partial<Medida> = {};
+      for (const { c } of CAMPOS_REP) {
+        if (!campos.has(c) || vazioM(m0[c])) continue;
+        if (!substituir && !vazioM(md[c])) continue;
+        if (md[c] === m0[c]) continue;
+        (patch as Record<string, unknown>)[c] = m0[c];
+      }
+      if (!Object.keys(patch).length) continue;
+      if (!md.data) { const pd = periodoNoAno(ano, d); patch.data = HOJE < pd.inicio ? pd.inicio : HOJE > pd.fim ? pd.fim : HOJE; } // AN-03: sem data, vale hoje
+      mud.push({ k: chaveM(ano, a.id, d), patch });
+    }
+  }
+  const nomeDe = (p: string) => periodos.find(x => x.id === p)!.nome.replace('BIMESTRE', 'Bimestre');
+
+  return (
+    <Modal open onClose={onClose} title="Replicar medições" subtitle="Copia as medidas de um bimestre para os bimestres seguintes" width={600}
+      footer={<>
+        <Button variant="secondary" size="sm" onClick={onClose}>Voltar</Button>
+        <Button size="sm" icon="replicar" disabled={!mud.length} onClick={() => onAplicar(mud, [...destinos].sort())}>
+          {mud.length ? `Replicar ${mud.length} ${mud.length === 1 ? 'medição' : 'medições'}` : 'Nada para replicar'}
+        </Button>
+      </>}>
+      <div className="pp-rep pp-repm">
+        <div className="pp-repm__linha">
+          <div className="pp-field"><span className="pp-field__label">Copiar do</span>
+            <Select label="Bimestre de origem" icon="ctx-periodo" placeholder="Bimestre" width="100%" value={origem}
+              options={origens.map(p => ({ value: p.id, label: nomeDe(p.id) }))} onChange={trocarOrigem} />
+          </div>
+          <div className="pp-field"><span className="pp-field__label">Para</span>
+            <div className="pp-repm__chips" role="group" aria-label="Bimestres de destino">
+              {seguintes.map(p => {
+                const e = estado(p.id), on = destinos.has(p.id);
+                return (
+                  <button key={p.id} type="button" role="checkbox" aria-checked={on} disabled={e !== 'aberto'} className={`pp-repm__chip ${on ? 'is-on' : ''}`}
+                    title={e === 'fechado' ? 'Bimestre fechado' : e === 'futuro' ? 'Bimestre ainda não começou' : undefined}
+                    onClick={() => setDestinos(alternar(destinos, p.id))}>
+                    <span className="pp-filtro__check" aria-hidden><Icon name="check" size={9} /></span>
+                    {nomeDe(p.id)}{e !== 'aberto' && <small>{e === 'fechado' ? 'fechado' : 'não começou'}</small>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <div className="pp-field"><span className="pp-field__label">O que copiar</span>
+          <div className="pp-repm__chips" role="group" aria-label="Medidas a copiar">
+            {CAMPOS_REP.map(({ c, rotulo }) => (
+              <button key={c} type="button" role="checkbox" aria-checked={campos.has(c)} className={`pp-repm__chip ${campos.has(c) ? 'is-on' : ''}`} onClick={() => setCampos(alternar(campos, c))}>
+                <span className="pp-filtro__check" aria-hidden><Icon name="check" size={9} /></span>{rotulo}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className={`pp-chk pp-repm__subst ${substituir ? 'is-on' : ''}`}>
+          <input type="checkbox" checked={substituir} onChange={e => setSubstituir(e.target.checked)} />
+          <span className="pp-chk__box" aria-hidden><Icon name="check" size={9} /></span>
+          <span className="pp-chk__nome">Substituir medidas já lançadas nos bimestres de destino</span>
+        </label>
+        <div className="pp-rep__acoes">
+          <span>Alunos <b>{sel.size}</b> de {alunos.length}</span>
+          <button type="button" onClick={() => setSel(new Set(comMedida(origem)))}>Com medição ({comMedida(origem).length})</button>
+          <button type="button" onClick={() => setSel(new Set(alunos.map(a => a.id)))}>Todos</button>
+          <button type="button" onClick={() => setSel(new Set())}>Nenhum</button>
+        </div>
+        <ul className="pp-rep__lista">
+          {alunos.map(a => {
+            const r = resumoM(ler(a.id, origem));
+            return (
+              <li key={a.id}>
+                <label className={`pp-chk ${sel.has(a.id) ? 'is-on' : ''}`}>
+                  <input type="checkbox" checked={sel.has(a.id)} onChange={() => setSel(alternar(sel, a.id))} />
+                  <span className="pp-chk__box" aria-hidden><Icon name="check" size={9} /></span>
+                  <span className="pp-chk__n">{pad(a.numero)}</span>
+                  <span className="pp-chk__nome">{a.nome}</span>
+                  <span className={`pp-chk__atual ${r === 'sem medição' ? 'is-vazia' : ''}`}>{r}</span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="pp-rep__dica">Quem ainda não tem data no bimestre de destino recebe a data de hoje (ou o limite do bimestre). Nada é gravado até você salvar.</p>
       </div>
     </Modal>
   );

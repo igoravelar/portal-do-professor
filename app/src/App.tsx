@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Footer, Sidebar, TopBar, rotuloDe, type Aba, type NavKey } from './components/layout';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Footer, Sidebar, TopBar, rotuloAba, rotuloDe, type Aba, type NavKey } from './components/layout';
 import type { Contexto } from './components/contexto';
 import { LessonDrawer } from './components/LessonDrawer';
+import { Modal } from './components/overlays';
+import { Button } from './components/controls';
+import { Icon } from './components/Icon';
+import { PendenciaProvider, type Pendencia } from './lib/pendencias';
 import type { AbaAula } from './components/LessonCard';
 import { AgendaPage } from './pages/AgendaPage';
 import { PlanejamentosPage } from './pages/PlanejamentosPage';
@@ -54,13 +58,37 @@ export function App() {
     setAbas(a => [...a, inst]);
     setAtiva(inst.id);
   };
-  const fechar = (id: string) => {
-    const i = abas.findIndex(a => a.id === id);
-    const resto = abas.filter(a => a.id !== id);
+  /* ---------- alterações não salvas: cada tela se registra pela id da aba */
+  const pend = useRef(new Map<string, () => Pendencia>()).current;
+  const regs = useRef(new Map<string, { id: string; mapa: typeof pend }>()).current;
+  const registro = (id: string) => { if (!regs.has(id)) regs.set(id, { id, mapa: pend }); return regs.get(id)!; };
+  const pendenteDe = (id: string) => { const p = pend.get(id)?.(); return p?.sujo ? p : null; };
+  const [fechando, setFechando] = useState<{ ids: string[]; sujas: string[] } | null>(null);
+
+  const fecharJa = (ids: string[]) => {
+    const i = abas.findIndex(a => a.id === ativa);
+    const resto = abas.filter(a => !ids.includes(a.id));
+    ids.forEach(id => regs.delete(id));
     setAbas(resto);
-    if (ativa === id) setAtiva(resto[i]?.id ?? resto[i - 1]?.id ?? 'inicio'); // vizinha da direita, depois da esquerda, ou Início
+    if (ids.includes(ativa)) { // vizinha da direita, depois da esquerda, ou Início
+      const dir = abas.slice(i + 1).find(a => !ids.includes(a.id)), esq = abas.slice(0, i).reverse().find(a => !ids.includes(a.id));
+      setAtiva(dir?.id ?? esq?.id ?? 'inicio');
+    }
   };
-  const fecharTodas = () => { setAbas([]); setAtiva('inicio'); };
+  const fechar = (id: string) => {
+    if (pendenteDe(id)) { setAtiva(id); setFechando({ ids: [id], sujas: [id] }); return; } // mostra a tela e pergunta antes
+    fecharJa([id]);
+  };
+  const fecharTodas = () => {
+    const sujas = abas.filter(a => pendenteDe(a.id)).map(a => a.id);
+    if (sujas.length) { setAtiva(sujas[0]); setFechando({ ids: abas.map(a => a.id), sujas }); return; }
+    fecharJa(abas.map(a => a.id));
+  };
+  // recarregar ou fechar o navegador com algo não salvo: aviso padrão do navegador
+  useEffect(() => {
+    const h = (e: BeforeUnloadEvent) => { if ([...pend.keys()].some(id => pendenteDe(id))) { e.preventDefault(); e.returnValue = ''; } };
+    addEventListener('beforeunload', h); return () => removeEventListener('beforeunload', h);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
   const setCtxDe = (id: string) => (c: Contexto) => setAbas(as => as.map(a => (a.id === id ? { ...a, ctx: { ano: a.ctx.ano, ...c } } : a)));
 
   const aulasEntre = useCallback((ini: Date, fim: Date) => {
@@ -100,10 +128,33 @@ export function App() {
         <TopBar abas={abas} ativa={ativa} onIr={setAtiva} onFechar={fechar} onFecharTodas={fecharTodas} onOpenMenu={() => setMobileOpen(true)} />
         <main className="pp-content">
           <div className="pp-tabpage" hidden={ativa !== 'inicio'}>{pagina(null)}</div>
-          {abas.map(a => <div key={a.id} className="pp-tabpage" hidden={a.id !== ativa}>{pagina(a)}</div>)}
+          {abas.map(a => <div key={a.id} className="pp-tabpage" hidden={a.id !== ativa}><PendenciaProvider value={registro(a.id)}>{pagina(a)}</PendenciaProvider></div>)}
         </main>
         <Footer />
       </div>
+      {fechando && (() => {
+        const sujas = fechando.sujas.map(id => ({ a: abas.find(x => x.id === id)!, p: pendenteDe(id) })).filter(x => x.a && x.p);
+        const bloqueio = sujas.find(x => x.p!.bloqueio)?.p!.bloqueio;
+        const prosseguir = (salvar: boolean) => { if (salvar) sujas.forEach(x => x.p!.salvar()); const ids = fechando.ids; setFechando(null); fecharJa(ids); };
+        return (
+          <Modal open onClose={() => setFechando(null)} title="Salvar as alterações?" width={500}
+            footer={<>
+              <Button variant="secondary" size="sm" onClick={() => setFechando(null)}>Voltar</Button>
+              <Button variant="secondary" size="sm" icon="desfazer" onClick={() => prosseguir(false)}>Não salvar e fechar</Button>
+              <Button size="sm" icon="salvar" disabled={!!bloqueio} onClick={() => prosseguir(true)}>Sim, salvar e fechar</Button>
+            </>}>
+            <div className="pp-confirma">
+              <span className="pp-confirma__icone is-aviso" aria-hidden><Icon name="salvar" size={15} /></span>
+              <div className="pp-confirma__txt">
+                {sujas.length === 1
+                  ? <p>A tela <b>{rotuloAba(sujas[0].a)}</b> tem {sujas[0].p!.resumo} que ainda não {/^1 /.test(sujas[0].p!.resumo) ? 'foi salva' : 'foram salvas'}.</p>
+                  : <><p>Estas telas têm alterações que ainda não foram salvas:</p><ul>{sujas.map(x => <li key={x.a.id}><b>{rotuloAba(x.a)}</b>: {x.p!.resumo}</li>)}</ul></>}
+                <p className="pp-plan__modal-txt pp-avisobox">Se fechar sem salvar, {sujas.length === 1 ? 'essas alterações serão perdidas' : 'as alterações dessas telas serão perdidas'}.{bloqueio ? <> Para salvar, antes resolva: {bloqueio}</> : null}</p>
+              </div>
+            </div>
+          </Modal>
+        );
+      })()}
       <LessonDrawer aula={aulaAberta} aba={aberta?.aba ?? 'plano'} onChangeAba={aba => setAberta(x => (x ? { ...x, aba } : x))}
         onClose={() => setAberta(null)} onSave={a => setEdits(e => ({ ...e, [a.id]: a }))} />
     </div>

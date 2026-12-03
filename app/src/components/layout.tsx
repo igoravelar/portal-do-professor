@@ -100,6 +100,9 @@ function UserCard({ collapsed }: { collapsed: boolean }) {
   const pop = useRef<HTMLDivElement>(null);
   const refs = useMemo(() => [btn, pop], []);
   useClickOutside(refs, () => setOpen(false), open);
+  // fica montado durante a animação de saída
+  const [montado, setMontado] = useState(false);
+  useEffect(() => { if (open) setMontado(true); }, [open]);
   return (
     <div className="pp-user">
       {!collapsed && <div className="pp-user__org">Prefeitura de Rio Verde</div>}
@@ -114,13 +117,14 @@ function UserCard({ collapsed }: { collapsed: boolean }) {
         <div ref={btn} className="pp-user__more">
           <IconButton variant="soft" shape="round" icon="dots" label="Mais opções da conta" pressed={open} onClick={() => setOpen(o => !o)} />
         </div>
-        {open && (
-          <div ref={pop} className="pp-menu pp-menu--up" role="menu">
+        {montado && (
+          <div ref={pop} className={`pp-menu pp-menu--up ${open ? '' : 'is-saindo'}`} role="menu"
+            onAnimationEnd={e => { if (!open && e.target === e.currentTarget) setMontado(false); }}>
             <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-dados" size={16} />Meus dados</button>
             <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-senha" size={16} />Alterar senha</button>
             <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-tutoriais" size={16} />Tutoriais</button>
             <hr />
-            <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-sair" size={16} />Sair</button>
+            <button role="menuitem" type="button" onClick={() => { setOpen(false); location.hash = '#/login'; }}><Icon name="menu-sair" size={16} />Sair</button>
           </div>
         )}
       </div>

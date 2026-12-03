@@ -4,6 +4,7 @@ import { Button, RadioGroup, SearchField, Select, TextField, useClickOutside } f
 import { Modal, useToast } from '../components/overlays';
 import { DoubleCheck } from '../components/LessonCard';
 import { ContextoModal, ContextoPagina, type Contexto } from '../components/contexto';
+import { usePendencia } from '../lib/pendencias';
 import { disciplinas, periodos, turmas, unidades } from '../data/mock';
 import { addDays, feriado, fromISO, MESES, minutes, pad, startOfWeek, toISO, TODAY, type Aula } from '../lib/agenda';
 import {
@@ -139,6 +140,7 @@ export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAul
   });
 
   const vazio = !draft || semConteudo(draft, matriz); // Salvar só habilita com ao menos um tópico (ou, sem Matriz, um campo)
+  usePendencia({ sujo, resumo: 'alterações no plano de aula', salvar, bloqueio: vazio ? 'o plano precisa de ao menos um tópico.' : undefined });
   const planoVazio = !aula?.plano || !base || semConteudo(base, matriz); // plano salvo sem tópicos conta como "Sem plano"
   const temPlano = !planoVazio;
   const travado = etapa !== 'pronto' || !aula;

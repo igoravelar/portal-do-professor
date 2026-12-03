@@ -75,8 +75,13 @@
 .is-collapsed .pp-user__card { flex-direction: column; justify-content: center; height: 84px; padding: 10px 0 0; gap: 6px; }
 
 .pp-menu { position: absolute; z-index: 40; min-width: 180px; background: var(--pp-white); border: 1px solid var(--pp-border); border-radius: 8px; box-shadow: var(--pp-shadow-pop); padding: 6px; display: flex; flex-direction: column; }
-.pp-menu--up { bottom: calc(100% - 8px); right: 12px; }
-.is-collapsed .pp-menu--up { left: 8px; right: auto; }
+/* menu do usuário: mesma margem dos dois lados da barra lateral; entra subindo em fade e sai descendo */
+.pp-menu--up { bottom: calc(100% - 8px); left: 12px; right: 12px; min-width: 0; animation: pp-menu-sobe .18s cubic-bezier(.2,.7,.3,1) both; }
+.pp-menu--up.is-saindo { animation: pp-menu-desce .14s ease-in both; pointer-events: none; }
+@keyframes pp-menu-sobe { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pp-menu-desce { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .pp-menu--up, .pp-menu--up.is-saindo { animation-duration: 1ms; } }
+.is-collapsed .pp-menu--up { left: 8px; right: auto; min-width: 180px; }
 .pp-menu button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border-radius: 6px; font-size: 13px; color: var(--pp-text); }
 .pp-menu button .pp-icon { color: var(--pp-icon); }
 .pp-menu button:hover { background: var(--pp-brand-75); }
@@ -447,3 +452,13 @@
 .pp-ctxmodal__conta { font-size: 11px; font-weight: 600; color: var(--pp-text-muted); text-transform: none; letter-spacing: 0; }
 .pp-ctxmodal__todas { font-size: 11px; font-weight: 700; color: var(--pp-brand-700); text-decoration: underline; text-transform: none; letter-spacing: 0; }
 .pp-ctxmodal__vazio { grid-column: 1 / -1; padding: 14px; text-align: center; font-size: 13px; color: var(--pp-text-muted); border: 1px dashed var(--pp-border); border-radius: 8px; }
+
+/* Modal de confirmação com ícone de alerta */
+.pp-confirma { display: flex; align-items: flex-start; gap: 12px; }
+.pp-confirma__icone { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-danger-bg); color: #d12424; }
+.pp-confirma p { margin: 0; line-height: 1.5; }
+.pp-confirma__icone.is-aviso { background: #fff4d6; color: #9a6a00; }
+.pp-confirma__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--pp-text); }
+.pp-confirma__txt ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+/* Instrução em caixa cinza-clara, sem contorno (ex.: “Nada muda até você clicar em Salvar”) */
+.pp-plan__modal-txt.pp-avisobox { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--pp-neutral-100); font-size: 12px; line-height: 1.5; color: var(--pp-text); }

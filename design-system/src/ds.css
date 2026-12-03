@@ -88,3 +88,7 @@
 
 .pp-ds__tabsdemo { display: flex; align-items: center; padding: 15px 16px; background: var(--pp-white); border: 1px solid var(--pp-border); border-radius: 10px; max-width: 900px; }
 .pp-ds__notas { border: 1px solid var(--pp-border); border-radius: 10px; overflow: auto; background: var(--pp-white); padding-bottom: 6px; margin-bottom: 12px; }
+
+.pp-ds__login-fundo { margin: 0; width: 420px; flex: none; display: flex; flex-direction: column; gap: 6px; }
+.pp-ds__login-fundo img { width: 100%; border-radius: 10px; border: 1px solid var(--pp-border); display: block; }
+.pp-ds__login-fundo figcaption { font-size: 11px; color: var(--pp-text-subtle); }
