@@ -14,6 +14,7 @@ import { NotasPage } from './pages/NotasPage';
 import { RelatorioPage } from './pages/RelatorioPage';
 import { RELATORIOS, ehRelatorio } from './lib/relatorios';
 import { gerarAulas, statusDaAula, toISO, type Aula } from './lib/agenda';
+import { periodos } from './data/mock';
 
 const ROTAS: NavKey[] = ['inicio', 'agenda', 'planejamentos', 'avaliacoes', 'notas', 'antropometria', 'relatorios', 'atividades', ...RELATORIOS.map(r => r.key)];
 const rotaDoHash = (): NavKey => { const h = window.location.hash.replace('#/', '').split('/')[0] as NavKey; return ROTAS.includes(h) ? h : 'agenda'; };
@@ -23,7 +24,7 @@ const CTX_INICIAL: Contexto = { ano: '2026', periodoId: 'b4' };
    Planejamentos lado a lado para comparar ou copiar planos. Cada aba guarda o
    seu próprio contexto (ano, escola, turma, disciplina, período) e fica
    montada enquanto aberta, então o que foi feito nela não se perde ao trocar. */
-type Instancia = Aba & { ctx: Contexto };
+type Instancia = Aba & { ctx: Contexto; aulaInicial?: string };
 // id único por aba (não depende de contador: recarregar o código no desenvolvimento não pode repetir ids)
 const idUnico = (rota: NavKey) => `${rota}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 const nova = (rota: NavKey, lista: Instancia[], ctx: Contexto): Instancia => {
@@ -108,11 +109,19 @@ export function App() {
     setAberta({ id: a.id, aba: def });
   };
   const aulaAberta = aberta ? edits[aberta.id] ?? null : null;
+  /** Drawer da aula › Editar plano: abre Planejamentos nessa aula (turma, disciplina e período dela). */
+  const editarPlano = (x: Aula) => {
+    setAberta(null);
+    const periodoId = periodos.find(p => x.data >= p.inicio && x.data <= p.fim)?.id ?? CTX_INICIAL.periodoId;
+    const inst = { ...nova('planejamentos', abas, { ano: x.data.slice(0, 4), unidadeId: x.unidadeId, turmaId: x.turmaId, disciplinaId: x.disciplinaId, periodoId }), aulaInicial: x.id };
+    setAbas(a => [...a, inst]);
+    setAtiva(inst.id);
+  };
 
   const pagina = (a: Instancia | null) => {
     const k = a?.rota ?? 'inicio';
     if (a && k === 'agenda') return <AgendaPage aulasEntre={aulasEntre} ctx={a.ctx} setCtx={setCtxDe(a.id)} onOpen={openAula} />;
-    if (a && k === 'planejamentos') return <PlanejamentosPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onSalvar={salvarAulas} onNovaAula={x => setExtras(e => [...e, x])} />;
+    if (a && k === 'planejamentos') return <PlanejamentosPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onSalvar={salvarAulas} onNovaAula={x => setExtras(e => [...e, x])} aulaInicial={a.aulaInicial} />;
     if (a && k === 'antropometria') return <AntropometriaPage ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
     if (a && ehRelatorio(k)) return <RelatorioPage rel={k} ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
     if (a && k === 'notas') return <NotasPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onAbrirAula={x => openAula(x, 'chamada')} />;
@@ -159,7 +168,7 @@ export function App() {
         );
       })()}
       <LessonDrawer aula={aulaAberta} aba={aberta?.aba ?? 'plano'} onChangeAba={aba => setAberta(x => (x ? { ...x, aba } : x))}
-        onClose={() => setAberta(null)} onSave={a => setEdits(e => ({ ...e, [a.id]: a }))} />
+        onClose={() => setAberta(null)} onSave={a => setEdits(e => ({ ...e, [a.id]: a }))} onEditarPlano={editarPlano} />
     </div>
   );
 }

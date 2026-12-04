@@ -59,7 +59,7 @@ const TIPO: [string, string, number, number, string][] = [
   ['Número do dia', '20', 20, 700, '14'],
   ['Título da página', '16', 16, 700, 'Agenda'],
   ['Menu / campo', '14', 14, 700, 'Planejamentos'],
-  ['Corpo pequeno', '12', 12, 400, 'Acompanhe toda a grade de aulas, lance presença e conteúdos.'],
+  ['Corpo pequeno', '12', 12, 400, 'Suas aulas, presença e conteúdos.'],
   ['Cabeçalho do calendário', '12', 12, 600, 'SEGUNDA'],
   ['Título do card', '12', 12, 700, 'Matemática'],
   ['Rótulo de status', '11', 11, 400, 'Plano:'],
@@ -83,6 +83,7 @@ export function DesignSystemPage() {
   const toast = useToast();
   const [sel, setSel] = useState<string | undefined>('5c');
   const [txt, setTxt] = useState('');
+  const [escolaDemo, setEscolaDemo] = useState<string | undefined>('ml');
   const [descDemo, setDescDemo] = useState('<p>Ana compreende o valor posicional dos números até a unidade de milhar.</p><ul><li><b>Avançou</b> no cálculo mental.</li><li>Precisa de apoio na subtração com reagrupamento.</li></ul>');
   const [filtro, setFiltro] = useState('');
   const [sw, setSw] = useState(true);
@@ -431,6 +432,12 @@ export function DesignSystemPage() {
           <br /><b>Hover da linha</b>: a linha inteira fica <code>brand-100</code> e o botão da linha entra no hover ao mesmo tempo; clicar em qualquer ponto da linha abre a aba correspondente.
         </Spec>
         <Spec>✓ verde = concluído · ? vermelho = pendente · número verde = chamada feita (quantidade de faltas) · “00” vermelho = chamada não feita · lápis = editar · + = lançar.</Spec>
+        <h3>Painel da aula (drawer)</h3>
+        <Spec>
+          Abre ao clicar num card da agenda (560px). Cabeçalho: situação (chip), <b>Disciplina · Turma</b> e, numa única linha, ícone <code>bookmark</code> + “1ª aula · 07:00–07:50 · dia” e ícone <code>ctx-unidade</code> + escola (“Escola Municipal” vira “EM”; corta com reticências se faltar espaço). Abas: Plano de aula · Conteúdo ministrado · Chamada.
+          <b> Plano de aula é só leitura</b>, em cascata: os tópicos da Matriz nível a nível (rótulo do nível em caixa-alta, código da habilidade em selo <code>brand-75</code>, filete <code>brand-200</code> marcando cada nível abaixo); depois o <b>Detalhamento da aula</b> com o título e o texto de cada campo preenchido. Barra de ações do rodapé: à esquerda, a situação da validação (criado / validado / rejeitado); à direita, Cancelar e <b>Editar plano</b> (primário, ícone lápis) no lugar do Salvar. Sem plano: estado vazio e o botão vira <b>Criar plano</b>.
+          Editar/Criar plano fecha o painel e abre uma nova aba de <b>Planejamentos</b> já na escola, turma, disciplina, período e aula clicados.
+        </Spec>
       </Section>
 
       <Section id="visoes" title="Visões da agenda" intro="A agenda tem três visões: Semana (padrão), Mês e Ano. Não há visão Dia.">
@@ -475,36 +482,34 @@ export function DesignSystemPage() {
         </Spec>
         <h3>Barra de rodapé da agenda</h3>
         <div className="pp-panel pp-ds__bardemo">
-          <AgendaBar tag="Todas as minhas escolas" aulas={17} pendencias={11} comPendencia />
+          <AgendaBar aulas={17} pendencias={11} comPendencia />
         </div>
         <small className="pp-ds__caption">Várias escolas</small>
         <div className="pp-panel pp-ds__bardemo">
-          <AgendaBar tag="EM Monteiro Lobato" aulas={15} pendencias={10} comPendencia={false} onTrocarEscola={() => toast('Abriria a janela “Escolha a escola:” para trocar de escola.', 'info')} />
+          <AgendaBar aulas={15} pendencias={10} comPendencia={false} />
         </div>
-        <small className="pp-ds__caption">Uma escola · com a badge da escola</small>
+        <small className="pp-ds__caption">Uma escola</small>
         <Spec>
           Sempre fixa no rodapé do painel da agenda, em qualquer visão (Semana, Mês, Ano) e estado (várias escolas, uma escola ou nenhuma escola escolhida); o conteúdo rola acima dela. Fundo branco, filete superior <code>neutral-200</code>, mínimo 48px.
-          Esquerda: tag do escopo, total de aulas e pendências (ou “Tudo em dia”). Direita: <b>Legenda:</b> seguida das cores; o item “Com pendência” aparece nas visões Mês e Ano e na Semana em “várias escolas” (onde o card resumido usa o ponto vermelho).
+          Esquerda: total de aulas (a escola agora fica na combo do topo) e pendências (ou “Tudo em dia”). Direita: <b>Legenda:</b> seguida das cores; o item “Com pendência” aparece nas visões Mês e Ano e na Semana em “várias escolas” (onde o card resumido usa o ponto vermelho).
           No celular, a legenda desce para a linha de baixo.
         </Spec>
-        <h3>Badge da escola</h3>
+        <h3>Combo da escola</h3>
         <div className="pp-ds__row pp-ds__row--top">
           <div className="pp-ds__demo pp-ds__demo--center">
-            <button type="button" className="pp-tag pp-tag--escola" onClick={() => toast('Abriria a janela “Escolha a escola:” para trocar de escola.', 'info')}>EM Monteiro Lobato<Icon name="swap" size={11} /></button>
-            <Spec>Padrão · passe o mouse para o hover</Spec>
+            <Select label="Escola" icon="ctx-unidade" width={212} value={escolaDemo} placeholder="Selecione a escola..." onChange={setEscolaDemo}
+              options={[{ value: 'ml', label: 'EM Monteiro Lobato' }, { value: 'pf', label: 'EM Paulo Freire' }, { value: 'cc', label: 'EM Cora Coralina' }]} />
+            <Spec>Uma escola · habilitada</Spec>
           </div>
           <div className="pp-ds__demo pp-ds__demo--center">
-            <div className="pp-toggle-pair">
-              <IconButton variant="toggle" icon="home" label="Uma escola" pressed disabled className="pp-toggle-pair__a" />
-              <IconButton variant="toggle" icon="home-user" label="Várias escolas" className="pp-toggle-pair__b" />
-            </div>
-            <Spec>Referência de cor (botão disponível)</Spec>
+            <Select label="Escola" icon="ctx-unidade" width={212} disabled value={undefined} placeholder="Todas as minhas escolas" onChange={() => {}} options={[]} />
+            <Spec>Várias escolas · desabilitada</Spec>
           </div>
           <Spec>
-            Aparece só no modo <b>uma escola</b>, no início da barra de rodapé, no lugar da tag de escopo. Altura 22px, raio 11px (pílula), Bold 11.
-            Fundo <code>brand-75</code>, contorno <code>brand-500</code>, texto e ícone <code>brand-600</code> — o mesmo tratamento do botão de alternância disponível.
-            Hover: fundo <code>brand-100</code>, texto <code>brand-700</code>. Ícone <code>swap</code> (⇄, 11px) à direita do nome; “Escola Municipal” vira “EM”.
-            Clique: abre a janela <b>“Escolha a escola:”</b> sobre a agenda escurecida (preto 50%), com a escola atual já selecionada; fecha com ×, Esc ou clique fora. Escolher outra escola revela as aulas dia a dia.
+            Fica no topo da Agenda, entre a combo de visualização (Semana · Mês · Ano) e o par de botões <b>Uma escola / Várias escolas</b>. Mesmo componente da combo da semana, 212px, com o ícone <code>ctx-unidade</code>; “Escola Municipal” vira “EM”.
+            <b> Uma escola:</b> habilitada, mostra a escola escolhida; trocar de escola revela as aulas dia a dia. Sem escola escolhida, mostra “Selecione a escola...” e a janela <b>“Escolha a escola:”</b> continua sobre a agenda escurecida.
+            <b> Várias escolas:</b> desabilitada, com “Todas as minhas escolas” no box.
+            A partir de 1024px o título e as ferramentas ficam na mesma linha (o subtítulo quebra antes de as ferramentas descerem).
           </Spec>
         </div>
       </Section>

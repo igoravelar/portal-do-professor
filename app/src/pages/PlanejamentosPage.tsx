@@ -26,11 +26,14 @@ type Props = {
   ctx: Contexto;
   setCtx: (c: Contexto) => void;
   aulasEntre: (ini: Date, fim: Date) => Aula[];
+  aulaInicial?: string;
   onSalvar: (aulas: Aula[]) => void;
   onNovaAula: (a: Aula) => void;
 };
 
-export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAula }: Props) {
+export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAula, aulaInicial }: Props) {
+  const inicial = useRef(aulaInicial); // aberta pelo drawer da Agenda: começa nessa aula
+  const chaveInicial = useRef(`${ctx.ano}|${ctx.unidadeId}|${ctx.turmaId}|${ctx.disciplinaId}|${ctx.periodoId}`);
   const [trocando, setTrocando] = useState(false); // janela de contexto, sobre a área dos containers
   /* Larguras ajustáveis: Matriz (m) e Detalhamento (c); os Tópicos ocupam o resto.
      Limites evitam que as colunas se encavalem. */
@@ -77,7 +80,10 @@ export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAul
   const [aulaId, setAulaId] = useState<string | null>(null);
   const chave = `${ctx.ano}|${ctx.unidadeId}|${ctx.turmaId}|${ctx.disciplinaId}|${ctx.periodoId}`;
   useEffect(() => { // ao trocar o filtro, abre a próxima aula (ou a última do período)
-    const prox = aulas.find(a => a.data >= toISO(TODAY)) ?? aulas[aulas.length - 1];
+    // vale só para o contexto com que a aba abriu (não zera aqui: o StrictMode roda o efeito duas vezes)
+    if (inicial.current && chaveInicial.current !== chave) inicial.current = undefined;
+    const alvo = inicial.current ? aulas.find(a => a.id === inicial.current) : undefined;
+    const prox = alvo ?? aulas.find(a => a.data >= toISO(TODAY)) ?? aulas[aulas.length - 1];
     setAulaId(prox?.id ?? null);
   }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
   const aula = aulas.find(a => a.id === aulaId) ?? null;

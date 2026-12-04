@@ -1,6 +1,12 @@
 /* ============================================================ Agenda */
 .pp-agenda { min-height: 0; height: 100%; }
 .pp-agenda__tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* título e ferramentas na mesma linha a partir de 1024px: o subtítulo quebra antes das ferramentas descerem */
+@media (min-width: 1024px) {
+  .pp-agenda > .pp-page__head { flex-wrap: nowrap; }
+  .pp-agenda > .pp-page__head > div:first-child { flex: 1 1 auto; min-width: 0; }
+  .pp-agenda .pp-agenda__tools { flex: none; flex-wrap: nowrap; }
+}
 .pp-agenda__bar { /* rodapé fixo do painel: a grade rola acima dele */
   flex: none; margin-top: auto; /* sempre colada na base do painel, em qualquer visão ou estado */
   display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
@@ -200,3 +206,27 @@
   .pp-lesson--wide { flex-direction: column; align-items: stretch; gap: 8px; }
   .pp-lesson--wide .pp-lesson__head { width: auto; }
 }
+
+/* Drawer da aula: linha única de dados (marcador + horário · escola) */
+.pp-drawer__meta { display: flex; align-items: center; gap: 14px; min-width: 0; max-width: 100%; font-size: 12px; color: var(--pp-neutral-800); white-space: nowrap; }
+.pp-drawer__meta-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.pp-drawer__meta-item .pp-icon { flex: none; color: var(--pp-neutral-450); }
+.pp-drawer__meta-item.is-escola { color: var(--pp-text-muted); }
+.pp-drawer__meta-item.is-escola > span { overflow: hidden; text-overflow: ellipsis; }
+
+/* Plano da aula em leitura (cascata) — situação da validação no rodapé, à esquerda */
+.pp-plan-state--foot { min-width: 0; padding: 6px 10px; }
+.pp-plan-state--foot > span:last-child { min-width: 0; }
+.pp-planview { display: flex; flex-direction: column; gap: 18px; }
+.pp-planview__sec { display: flex; flex-direction: column; gap: 10px; }
+.pp-planview__h { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pp-neutral-700); padding-bottom: 6px; border-bottom: 1px solid var(--pp-border); }
+.pp-cascata { display: flex; flex-direction: column; gap: 10px; }
+.pp-cascata .pp-cascata { margin: 8px 0 0 5px; padding-left: 14px; border-left: 2px solid var(--pp-brand-200, #dfeab8); }
+.pp-cascata__nivel { display: block; font-size: 10px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--pp-text-subtle); margin-bottom: 2px; }
+.pp-cascata__txt { font-size: 13px; line-height: 1.45; color: var(--pp-text); }
+.pp-cascata__item.is-n1 > .pp-cascata__txt { font-weight: 700; }
+.pp-cascata__item.is-n2 > .pp-cascata__txt { font-weight: 600; }
+.pp-cascata__cod { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 4px; background: var(--pp-brand-75); color: var(--pp-brand-700); font-size: 11px; font-weight: 700; }
+.pp-planview__campos { display: flex; flex-direction: column; gap: 12px; }
+.pp-planview__campos dt { font-size: 12px; font-weight: 600; color: var(--pp-neutral-700); margin-bottom: 3px; }
+.pp-planview__campos dd { margin: 0; font-size: 13px; line-height: 1.5; color: var(--pp-text); white-space: pre-wrap; }

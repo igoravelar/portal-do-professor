@@ -3,7 +3,7 @@ import { Icon } from '../components/Icon';
 import { IconButton, Select } from '../components/controls';
 import { LessonCard, LessonSummaryCard, type AbaAula } from '../components/LessonCard';
 import type { Contexto } from '../components/layout';
-import { disciplinas, turmas, unidades } from '../data/mock';
+import { unidades } from '../data/mock';
 import {
   DIAS, DIAS_CURTOS, MESES, TODAY, addDays, disciplinaDe, fromISO, minutes, sameDay, startOfWeek, statusDaAula, toISO, turmaDe, unidadeDe, type Aula,
 } from '../lib/agenda';
@@ -52,16 +52,8 @@ export function AgendaPage({ aulasEntre, ctx, setCtx, onOpen }: Props) {
     if (ctx.unidadeId && ctx.unidadeId !== lastUnidade.current) { setEscopo('uma'); revelar(); }
     lastUnidade.current = ctx.unidadeId;
   }, [ctx.unidadeId]);
-  const [trocandoEscola, setTrocandoEscola] = useState(false); // janela aberta pela badge da escola
-  const escolherEscola = (id: string) => {
-    setTrocandoEscola(false);
-    if (id !== ctx.unidadeId) setCtx({ unidadeId: id, periodoId: ctx.periodoId });
-  };
-  useEffect(() => {
-    if (!trocandoEscola) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role="listbox"]')) setTrocandoEscola(false); };
-    addEventListener('keydown', esc); return () => removeEventListener('keydown', esc);
-  }, [trocandoEscola]);
+  const escolherEscola = (id: string) => { if (id !== ctx.unidadeId) setCtx({ unidadeId: id, periodoId: ctx.periodoId }); };
+  const curto = (nome: string) => nome.replace(/^Escola Municipal /, 'EM ');
 
   const range = useMemo(() => {
     if (visao === 'ano') return [new Date(ref.getFullYear(), 0, 1), new Date(ref.getFullYear(), 11, 31)] as const;
@@ -91,19 +83,14 @@ export function AgendaPage({ aulasEntre, ctx, setCtx, onOpen }: Props) {
   const verMes = (d: Date) => { setRef(d); setVisao('mes'); };
 
   const pend = aulas.reduce((n, a) => n + statusDaAula(a).pendencias, 0);
-  const turmaSel = turmas.find(t => t.id === ctx.turmaId);
-  const discSel = disciplinas.find(d => d.id === ctx.disciplinaId);
   const escolaSel = unidades.find(u => u.id === ctx.unidadeId);
-  const tag = escopo === 'varias' ? 'Todas as minhas escolas'
-    : !escolaSel ? 'Nenhuma escola selecionada'
-    : [escolaSel.nome.replace(/^Escola Municipal /, 'EM '), turmaSel?.nome, discSel?.nome].filter(Boolean).join(' · ');
 
   return (
     <div className="pp-page pp-agenda">
       <div className="pp-page__head">
         <div>
           <h1 className="pp-page__title">Agenda</h1>
-          <p className="pp-page__subtitle">Acompanhe toda a grade de aulas, lance presença e conteúdos.</p>
+          <p className="pp-page__subtitle">Suas aulas, presença e conteúdos.</p>
         </div>
         <div className="pp-agenda__tools">
           <div className="pp-datenav" role="group" aria-label="Navegar no calendário">
@@ -115,6 +102,10 @@ export function AgendaPage({ aulasEntre, ctx, setCtx, onOpen }: Props) {
           <Select label="Visualização" icon="calendar" placeholder="Semana" width={129} value={visao}
             options={[{ value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Mês' }, { value: 'ano', label: 'Ano' }]}
             onChange={v => setVisao(v as Visao)} />
+          <Select label="Escola" icon="ctx-unidade" width={212} disabled={escopo === 'varias'}
+            value={escopo === 'uma' ? ctx.unidadeId : undefined}
+            placeholder={escopo === 'varias' ? 'Todas as minhas escolas' : 'Selecione a escola...'}
+            options={unidades.map(u => ({ value: u.id, label: curto(u.nome) }))} onChange={escolherEscola} />
           <div className="pp-toggle-pair" role="group" aria-label="Escolas exibidas">
             <IconButton variant="toggle" icon="home" label={escolaSel ? `Uma escola (${escolaSel.nome})` : 'Uma escola'} pressed={escopo === 'uma'} disabled={escopo === 'uma'}
               onClick={() => { setEscopo('uma'); if (ctx.unidadeId) revelar(); }} className="pp-toggle-pair__a" />
@@ -133,20 +124,18 @@ export function AgendaPage({ aulasEntre, ctx, setCtx, onOpen }: Props) {
           ) : (
             <TimeGrid days={Array.from({ length: 7 }, (_, i) => addDays(range[0], i))} aulas={aulas} onOpen={onOpen} resumido={escopo === 'varias'} />
           )}
-          {(precisaEscola || trocandoEscola) && (
-            <div className="pp-agenda__scrim" onClick={e => { if (trocandoEscola && e.target === e.currentTarget) setTrocandoEscola(false); }}>
+          {precisaEscola && (
+            <div className="pp-agenda__scrim">
               <div className="pp-pickschool" role="dialog" aria-modal="false" aria-labelledby="pp-pickschool-t">
-                {trocandoEscola && !precisaEscola && <IconButton variant="plain" icon="plus" label="Fechar" className="pp-pickschool__close" onClick={() => setTrocandoEscola(false)} />}
                 <h2 id="pp-pickschool-t">Escolha a escola:</h2>
                 <p>A agenda mostrará as aulas e programações apenas desta escola.</p>
-                <Select label="Escola" icon="ctx-unidade" accent placeholder="Selecione a escola..." value={trocandoEscola ? ctx.unidadeId : undefined}
+                <Select label="Escola" icon="ctx-unidade" accent placeholder="Selecione a escola..." value={undefined}
                   options={unidades.map(u => ({ value: u.id, label: u.nome }))} onChange={escolherEscola} />
               </div>
             </div>
           )}
         </div>
-        <AgendaBar tag={tag} aulas={aulas.length} pendencias={pend} comPendencia={visao !== 'semana' || escopo === 'varias'}
-          onTrocarEscola={escopo === 'uma' && escolaSel ? () => setTrocandoEscola(true) : undefined} />
+        <AgendaBar aulas={aulas.length} pendencias={pend} comPendencia={visao !== 'semana' || escopo === 'varias'} />
       </div>
     </div>
   );
@@ -154,7 +143,7 @@ export function AgendaPage({ aulasEntre, ctx, setCtx, onOpen }: Props) {
 
 /* -------------------------------------------------------- AgendaBar */
 /** Rodapé fixo do painel: resumo à esquerda, legenda de cores à direita. */
-export function AgendaBar({ tag, aulas, pendencias, comPendencia, onTrocarEscola }: { tag: string; aulas: number; pendencias: number; comPendencia: boolean; onTrocarEscola?: () => void }) {
+export function AgendaBar({ tag, aulas, pendencias, comPendencia, onTrocarEscola }: { tag?: string; aulas: number; pendencias: number; comPendencia: boolean; onTrocarEscola?: () => void }) {
   return (
     <footer className="pp-agenda__bar">
       <div className="pp-agenda__summary" aria-live="polite">
@@ -162,7 +151,7 @@ export function AgendaBar({ tag, aulas, pendencias, comPendencia, onTrocarEscola
           <button type="button" className="pp-tag pp-tag--escola" onClick={onTrocarEscola} aria-label={`${tag}. Trocar a escola`} title="Trocar a escola">
             {tag}<Icon name="swap" size={11} />
           </button>
-        ) : <span className="pp-tag">{tag}</span>}
+        ) : tag && <span className="pp-tag">{tag}</span>}
         <span>{aulas} aula{aulas === 1 ? '' : 's'}</span>
         {pendencias > 0 ? <span className="pp-tag pp-tag--danger">{pendencias} pendência{pendencias === 1 ? '' : 's'}</span> : aulas > 0 && <span className="pp-tag pp-tag--ok">Tudo em dia</span>}
       </div>

@@ -5,13 +5,14 @@ import { Icon } from './Icon';
 import { DoubleCheck, type AbaAula } from './LessonCard';
 import { alunosDaTurma } from '../data/mock';
 import { DIAS, MESES, disciplinaDe, fromISO, statusDaAula, turmaDe, unidadeDe, type Aula } from '../lib/agenda';
+import { CONFIG_ESCOLA, matrizDa, rascunhoDe, type Matriz } from '../lib/planejamento';
 
 /** Regra por cliente: exige plano de aula antes de liberar a chamada. */
 const EXIGE_PLANEJAMENTO = true;
 
-type Props = { aula: Aula | null; aba: AbaAula; onClose: () => void; onSave: (a: Aula) => void; onChangeAba: (a: AbaAula) => void };
+type Props = { aula: Aula | null; aba: AbaAula; onClose: () => void; onSave: (a: Aula) => void; onChangeAba: (a: AbaAula) => void; onEditarPlano?: (a: Aula) => void };
 
-export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props) {
+export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba, onEditarPlano }: Props) {
   const toast = useToast();
   const [draft, setDraft] = useState<Aula | null>(aula);
   const [dirty, setDirty] = useState(false);
@@ -50,13 +51,27 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
     { key: 'chamada', label: 'Chamada', estado: st.faltas.estado },
   ];
 
-  const footer = (aba === 'chamada' && chamadaBloqueio) ? null : (
+  const plano = draft.plano;
+  const footer = aba === 'plano' ? (
+    <>
+      {plano && (
+        <p className={`pp-plan-state pp-plan-state--foot ${plano.rejeicao ? 'is-rejeitado' : plano.validado ? 'is-validado' : ''}`}>
+          {plano.rejeicao
+            ? <><span className="is-reject"><DoubleCheck /></span><span><b>Plano rejeitado pelo coordenador.</b> {plano.rejeicao.obs}</span></>
+            : plano.validado ? <><span className="is-ok"><DoubleCheck /></span>Plano validado pelo coordenador.</> : <><Icon name="check" size={14} />Plano criado. Aguardando validação do coordenador.</>}
+        </p>
+      )}
+      <span style={{ flex: 1 }} />
+      <Button variant="ghost" onClick={close}>Cancelar</Button>
+      {onEditarPlano && <Button icon="pencil" onClick={() => onEditarPlano(draft)}>{plano ? 'Editar plano' : 'Criar plano'}</Button>}
+    </>
+  ) : (aba === 'chamada' && chamadaBloqueio) ? null : (
     <>
       {aba === 'chamada' && !draft.chamada.naoMinistrada && <span className="pp-drawer__count"><b>{presentes}</b> de {matriculados.length} presentes</span>}
       <span style={{ flex: 1 }} />
       <Button variant="ghost" onClick={close}>Cancelar</Button>
       <Button onClick={salvar} disabled={!dirty && !(aba === 'chamada' && !aula.chamada.feita)}>
-        {aba === 'chamada' ? 'Salvar chamada' : 'Salvar'}
+        {aba === 'chamada' ? 'Salvar chamada' : 'Salvar conteúdo'}
       </Button>
     </>
   );
@@ -68,8 +83,10 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
       <>
         <div className={`pp-chip pp-chip--${st.tempo}`}>{st.tempo === 'agora' ? 'Aula em andamento' : st.tempo === 'realizada' ? 'Aula realizada' : 'Próxima aula'}</div>
         <h2 className="pp-drawer__title">{disc.nome} · {turma.nome}</h2>
-        <p className="pp-drawer__sub">{aula.ordem}ª aula · {aula.inicio}–{aula.fim} · {DIAS[d.getDay()].toLowerCase()}, {d.getDate()} de {MESES[d.getMonth()]}</p>
-        <p className="pp-drawer__sub pp-drawer__sub--muted">{unidadeDe(aula).nome}</p>
+        <p className="pp-drawer__meta">
+          <span className="pp-drawer__meta-item"><Icon name="bookmark" size={11} />{aula.ordem}ª aula · {aula.inicio}–{aula.fim} · {DIAS[d.getDay()].toLowerCase()}, {d.getDate()} de {MESES[d.getMonth()]}</span>
+          <span className="pp-drawer__meta-item is-escola" title={unidadeDe(aula).nome}><Icon name="ctx-unidade" size={13} /><span>{unidadeDe(aula).nome.replace(/^Escola Municipal /, 'EM ')}</span></span>
+        </p>
       </>
     }>
       <div className="pp-tabs" role="tablist" aria-label="Seções da aula">
@@ -81,21 +98,7 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
         ))}
       </div>
 
-      {aba === 'plano' && (
-        <div className="pp-form">
-          {draft.plano && (
-            <p className={`pp-plan-state ${draft.plano.rejeicao ? 'is-rejeitado' : draft.plano.validado ? 'is-validado' : ''}`}>
-              {draft.plano.rejeicao
-                ? <><span className="is-reject"><DoubleCheck /></span><span><b>Plano rejeitado pelo coordenador.</b> {draft.plano.rejeicao.obs}</span></>
-                : draft.plano.validado ? <><span className="is-ok"><DoubleCheck /></span>Plano validado pelo coordenador.</> : <><Icon name="check" size={14} />Plano criado. Aguardando validação do coordenador.</>}
-            </p>
-          )}
-          <TextField label="Tema da aula" value={draft.plano?.tema ?? ''} onChange={v => update(a => ({ ...a, plano: { tema: v, objetivos: a.plano?.objetivos ?? '', metodologia: a.plano?.metodologia ?? '' } }))} />
-          <TextField label="Objetivos de aprendizagem" multiline value={draft.plano?.objetivos ?? ''} onChange={v => update(a => ({ ...a, plano: { tema: a.plano?.tema ?? '', objetivos: v, metodologia: a.plano?.metodologia ?? '' } }))} />
-          <TextField label="Metodologia e recursos" multiline value={draft.plano?.metodologia ?? ''} onChange={v => update(a => ({ ...a, plano: { tema: a.plano?.tema ?? '', objetivos: a.plano?.objetivos ?? '', metodologia: v } }))} />
-          <p className="pp-note">Os campos do plano são definidos por cliente no portal atual. Aqui estão três campos de exemplo.</p>
-        </div>
-      )}
+      {aba === 'plano' && <PlanoLeitura aula={draft} />}
 
       {aba === 'conteudo' && (
         <div className="pp-form">
@@ -176,5 +179,59 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba }: Props)
       </Modal>
     )}
     </>
+  );
+}
+
+
+/* ------------------------------------------------- Plano (só leitura) */
+/** Plano da aula em cascata: tópicos da Matriz (nível a nível) e o Detalhamento da aula. Situação e Editar plano ficam no rodapé. */
+function PlanoLeitura({ aula }: { aula: Aula }) {
+  const cfg = CONFIG_ESCOLA[aula.unidadeId];
+  const matriz = useMemo(() => matrizDa(aula.unidadeId, aula.turmaId, aula.disciplinaId).matriz, [aula.unidadeId, aula.turmaId, aula.disciplinaId]);
+  const r = useMemo(() => (cfg ? rascunhoDe(aula, cfg, matriz) : null), [aula, cfg, matriz]);
+  const p = aula.plano;
+
+  if (!p || !r) return (
+    <div className="pp-empty">
+      <Icon name="row-plano" size={28} />
+      <h3>Esta aula ainda não tem plano</h3>
+      <p>O plano é feito na tela de Planejamentos, com a Matriz Curricular e o detalhamento da aula. Use <b>Criar plano</b>, no rodapé.</p>
+    </div>
+  );
+  const sel = new Set(r.topicos);
+  const campos = (cfg?.campos ?? []).filter(c => r.campos[c.id]?.trim());
+  return (
+    <div className="pp-planview">
+      {matriz && sel.size > 0 && (
+        <section className="pp-planview__sec">
+          <h3 className="pp-planview__h">{matriz.nome} · {matriz.descricao}</h3>
+          <Cascata matriz={matriz} pai={null} sel={sel} />
+        </section>
+      )}
+      <section className="pp-planview__sec">
+        <h3 className="pp-planview__h">Detalhamento da aula</h3>
+        {campos.length ? (
+          <dl className="pp-planview__campos">
+            {campos.map(c => <div key={c.id}><dt>{c.label}</dt><dd>{r.campos[c.id]}</dd></div>)}
+          </dl>
+        ) : <p className="pp-note">Nenhum detalhamento preenchido.</p>}
+      </section>
+    </div>
+  );
+}
+
+function Cascata({ matriz, pai, sel }: { matriz: Matriz; pai: string | null; sel: Set<string> }) {
+  const itens = (matriz.filhos.get(pai) ?? []).filter(t => sel.has(t.id));
+  if (!itens.length) return null;
+  return (
+    <ul className={`pp-cascata ${pai ? '' : 'is-raiz'}`}>
+      {itens.map(t => (
+        <li key={t.id} className={`pp-cascata__item is-n${t.nivel}`}>
+          <small className="pp-cascata__nivel">{matriz.niveis[t.nivel - 1]}</small>
+          <p className="pp-cascata__txt">{t.codigo && <b className="pp-cascata__cod">{t.codigo}</b>}{t.texto}</p>
+          <Cascata matriz={matriz} pai={t.id} sel={sel} />
+        </li>
+      ))}
+    </ul>
   );
 }
