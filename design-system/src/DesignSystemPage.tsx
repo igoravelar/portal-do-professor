@@ -5,6 +5,8 @@ import { LessonCard, LessonSummaryCard, StatusRow } from '@portal/components/Les
 import { iconData, type IconName } from '@portal/lib/icons';
 import { addDays, gerarAulas, startOfWeek, statusDaAula, TODAY, type Aula } from '@portal/lib/agenda';
 import { AgendaBar, YearView } from '@portal/pages/AgendaPage';
+import { BibliotecaPage, Miniatura, TipoSelo } from '@portal/pages/BibliotecaPage';
+import { ARQUIVOS_INICIAIS, TIPOS, type TipoArq } from '@portal/lib/biblioteca';
 import { ArvorePlano, MatrizPainel, StatusValidacao } from '@portal/pages/PlanejamentosPage';
 import { PageTabs, type Aba } from '@portal/components/layout';
 import { ContextoModal, ContextoPagina, type Contexto } from '@portal/components/contexto';
@@ -29,7 +31,7 @@ import { RELATORIOS } from '@portal/lib/relatorios';
 
 export const SECOES: [string, string][] = [
   ['marca', 'Marca'], ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['medidas', 'Raios e espaços'], ['icones', 'Ícones'],
-  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['relatorios', 'Relatórios'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
+  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['relatorios', 'Relatórios'], ['biblioteca', 'Biblioteca'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
 ];
 
 const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }[] = [
@@ -107,7 +109,7 @@ export function DesignSystemPage() {
   const aulaFake = (plano: Aula['plano']) => ({ id: 'x', data: '2026-11-24', ordem: 1, plano } as Aula);
   const [abasDemo, setAbasDemo] = useState<Aba[]>([
     { id: 'a1', rota: 'agenda', n: 1 }, { id: 'p1', rota: 'planejamentos', n: 1 }, { id: 'p2', rota: 'planejamentos', n: 2 },
-    { id: 'n1', rota: 'notas', n: 1 }, { id: 'r1', rota: 'relatorios', n: 1 }, { id: 'x1', rota: 'atividades', n: 1 },
+    { id: 'n1', rota: 'notas', n: 1 }, { id: 'r1', rota: 'relatorios', n: 1 }, { id: 'x1', rota: 'biblioteca', n: 1 },
   ]);
   const [abaAtiva, setAbaAtiva] = useState('p2');
   const fecharDemo = (id: string) => { const i = abasDemo.findIndex(a => a.id === id); const r = abasDemo.filter(a => a.id !== id); setAbasDemo(r); if (abaAtiva === id) setAbaAtiva(r[i]?.id ?? r[i - 1]?.id ?? 'inicio'); };
@@ -715,6 +717,35 @@ export function DesignSystemPage() {
           <b> Sem campos configurados</b> (hoje o AEE): a tela avisa numa faixa amarela logo abaixo da grade (depois da legenda), e o painel mostra um estado vazio explicando que a Secretaria ainda não configurou os campos, só com o botão Voltar.
         </Spec>
       </Section>
+      <Section id="biblioteca" title="Biblioteca" intro={<>Repositório de documentos e links para os professores (antes “Atividades Extras”). Pastas, miniaturas ou lista, busca e filtros, links de compartilhamento. Arquivos fictícios. <Derived /></>}>
+        <h3>Selos de tipo e miniaturas</h3>
+        <div className="pp-ds__row">
+          {(Object.keys(TIPOS) as TipoArq[]).map(t => {
+            const a = ARQUIVOS_INICIAIS.find(x => x.tipo === t)!;
+            return (
+              <div key={t} className="pp-ds__demo pp-ds__demo--center" style={{ width: 190 }}>
+                <div className="pp-bib__thumb" style={{ width: 170, height: 120, margin: 0 }}><Miniatura a={a} /></div>
+                <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><TipoSelo tipo={t} />{TIPOS[t].rotulo}</span>
+              </div>
+            );
+          })}
+        </div>
+        <Spec>
+          Selo 18px, Extra Bold 9, branco sobre a cor do tipo: DOC <code>#3f73d9</code>, PPT <code>#d9692b</code>, XLS <code>#23864f</code>, PDF <code>#d23c3c</code>, IMG <code>#8752c6</code>, LINK <code>#0e7490</code> (ícone de corrente). Cor só identifica o tipo; o selo sempre traz a sigla.
+          Miniatura desenhada por tipo (página com título e linhas, planilha, slide 16:9, ilustração, cartão do site com inicial e domínio); imagens enviadas mostram a própria foto.
+        </Spec>
+        <h3>Tela</h3>
+        <div className="pp-ds__reltela" style={{ height: 760 }}><BibliotecaPage /></div>
+        <Spec>
+          Topo: título “Biblioteca” e as ações <b>Nova pasta</b> (secundário) e <b>Adicionar</b> (primário). Barra do container: busca, filtros <b>Tipo · Pessoas · Modificado</b> e o par <b>Miniaturas / Lista</b> (mesmo par de alternância da Agenda; a escolha fica salva no navegador).
+          Abaixo, a trilha de pastas (Biblioteca › pasta › subpasta) e a ordem (Nome ou Modificado, ↑↓). Com busca ou filtro, a procura vale para a Biblioteca toda e cada resultado mostra a pasta onde está.
+          <b> Miniaturas:</b> pastas em cartões compactos (ícone, nome, nº de itens, ⋯) e arquivos em cartões com selo, nome, ⋯ e miniatura de 150px. <b>Lista:</b> Nome (com o domínio nos links), Autor, Modificado, Tamanho, Compartilhar e ⋯.
+          Menu ⋯: Abrir, Compartilhar, Copiar link (se já compartilhado), Baixar / Abrir o site e Excluir (só para quem enviou). Bolinha com corrente = item compartilhado por link.
+          <b> Abrir</b> mostra a prévia grande com autor, data, tamanho (ou endereço) e o estado do compartilhamento. <b>Compartilhar</b> cria o link (quem pode abrir: professores da rede ou qualquer pessoa; validade 7 dias, 30 dias, fim do ano letivo ou sem validade), copia na hora e permite alterar ou desativar.
+          <b> Adicionar</b>: “Arquivo ou imagem” (arrastar ou escolher; DOC/DOCX, PPT/PPTX, XLS/XLSX, PDF, JPG/PNG; outros formatos são recusados com aviso) ou “Link de site” (endereço e título opcional), e a pasta de destino.
+        </Spec>
+      </Section>
+
       <Section id="login" title="Login" intro={<>Tela de entrada (<code>#/login</code>; “Sair” no menu do usuário volta para ela). Mesmo desenho do login do Zarpi, nas cores e na fonte do Portal. <Derived /></>}>
         <div className="pp-ds__row pp-ds__row--top">
           <figure className="pp-ds__login-fundo"><img src={fundoLogin} alt="Fundo do login: cena 3D isométrica com livros, play de vídeo, fone de áudio, A+, capelo, lápis, prancheta e calendário ligados por fluxos, em tons suaves" /><figcaption>Fundo · <code>bg-login-portal-prof1.png</code>: cena 3D de educação em tons suaves, clareando no centro e esverdeando no canto inferior direito; <code>cover</code>, 2560px</figcaption></figure>

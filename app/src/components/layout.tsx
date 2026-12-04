@@ -10,7 +10,7 @@ import { RELATORIOS, type RelKey } from '../lib/relatorios';
 
 /* ============================================================ Sidebar */
 const DS_URL = import.meta.env.DEV ? 'http://localhost:5174/' : '/design-system/';
-export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'antropometria' | 'relatorios' | 'atividades' | RelKey;
+export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'antropometria' | 'relatorios' | 'biblioteca' | RelKey;
 /** Item final do menu; `grupo` mostra uma legenda acima do primeiro item de cada grupo. */
 type NavFolha = { key: NavKey; label: string; grupo?: string };
 /** Submenu dentro de submenu (ex.: Relatórios › Educação especial), com recuo maior. */
@@ -33,7 +33,7 @@ export const NAV: NavDef[] = [
     ...RELATORIOS.filter(r => !r.especial).map(relFolha),
     { sub: 'especial', label: 'Educação especial', children: RELATORIOS.filter(r => r.especial).map(r => ({ key: r.key, label: r.menu })) },
   ] },
-  { key: 'atividades', label: 'Atividades Extras', icon: 'nav-atividades' },
+  { key: 'biblioteca', label: 'Biblioteca', icon: 'nav-biblioteca' },
 ];
 
 type SidebarProps = { current: NavKey; onNavigate: (k: NavKey) => void; collapsed: boolean; onToggle: () => void; mobileOpen: boolean; onCloseMobile: () => void };

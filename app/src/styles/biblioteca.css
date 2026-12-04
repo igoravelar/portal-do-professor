@@ -1,0 +1,149 @@
+/* ============================================================ Biblioteca
+   Repositório de documentos e links: pastas, miniaturas ou lista. */
+.pp-bib__acoes { display: flex; gap: 8px; }
+.pp-bib__painel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.pp-bib__barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--pp-border); }
+.pp-bib__busca { flex: 1 1 260px; min-width: 200px; }
+.pp-bib__busca .pp-search { width: 100%; }
+.pp-bib__espaco { flex: 0 0 0; margin-left: auto; }
+.pp-bib__sub { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 0; min-height: 40px; }
+.pp-bib__trilha { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; font-size: 13px; color: var(--pp-text-muted); }
+.pp-bib__trilha b { color: var(--pp-text); }
+.pp-bib__trilha button { padding: 4px 6px; border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--pp-neutral-700); }
+.pp-bib__trilha button:hover { background: var(--pp-brand-75); color: var(--pp-brand-700); }
+.pp-bib__trilha button.is-atual { color: var(--pp-text); font-size: 16px; font-weight: 700; }
+.pp-bib__trilha i { font-style: normal; color: var(--pp-neutral-450); padding: 0 2px; }
+.pp-bib__trilha .pp-bib__limpar { margin-left: 10px; font-size: 12px; color: var(--pp-brand-700); text-decoration: underline; }
+.pp-bib__ordem { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--pp-neutral-700); }
+.pp-bib__ordem:hover { background: var(--pp-brand-75); }
+.pp-bib__ordem b { color: var(--pp-brand-700); }
+
+.pp-bib__area { padding: 8px 16px 20px; display: flex; flex-direction: column; gap: 18px; }
+.pp-bib__h { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pp-neutral-700); margin: 6px 0 10px; }
+
+/* pastas */
+.pp-bib__pastas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.pp-bib__pasta { position: relative; display: flex; align-items: center; gap: 4px; padding-right: 4px; border: 1px solid var(--pp-border); border-radius: 10px; background: var(--pp-neutral-100, #f6f6f3); transition: background var(--pp-dur-fast), border-color var(--pp-dur-fast); }
+.pp-bib__pasta:hover { background: var(--pp-brand-75); border-color: var(--pp-brand-300, #cfe39c); }
+.pp-bib__pasta-abrir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 6px 12px 14px; text-align: left; }
+.pp-bib__pasta-ic { flex: none; color: var(--pp-icon); }
+.pp-bib__pasta-nome { min-width: 0; display: flex; flex-direction: column; font-size: 13px; font-weight: 600; color: var(--pp-text); }
+.pp-bib__pasta-nome b, .pp-bib__pasta-nome small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-bib__pasta-nome b { font-weight: 600; }
+.pp-bib__pasta-nome small { font-size: 11px; font-weight: 400; color: var(--pp-text-muted); }
+
+/* cartões de arquivo */
+.pp-bib__grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 14px; }
+.pp-bib__card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--pp-border); border-radius: 12px; background: var(--pp-neutral-100, #f6f6f3); padding: 0 4px 10px; transition: background var(--pp-dur-fast), border-color var(--pp-dur-fast), box-shadow var(--pp-dur-fast); }
+.pp-bib__card:hover { border-color: var(--pp-brand-300, #cfe39c); background: var(--pp-brand-50, #f8fbef); }
+.pp-bib__card-top { display: flex; align-items: center; gap: 8px; padding: 8px 0 8px 8px; min-width: 0; }
+.pp-bib__card-nome { flex: 1; min-width: 0; text-align: left; font-size: 13px; font-weight: 600; color: var(--pp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-bib__card-nome:hover { text-decoration: underline; }
+.pp-bib__thumb { display: block; margin: 0 6px; height: 150px; border-radius: 8px; overflow: hidden; background: #ecebe5; }
+.pp-bib__thumb:focus-visible { outline: 2px solid var(--pp-brand-500); outline-offset: 2px; }
+.pp-bib__onde { display: flex; align-items: center; gap: 5px; margin: 8px 8px 0; font-size: 11px; color: var(--pp-text-muted); }
+.pp-bib__onde .pp-icon { color: var(--pp-icon); }
+.pp-bib__compart { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--pp-brand-75); color: var(--pp-brand-700); }
+
+/* selo do tipo */
+.pp-tiposelo { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 18px; padding: 0 4px; border-radius: 4px; font-size: 9px; font-weight: 800; letter-spacing: .03em; color: #fff; }
+.pp-tiposelo--doc { background: #3f73d9; }
+.pp-tiposelo--ppt { background: #d9692b; }
+.pp-tiposelo--xls { background: #23864f; }
+.pp-tiposelo--pdf { background: #d23c3c; }
+.pp-tiposelo--img { background: #8752c6; }
+.pp-tiposelo--link { background: #0e7490; }
+
+/* menu de mais ações */
+.pp-bib__mais { position: relative; flex: none; }
+.pp-bib__mais .pp-iconbtn { width: 28px; height: 28px; }
+.pp-bib__menu { right: 0; top: calc(100% + 4px); }
+.pp-bib__menu button.is-perigo, .pp-bib__menu button.is-perigo .pp-icon { color: #d12424; }
+.pp-bib__menu button.is-perigo:hover { background: var(--pp-danger-bg); }
+
+/* miniaturas desenhadas */
+.pp-mini { width: 100%; height: 100%; display: block; }
+.pp-mini--foto { object-fit: cover; }
+.pp-mini--pagina, .pp-mini--slide { display: flex; justify-content: center; align-items: flex-end; padding: 14px 18px 0; }
+.pp-mini__folha { width: 72%; max-width: 130px; height: 100%; background: #fff; border-radius: 3px 3px 0 0; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 12px 10px; display: flex; flex-direction: column; gap: 5px; }
+.pp-mini__folha b { height: 6px; width: 60%; border-radius: 2px; background: #3f73d9; margin-bottom: 3px; }
+.pp-mini--pdf .pp-mini__folha { border-top: 6px solid #d23c3c; }
+.pp-mini--pdf .pp-mini__folha b { background: #444; }
+.pp-mini__folha i { height: 3px; border-radius: 2px; background: #d9d9d3; }
+.pp-mini__folha i.is-sub { width: 40%; background: #b9c9ef; margin-bottom: 4px; }
+.pp-mini__folha i.is-curta { width: 55%; }
+.pp-mini__grid { width: 86%; height: 100%; background: #fff; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 13px; gap: 1px; padding: 6px; align-content: start; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-radius: 3px 3px 0 0; }
+.pp-mini__grid i { background: #eef2ee; }
+.pp-mini__grid i.is-cab { background: #23864f; }
+.pp-mini__grid i.is-col { background: #dfeee5; }
+.pp-mini__grid i.is-cor { background: #f6d97a; }
+.pp-mini--slide { align-items: center; padding: 14px; }
+.pp-mini__sl { position: relative; width: 100%; max-width: 200px; aspect-ratio: 16 / 9; background: #fff; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.1); padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
+.pp-mini__sl b { height: 9px; width: 55%; border-radius: 2px; background: #d9692b; margin-bottom: 4px; }
+.pp-mini__sl i { height: 3px; width: 45%; border-radius: 2px; background: #d9d9d3; }
+.pp-mini__sl i.is-curta { width: 30%; }
+.pp-mini__fig { position: absolute; right: 10px; bottom: 10px; width: 36%; height: 52%; border-radius: 4px; }
+.pp-mini--link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; text-align: center; background: linear-gradient(180deg, #f2f7f7, #e6efef); }
+.pp-mini__fav { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 800; }
+.pp-mini--link b { font-size: 12px; color: var(--pp-text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-mini--link small { font-size: 11px; color: #0e7490; }
+
+/* lista */
+.pp-bib__tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pp-bib__tabela th { text-align: left; font-size: 12px; font-weight: 600; color: var(--pp-neutral-700); padding: 8px 10px; border-bottom: 1px solid var(--pp-border); white-space: nowrap; }
+.pp-bib__tabela th button { font-weight: 600; color: inherit; }
+.pp-bib__tabela th button:hover { color: var(--pp-brand-700); }
+.pp-bib__tabela td { padding: 6px 10px; border-bottom: 1px solid var(--pp-border); color: var(--pp-neutral-800); white-space: nowrap; }
+.pp-bib__tabela td:first-child { display: flex; align-items: center; gap: 8px; width: 100%; white-space: normal; }
+.pp-bib__tabela tbody tr:hover { background: var(--pp-brand-50, #f8fbef); }
+.pp-bib__lnome { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: left; padding: 4px 0; }
+.pp-bib__lnome > span { display: flex; flex-direction: column; min-width: 0; font-weight: 600; color: var(--pp-text); }
+.pp-bib__lnome small { font-size: 11px; font-weight: 400; color: var(--pp-text-muted); }
+.pp-bib__lnome:hover > span { text-decoration: underline; }
+.pp-bib__lnome .pp-bib__pasta-ic { width: 30px; }
+.pp-bib__tabela .is-acoes { text-align: right; width: 1%; }
+.pp-bib__tabela .is-acoes > * { display: inline-flex; vertical-align: middle; }
+
+/* visualizar */
+.pp-bib__ver { gap: 14px; }
+.pp-bib__ver-prev { height: 340px; border-radius: 10px; overflow: hidden; background: #ecebe5; }
+.pp-bib__ver-prev .pp-mini--pagina, .pp-bib__ver-prev .pp-mini--slide { padding-top: 24px; }
+.pp-bib__ver-prev .pp-mini__folha { max-width: 240px; padding: 22px 18px; gap: 8px; }
+.pp-bib__ver-prev .pp-mini__grid { max-width: 420px; grid-auto-rows: 22px; }
+.pp-bib__ver-prev .pp-mini__sl { max-width: 480px; padding: 22px 26px; gap: 10px; }
+.pp-bib__ver-prev .pp-mini__sl b { height: 18px; }
+.pp-bib__ver-prev .pp-mini__sl i { height: 6px; }
+.pp-bib__ver-prev .pp-mini--link { gap: 10px; }
+.pp-bib__ver-prev .pp-mini__fav { width: 64px; height: 64px; font-size: 28px; border-radius: 16px; }
+.pp-bib__ver-prev .pp-mini--link b { font-size: 16px; }
+.pp-bib__ver-prev .pp-mini--link small { font-size: 13px; }
+.pp-bib__ver-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; }
+.pp-bib__ver-dados dt { font-size: 11px; font-weight: 600; color: var(--pp-text-muted); text-transform: uppercase; letter-spacing: .03em; }
+.pp-bib__ver-dados dd { margin: 2px 0 0; font-size: 13px; color: var(--pp-text); }
+.pp-bib__ver-dados dd.is-url { word-break: break-all; color: #0e7490; }
+
+/* compartilhar e adicionar */
+.pp-bib__share, .pp-bib__add { display: flex; flex-direction: column; gap: 16px; }
+.pp-bib__share-link { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--pp-brand-400); border-radius: 8px; background: var(--pp-brand-50, #f8fbef); }
+.pp-bib__share-link .pp-icon { color: var(--pp-brand-700); flex: none; }
+.pp-bib__share-link input { flex: 1; min-width: 0; border: 0; background: none; font-size: 13px; color: var(--pp-text); outline: none; }
+.pp-bib__campo { display: flex; flex-direction: column; gap: 6px; }
+.pp-bib__campo > span { font-size: 12px; color: var(--pp-neutral-800); }
+.pp-bib__drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 16px; border: 2px dashed var(--pp-border-field); border-radius: 10px; text-align: center; cursor: pointer; color: var(--pp-neutral-700); transition: background var(--pp-dur-fast), border-color var(--pp-dur-fast); }
+.pp-bib__drop:hover, .pp-bib__drop.is-sobre { border-color: var(--pp-brand-500); background: var(--pp-brand-75); }
+.pp-bib__drop .pp-icon { color: var(--pp-brand-600, #7fa21d); }
+.pp-bib__drop b { font-size: 13px; color: var(--pp-text); }
+.pp-bib__drop u { color: var(--pp-brand-700); }
+.pp-bib__drop small { font-size: 11px; color: var(--pp-text-muted); }
+.pp-bib__erro { font-size: 12px; color: #d12424; }
+.pp-bib__fila { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow: auto; }
+.pp-bib__fila li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border: 1px solid var(--pp-border); border-radius: 8px; font-size: 13px; }
+.pp-bib__fila .pp-bib__fnome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-bib__fila small { color: var(--pp-text-muted); font-size: 11px; }
+.pp-bib__tirar .pp-icon { transform: rotate(45deg); }
+
+@media (max-width: 760px) {
+  .pp-bib__tabela .is-autor, .pp-bib__tabela .is-tam { display: none; }
+  .pp-bib__grade { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .pp-bib__thumb { height: 120px; }
+}

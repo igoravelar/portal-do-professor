@@ -97,3 +97,4 @@
 .pp-ds__reltela { height: 660px; display: flex; flex-direction: column; border: 1px solid var(--pp-border); border-radius: 10px; overflow: hidden; background: var(--pp-brand-50); }
 .pp-ds__reltela > .pp-page { flex: 1; min-height: 0; }
 .pp-ds__nota { margin: 6px 0 0; font-size: 11px; color: var(--pp-text-muted); }
+.pp-ds__reltela > .pp-bib { overflow: auto; }
