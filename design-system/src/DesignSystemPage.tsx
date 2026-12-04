@@ -24,10 +24,12 @@ import logoSimbolo from '@portal/assets/logo-portal-simbolo.svg';
 import logoCenti from '@portal/assets/logo-centi.svg';
 import logoHor from '@portal/assets/logo-portal-hor.svg';
 import fundoLogin from '@portal/assets/login/login-fundo.jpg';
+import { RelatorioPage } from '@portal/pages/RelatorioPage';
+import { RELATORIOS } from '@portal/lib/relatorios';
 
 export const SECOES: [string, string][] = [
   ['marca', 'Marca'], ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['medidas', 'Raios e espaços'], ['icones', 'Ícones'],
-  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
+  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['relatorios', 'Relatórios'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
 ];
 
 const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }[] = [
@@ -46,7 +48,7 @@ const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }
     ['--pp-neutral-250', '#d5d6d2', 'Borda de campo'], ['--pp-neutral-200', '#e2e5db', 'Divisor / painel'], ['--pp-neutral-150', '#edf0e8', 'Aula realizada'], ['--pp-neutral-100', '#f6f6f6', 'Filtro · fim de semana'],
   ] },
   { grupo: 'Submenu (fenda)', nota: 'Propostos para o submenu aberto. Não existem no Figma.', itens: [
-    ['--pp-nav-slot', '#eef7dc', 'Fundo da fenda'], ['--pp-nav-slot-hover', '#e4f1c8', 'Subitem · hover'], ['--pp-nav-slot-active', '#d9eab0', 'Subitem ativo'],
+    ['--pp-nav-slot', '#eef7dc', 'Fundo da fenda'], ['--pp-nav-slot-hover', '#e4f1c8', 'Subitem · hover'], ['--pp-nav-slot-active', '#d9eab0', 'Subitem ativo'], ['--pp-nav-slot-line', '#cfe39c', 'Linha vertical do submenu'],
   ] },
   { grupo: 'Semânticas', itens: [
     ['--pp-success', '#5ed200', 'Concluído'], ['--pp-danger', '#fb2f2f', 'Pendente'], ['--pp-reject', '#8e44d6', 'Plano rejeitado'], ['--pp-reject-text', '#5b2a91', 'Texto rejeitado'], ['--pp-reject-border', '#c9a8ee', 'Borda rejeitado'], ['--pp-reject-bg', '#f5eefd', 'Fundo rejeitado'], ['--pp-now', '#32c0a3', 'Aula agora'], ['--pp-now-text', '#95ffe9', 'Texto sobre "agora"'], ['--pp-now-accent', '#d2ff12', 'Marcador sobre "agora"'],
@@ -87,6 +89,8 @@ export function DesignSystemPage() {
   const [seg, setSeg] = useState<'p' | 'f'>('p');
   const [radio, setRadio] = useState<'sel' | 'tudo'>('sel');
   const [pressed, setPressed] = useState<'a' | 'b'>('b');
+  const [espAberto, setEspAberto] = useState(true);
+  const [relAtivo, setRelAtivo] = useState('rel-diario');
   const [subAberto, setSubAberto] = useState(true);
   const [subAtivo, setSubAtivo] = useState('notas');
   const [ano, setAno] = useState(TODAY.getFullYear());
@@ -258,7 +262,7 @@ export function DesignSystemPage() {
             <button type="button" className="pp-nav__item is-active"><Icon name="nav-agenda" size={15} className="pp-nav__icon" /><span className="pp-nav__label">Agenda</span></button>
             <button type="button" className="pp-nav__item is-parent-open"><Icon name="nav-avaliacoes" size={15} className="pp-nav__icon" /><span className="pp-nav__label">Avaliações</span><Icon name="chevron-down" size={9} className="pp-nav__chev is-open" /></button>
           </div>
-          <Spec>Item: 38px, raio 8, padding lateral 12, ícone 15px a 12px do texto, texto Bold 13 <code>neutral-700</code>, ícone <code>brand-600</code>. Subitem: 32px, SemiBold 12, alinhado ao texto do pai. Ativo: fundo <code>brand-100</code>, filete de 4×18px <code>brand-400</code>, texto <code>brand-700</code>. Grupo aberto: mesmo fundo, seta girada. Passe o mouse para ver o hover <Derived />.</Spec>
+          <Spec>A marca no topo do menu (logo inteira ou só o símbolo, com o menu recolhido) é um link que abre este Design System numa nova aba; no hover fica 80% opaca. Item: 38px, raio 8, padding lateral 12, ícone 15px a 12px do texto, texto Bold 13 <code>neutral-700</code>, ícone <code>brand-600</code>. Subitem: 32px, SemiBold 12, alinhado ao texto do pai. Ativo: fundo <code>brand-100</code>, filete de 4×18px <code>brand-400</code>, texto <code>brand-700</code>. Grupo aberto: mesmo fundo, seta girada. Passe o mouse para ver o hover <Derived />.</Spec>
         </div>
         <h3>Submenu em fenda <Derived /></h3>
         <div className="pp-ds__row pp-ds__row--top">
@@ -284,9 +288,47 @@ export function DesignSystemPage() {
           </div>
           <Spec>
             Clique em <b>Avaliações</b> para abrir e fechar. O submenu abre uma <b>fenda</b> entre o item-pai e o seguinte: faixa <code>nav-slot</code> de borda a borda do menu, sem sombra.
-            Uma linha vertical de 2px <code>brand-400</code>, alinhada ao centro do ícone do pai, fica recuada 18px do topo e da base da fenda.
+            Uma linha vertical de 2px <code>nav-slot-line</code> (<code>#cfe39c</code>, um tom acima do fundo da fenda), alinhada ao centro do ícone do pai, fica recuada 18px do topo e da base da fenda.
             Subitens: 38px, Semibold 13, texto alinhado aos títulos do menu; hover <code>nav-slot-hover</code>, ativo <code>nav-slot-active</code> com texto <code>brand-900</code> (a linha passa por cima do destaque).
             Animação: altura e opacidade em <code>--pp-dur-slow</code> (280ms) com <code>--pp-ease</code>; a seta gira junto. Com “reduzir movimento” ativo, abre sem animação. Fechado, os subitens saem da ordem do Tab.
+          </Spec>
+        </div>
+        <h3>Submenu em grupos e submenu interno (Relatórios) <Derived /></h3>
+        <div className="pp-ds__row pp-ds__row--top">
+          <div className="pp-ds__subdemo pp-ds__subdemo--rel">
+            <ul className="pp-nav">
+              <li>
+                <button type="button" className="pp-nav__item is-parent-open" aria-expanded><Icon name="nav-relatorios" size={15} className="pp-nav__icon" /><span className="pp-nav__label">Relatórios</span><Icon name="chevron-down" size={9} className="pp-nav__chev is-open" /></button>
+                <div className="pp-nav__slot is-open">
+                  <div className="pp-nav__slot-inner">
+                    <ul className="pp-nav__sub" aria-label="Submenu Relatórios (exemplo)">
+                      {RELATORIOS.filter(r => !r.especial).map((r, i, arr) => (
+                        <li key={r.key} className={i > 0 && r.grupo !== arr[i - 1].grupo ? 'has-divisor' : undefined}>
+                          <button type="button" className={`pp-nav__subitem ${relAtivo === r.key ? 'is-active' : ''}`} onClick={() => setRelAtivo(r.key)}>{r.menu}</button>
+                        </li>
+                      ))}
+                      <li className="pp-nav__subgrupo has-divisor">
+                        <button type="button" aria-expanded={espAberto} className={`pp-nav__subitem pp-nav__subpai ${espAberto ? 'is-open' : ''}`} onClick={() => setEspAberto(o => !o)}>
+                          <span>Educação especial</span><Icon name="chevron-down" size={8} className={`pp-nav__chev ${espAberto ? 'is-open' : ''}`} />
+                        </button>
+                        <div className={`pp-nav__slot2 ${espAberto ? 'is-open' : ''}`}>
+                          <div className="pp-nav__slot-inner">
+                            <ul className="pp-nav__sub2">
+                              {RELATORIOS.filter(r => r.especial).map(r => <li key={r.key}><button type="button" tabIndex={espAberto ? undefined : -1} className={`pp-nav__subitem is-nivel2 ${relAtivo === r.key ? 'is-active' : ''}`} onClick={() => setRelAtivo(r.key)}>{r.menu}</button></li>)}
+                            </ul>
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <Spec>
+            Submenus longos são divididos em <b>grupos sem título</b> (no Relatórios: diário e planejamento · avaliações e atividades · Educação especial), separados por um filete horizontal cinza de 1px (<code>rgba(63,65,56,.13)</code>) que começa 4px antes do texto e vai até a borda direita, com 5px de respiro acima e abaixo. O filtro do menu também procura pelo nome do grupo (“planejamento” mostra os quatro relatórios do primeiro grupo).
+            <b> Submenu interno</b> (Relatórios › Educação especial): um subitem com seta abre, na mesma fenda, a lista de segundo nível com recuo maior (texto a 54px, 30px de altura, Semibold 11,5) e uma linha vertical própria de 2px <code>nav-slot-line</code>, alinhada à esquerda do texto do subitem-pai (o “E” de Educação especial). Abre e fecha com a mesma animação de altura.
+            Só um submenu do menu fica aberto por vez: abrir Relatórios fecha Avaliações e vice-versa. Nomes longos no menu são encurtados (o título completo fica na tela) e, se ainda faltar espaço, terminam em reticências.
           </Spec>
         </div>
         <h3>Menu do usuário <Derived /></h3>
@@ -652,6 +694,22 @@ export function DesignSystemPage() {
         </Spec>
       </Section>
 
+      <Section id="relatorios" title="Relatórios" intro={<>Cada relatório ganhou uma tela própria, aberta pelo submenu <b>Relatórios</b>. No sistema atual eles ficavam escondidos no botão “Imprimir” de cada aba (regras FR-10, PL-09, NT-12, AT-09 e RA-01 a RA-03). O PDF de cada um será desenhado na próxima etapa. <Derived /></>}>
+        <div className="pp-ds__reltela">
+          <RelatorioPage key={relAtivo} rel={(RELATORIOS.find(r => r.key === relAtivo)?.key ?? 'rel-diario')} ctx={{ ano: '2026', unidadeId: 'ml', turmaId: '5c', disciplinaId: 'mat', periodoId: 'b4' }} setCtx={() => {}} />
+        </div>
+        <p className="pp-ds__nota">Troque o relatório pelo exemplo de submenu em “Menu lateral”.</p>
+        <Spec>
+          <b>Estrutura:</b> no topo, o título padrão <b>Relatórios</b> com a frase “Escolha os parâmetros e clique em Gerar para emitir o relatório.” à esquerda e o contexto (ano, escola, turma, disciplina, período) à direita, igual em todas as telas de relatório. No container: o <b>nome do relatório</b> aberto no menu (ex.: “Plano Educacional Individualizado (PEI)”; a descrição aparece ao passar o mouse) (Bold 13, 14px × 20px) com um filete <code>border</code> de borda a borda logo abaixo, e o formulário ocupando toda a largura (sem quadro de resumo ao lado).
+          <b> Linhas do formulário:</b> rótulo Regular 12 (sem negrito) numa coluna de 220px, centralizado na altura do controle e sem descrição embaixo (a explicação, quando existe, aparece ao passar o mouse no rótulo); controle à direita; sem filete entre as linhas (10px de respiro acima e abaixo de cada uma). Escolhas de 2 a 4 opções usam o seletor segmentado; 5 ou mais (tipo do plano, modelo da ficha) usam o select com uma dica por opção. Campos condicionais aparecem só quando fazem sentido (o mês só com “Um mês”; a forma do planejamento só no modelo Planejamento; disciplinas some nos tipos unificados).
+          <b> Disciplinas:</b> caixinhas em pílula; se o professor leciona só uma disciplina na turma, ela vem marcada e travada. <b>Intervalo de datas</b> (Plano de aula): dois campos de data com atalhos “Esta semana”, “Este mês” e o bimestre; a data final não pode ser anterior à inicial.
+          <b> Alunos:</b> lista com caixinhas, contador “Marcados X de Y” e atalhos Só cursando · Todos · Nenhum. Começa com os alunos cursando marcados.
+          <b> Barra de ações:</b> só os botões, à direita, sem texto de instrução: <b>Limpar</b> (volta aos padrões; habilitado só quando algo mudou) e <b>Gerar</b> (desabilitado com filtro incompleto ou com erro; o motivo aparece ao passar o mouse). Gerar não mexe no filtro da tela.
+          <b> Educação especial</b> (PEI, Pedagógico, Parecer descritivo, AEE; no menu sem a palavra “Relatório”): uma <b>grade</b> com os alunos do público de cada relatório (Nº, nome com as marcações AEE · Inclusão · Deficiência · Laudo em investigação, e matrícula) e uma coluna por bimestre (no PEI, uma só, do ano). Em cada célula, um botão redondo de 30px: <b>lápis</b> (fundo <code>brand-75</code>, borda <code>brand-300</code>) quando o relatório já existe, para editar; <b>+</b> (borda tracejada) quando ainda não existe, para criar do zero. A coluna do bimestre que vai ser emitido fica destacada. A caixinha à esquerda marca quem entra na emissão; no Pedagógico e no Parecer, quem não tem o bimestre preenchido fica desabilitado.
+          <b> Preenchimento</b> (painel lateral): campos definidos pelo município, na ordem configurada. Texto em <b>caixa de texto simples</b> (sem barra de formatação), com contador de 2.000 caracteres; múltipla seleção em pílulas, com opção que desmarca as outras (“Não realizou”, “Não realiza acompanhamento”); seleção única em caixinha. Pedagógico e Parecer: “Utiliza medicamentos? Se sim, qual?”, “Desenvolvimento e habilidades do estudante: habilidades escolares”, “Quais comportamentos a criança tem apresentado e quais intervenções foram realizadas?”, “Realizou triagem pela Secretaria Municipal de Educação” e “Realiza acompanhamento com multiprofissionais”. Obrigatórios têm * e, ao salvar vazios, ficam em vermelho, com a contagem no rodapé. Fechar com alterações pergunta antes.
+          <b> Sem campos configurados</b> (hoje o AEE): a tela avisa numa faixa amarela logo abaixo da grade (depois da legenda), e o painel mostra um estado vazio explicando que a Secretaria ainda não configurou os campos, só com o botão Voltar.
+        </Spec>
+      </Section>
       <Section id="login" title="Login" intro={<>Tela de entrada (<code>#/login</code>; “Sair” no menu do usuário volta para ela). Mesmo desenho do login do Zarpi, nas cores e na fonte do Portal. <Derived /></>}>
         <div className="pp-ds__row pp-ds__row--top">
           <figure className="pp-ds__login-fundo"><img src={fundoLogin} alt="Fundo do login: cena 3D isométrica com livros, play de vídeo, fone de áudio, A+, capelo, lápis, prancheta e calendário ligados por fluxos, em tons suaves" /><figcaption>Fundo · <code>bg-login-portal-prof1.png</code>: cena 3D de educação em tons suaves, clareando no centro e esverdeando no canto inferior direito; <code>cover</code>, 2560px</figcaption></figure>

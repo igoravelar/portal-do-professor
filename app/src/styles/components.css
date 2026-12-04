@@ -13,7 +13,10 @@
   border-right: 1px solid var(--pp-border); z-index: 20;
 }
 .pp-sidebar__top { height: var(--pp-topbar-h); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 16px; border-bottom: 1px solid var(--pp-border); }
-.pp-sidebar__logo { height: 30px; width: auto; }
+.pp-sidebar__logo { height: 30px; width: auto; display: block; }
+.pp-sidebar__marca { display: inline-flex; border-radius: 6px; transition: opacity var(--pp-dur-fast); }
+.pp-sidebar__marca:hover { opacity: .8; }
+.pp-sidebar__marca:focus-visible { outline: none; box-shadow: var(--pp-focus-ring); }
 .pp-sidebar__collapse { color: var(--pp-icon); }
 .pp-sidebar__filter { flex: none; padding: 12px 12px 12px; }
 .pp-sidebar__filter .pp-search__input { height: 34px; padding: 0 34px 0 12px; font-size: 13px; }
@@ -49,7 +52,7 @@
 .pp-nav__slot-inner { overflow: hidden; min-height: 0; }
 .pp-nav__sub { position: relative; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
 .pp-nav__sub::before { /* linha vertical alinhada ao centro do ícone do pai, sem tocar os limites da fenda */
-  content: ''; position: absolute; z-index: 1; left: 31px; top: 14px; bottom: 14px; width: 2px; border-radius: 1px; background: var(--pp-brand-400); pointer-events: none;
+  content: ''; position: absolute; z-index: 1; left: 31px; top: 14px; bottom: 14px; width: 2px; border-radius: 1px; background: var(--pp-nav-slot-line); pointer-events: none;
 }
 .pp-nav__subitem {
   position: relative; width: 100%; height: 32px; text-align: left; padding: 0 10px 0 40px; border-radius: 6px;
@@ -57,6 +60,20 @@
 }
 .pp-nav__subitem:hover { background: var(--pp-nav-slot-hover); color: var(--pp-neutral-900); }
 .pp-nav__subitem.is-active { color: var(--pp-brand-900); background: var(--pp-nav-slot-active); }
+/* grupos do submenu (Relatórios): separados por um filete cinza, sem título */
+.pp-nav__sub > li.has-divisor { margin-top: 5px; padding-top: 5px; position: relative; }
+.pp-nav__sub > li.has-divisor::before { content: ''; position: absolute; top: 0; left: 36px; right: 0; height: 1px; background: rgba(63, 65, 56, .13); }
+/* submenu dentro do submenu (Relatórios › Educação especial): abre igual, com recuo maior */
+.pp-nav__subgrupo { margin-top: 0; }
+.pp-nav__subpai { display: flex; align-items: center; gap: 8px; }
+.pp-nav__subpai > span { flex: 1; min-width: 0; }
+.pp-nav__subpai.is-open { color: var(--pp-neutral-900); }
+.pp-nav__slot2 { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--pp-dur-slow) var(--pp-ease), opacity var(--pp-dur-slow) var(--pp-ease); }
+.pp-nav__slot2.is-open { grid-template-rows: 1fr; opacity: 1; }
+.pp-nav__sub2 { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 2px 0 2px; }
+.pp-nav__sub2::before { content: ''; position: absolute; z-index: 1; left: 40px; top: 8px; bottom: 8px; width: 2px; border-radius: 1px; background: var(--pp-nav-slot-line); pointer-events: none; } /* alinhada ao início do texto do subitem-pai (o E de Educação) */
+.pp-nav__subitem { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-nav__subitem.is-nivel2 { height: 30px; padding-left: 54px; font-size: 11.5px; }
 .pp-nav__empty { padding: 8px 15px; color: var(--pp-text-muted); }
 .is-collapsed .pp-nav { padding: 0 10px 12px; }
 .is-collapsed .pp-nav__item { justify-content: center; padding: 0; }

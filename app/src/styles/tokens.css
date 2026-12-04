@@ -20,6 +20,7 @@
   --pp-nav-slot: #eef7dc;        /* [derivado] fenda do submenu */
   --pp-nav-slot-hover: #e4f1c8;  /* [derivado] hover de subitem */
   --pp-nav-slot-active: #d9eab0; /* [derivado] subitem ativo */
+  --pp-nav-slot-line: #cfe39c;   /* [derivado] linha vertical do submenu: um tom acima do fundo da fenda */
 
   /* ---------- Cores · Verdes de apoio (paleta Guidelines) ---------- */
   --pp-green-700: #60a81d;

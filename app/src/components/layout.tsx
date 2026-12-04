@@ -6,11 +6,21 @@ import logoSimbolo from '../assets/logo-portal-simbolo.svg';
 import logoCenti from '../assets/logo-centi.svg';
 import avatar from '../assets/avatar.jpg';
 import { notificacoesIniciais, type Notificacao } from '../data/mock';
+import { RELATORIOS, type RelKey } from '../lib/relatorios';
 
 /* ============================================================ Sidebar */
-export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'antropometria' | 'relatorios' | 'atividades';
-type NavDef = { key: NavKey; label: string; icon: IconName; children?: { key: NavKey; label: string }[] };
+const DS_URL = import.meta.env.DEV ? 'http://localhost:5174/' : '/design-system/';
+export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'antropometria' | 'relatorios' | 'atividades' | RelKey;
+/** Item final do menu; `grupo` mostra uma legenda acima do primeiro item de cada grupo. */
+type NavFolha = { key: NavKey; label: string; grupo?: string };
+/** Submenu dentro de submenu (ex.: Relatórios › Educação especial), com recuo maior. */
+type NavSub = { sub: string; label: string; children: NavFolha[] };
+type NavFilho = NavFolha | NavSub;
+type NavDef = { key: NavKey; label: string; icon: IconName; children?: NavFilho[] };
+const ehSub = (c: NavFilho): c is NavSub => 'sub' in c;
+const folhas = (cs?: NavFilho[]): NavFolha[] => (cs ?? []).flatMap(c => (ehSub(c) ? c.children : [c]));
 
+const relFolha = (r: typeof RELATORIOS[number]): NavFolha => ({ key: r.key, label: r.menu, grupo: r.grupo });
 export const NAV: NavDef[] = [
   { key: 'inicio', label: 'Início', icon: 'nav-inicio' },
   { key: 'agenda', label: 'Agenda', icon: 'nav-agenda' },
@@ -19,7 +29,10 @@ export const NAV: NavDef[] = [
     { key: 'notas', label: 'Notas e conceitos' },
     { key: 'antropometria', label: 'Antropometria' },
   ] },
-  { key: 'relatorios', label: 'Relatórios', icon: 'nav-relatorios' },
+  { key: 'relatorios', label: 'Relatórios', icon: 'nav-relatorios', children: [
+    ...RELATORIOS.filter(r => !r.especial).map(relFolha),
+    { sub: 'especial', label: 'Educação especial', children: RELATORIOS.filter(r => r.especial).map(r => ({ key: r.key, label: r.menu })) },
+  ] },
   { key: 'atividades', label: 'Atividades Extras', icon: 'nav-atividades' },
 ];
 
@@ -28,23 +41,37 @@ type SidebarProps = { current: NavKey; onNavigate: (k: NavKey) => void; collapse
 export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, onCloseMobile }: SidebarProps) {
   const [filtroDigitado, setFiltro] = useState('');
   const filtro = collapsed ? '' : filtroDigitado; // recolhido: o filtro não se aplica
-  const [expanded, setExpanded] = useState<NavKey | null>(NAV.find(n => n.children?.some(c => c.key === current))?.key ?? null);
+  const [expanded, setExpanded] = useState<NavKey | null>(NAV.find(n => folhas(n.children).some(c => c.key === current))?.key ?? null);
+  const [subAberto, setSubAberto] = useState<string | null>(NAV.flatMap(n => n.children ?? []).find(c => ehSub(c) && c.children.some(f => f.key === current)) ? 'especial' : null);
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const casa = (s: string) => norm(s).includes(norm(filtro));
   const items = NAV.map(n => {
-    if (!filtro) return n;
-    const kids = n.children?.filter(c => norm(c.label).includes(norm(filtro)));
-    if (norm(n.label).includes(norm(filtro))) return n;
+    if (!filtro || casa(n.label)) return n;
+    const kids = n.children?.map(c => {
+      if (!ehSub(c)) return casa(c.label) || (c.grupo && casa(c.grupo)) ? c : null;
+      if (casa(c.label)) return c;
+      const fs = c.children.filter(f => casa(f.label));
+      return fs.length ? { ...c, children: fs } : null;
+    }).filter(Boolean) as NavFilho[] | undefined;
     return kids?.length ? { ...n, children: kids } : null;
   }).filter(Boolean) as NavDef[];
+
+  const folhaBtn = (c: NavFolha, visivel: boolean, nivel2 = false) => (
+    <button type="button" tabIndex={visivel ? undefined : -1} className={`pp-nav__subitem ${nivel2 ? 'is-nivel2' : ''} ${current === c.key ? 'is-active' : ''}`}
+      aria-current={current === c.key ? 'page' : undefined} onClick={() => { onNavigate(c.key); onCloseMobile(); }}>{c.label}</button>
+  );
 
   return (
     <>
       <div className={`pp-scrim ${mobileOpen ? 'is-on' : ''}`} onClick={onCloseMobile} aria-hidden />
       <nav className={`pp-sidebar ${collapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`} aria-label="Menu principal">
         <div className="pp-sidebar__top">
-          {collapsed
-            ? <img src={logoSimbolo} alt="Portal do Professor" className="pp-sidebar__symbol" />
-            : <img src={logoPortal} alt="Portal do Professor" className="pp-sidebar__logo" />}
+          {/* a marca abre o Design System numa nova aba */}
+          <a href={DS_URL} target="_blank" rel="noopener noreferrer" className="pp-sidebar__marca" title="Abrir o Design System em nova aba" aria-label="Portal do Professor: abrir o Design System em nova aba">
+            {collapsed
+              ? <img src={logoSimbolo} alt="" className="pp-sidebar__symbol" />
+              : <img src={logoPortal} alt="" className="pp-sidebar__logo" />}
+          </a>
           {!collapsed && <IconButton variant="plain" icon="sidebar-collapse" iconSize={16} label="Recolher menu" onClick={onToggle} className="pp-sidebar__collapse" />}
         </div>
         <div className="pp-sidebar__filter">
@@ -55,8 +82,9 @@ export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, 
         <ul className="pp-nav">
           {items.map(n => {
             const isOpen = !!filtro || expanded === n.key;
-            const childActive = n.children?.some(c => c.key === current);
+            const childActive = folhas(n.children).some(c => c.key === current);
             const active = current === n.key || (!!childActive && (!isOpen || collapsed));
+            let grupoAnterior: string | undefined;
             return (
               <li key={n.key}>
                 <button type="button" className={`pp-nav__item ${active ? 'is-active' : ''} ${childActive && isOpen ? 'is-parent-open' : ''}`}
@@ -73,11 +101,35 @@ export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, 
                   <div className={`pp-nav__slot ${isOpen ? 'is-open' : ''}`} aria-hidden={!isOpen}>
                     <div className="pp-nav__slot-inner">
                       <ul className="pp-nav__sub" aria-label={`Submenu ${n.label}`}>
-                        {n.children.map(c => (
-                          <li key={c.key}>
-                            <button type="button" tabIndex={isOpen ? undefined : -1} className={`pp-nav__subitem ${current === c.key ? 'is-active' : ''}`} aria-current={current === c.key ? 'page' : undefined} onClick={() => { onNavigate(c.key); onCloseMobile(); }}>{c.label}</button>
-                          </li>
-                        ))}
+                        {n.children.map(c => {
+                          if (ehSub(c)) {
+                            const subOpen = !!filtro || subAberto === c.sub;
+                            const subAtivo = c.children.some(f => f.key === current);
+                            const divide = grupoAnterior !== undefined;
+                            grupoAnterior = undefined;
+                            return (
+                              <li key={c.sub} className={`pp-nav__subgrupo ${divide ? 'has-divisor' : ''}`}>
+                                <button type="button" tabIndex={isOpen ? undefined : -1} aria-expanded={subOpen}
+                                  className={`pp-nav__subitem pp-nav__subpai ${subAtivo && !subOpen ? 'is-active' : ''} ${subOpen ? 'is-open' : ''}`}
+                                  onClick={() => setSubAberto(s => (s === c.sub ? null : c.sub))}>
+                                  <span>{c.label}</span>
+                                  <Icon name="chevron-down" size={8} className={`pp-nav__chev ${subOpen ? 'is-open' : ''}`} />
+                                </button>
+                                <div className={`pp-nav__slot2 ${subOpen ? 'is-open' : ''}`} aria-hidden={!subOpen || !isOpen}>
+                                  <div className="pp-nav__slot-inner">
+                                    <ul className="pp-nav__sub2" aria-label={`Submenu ${c.label}`}>
+                                      {c.children.map(f => <li key={f.key}>{folhaBtn(f, isOpen && subOpen, true)}</li>)}
+                                    </ul>
+                                  </div>
+                                </div>
+                              </li>
+                            );
+                          }
+                          // grupos separados só por um filete cinza (sem título)
+                          const divide = !!c.grupo && grupoAnterior !== undefined && c.grupo !== grupoAnterior;
+                          grupoAnterior = c.grupo;
+                          return <li key={c.key} className={divide ? 'has-divisor' : undefined}>{folhaBtn(c, isOpen)}</li>;
+                        })}
                       </ul>
                     </div>
                   </div>
@@ -172,8 +224,8 @@ export function Notifications() {
    Cada item do menu abre uma aba na topbar. "Início" é fixo (nunca fecha).
    A fila rola na horizontal; setas e sombras em degradê indicam abas
    escondidas; o botão de janela lista todas as páginas abertas.        */
-export const rotuloDe = (k: NavKey) => NAV.flatMap(n => [n, ...(n.children ?? [])]).find(n => n.key === k)?.label ?? k;
-export const iconeDe = (k: NavKey): IconName => NAV.find(n => n.key === k || n.children?.some(c => c.key === k))?.icon ?? 'nav-inicio';
+export const rotuloDe = (k: NavKey) => NAV.flatMap(n => [n, ...folhas(n.children)]).find(n => n.key === k)?.label ?? k;
+export const iconeDe = (k: NavKey): IconName => NAV.find(n => n.key === k || folhas(n.children).some(c => c.key === k))?.icon ?? 'nav-inicio';
 
 /** Uma aba aberta: a mesma tela pode ter várias (n = 1, 2, 3...). */
 export type Aba = { id: string; rota: NavKey; n: number };
@@ -192,7 +244,13 @@ export function PageTabs({ abas, ativa, onIr, onFechar, onFecharTodas }: AbasPro
     const ro = new ResizeObserver(medir); ro.observe(m); return () => ro.disconnect();
   }, [medir]);
   useEffect(() => { // a aba ativa sempre fica visível
-    fila.current?.querySelector<HTMLElement>('.pp-ptab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    // rola só a fila de abas (scrollIntoView rolaria a página inteira, ex.: no Design System)
+    const m = fila.current, el = m?.querySelector<HTMLElement>('.pp-ptab.is-active');
+    if (m && el) {
+      const ini = el.getBoundingClientRect().left - m.getBoundingClientRect().left + m.scrollLeft, fim = ini + el.offsetWidth;
+      if (ini < m.scrollLeft) m.scrollTo({ left: ini, behavior: 'smooth' });
+      else if (fim > m.scrollLeft + m.clientWidth) m.scrollTo({ left: fim - m.clientWidth, behavior: 'smooth' });
+    }
     const t = setTimeout(medir, 350); medir(); return () => clearTimeout(t);
   }, [abas, ativa, medir]);
   const rolar = (dir: 1 | -1) => { const m = fila.current; if (m) m.scrollBy({ left: dir * Math.max(180, m.clientWidth * 0.6), behavior: 'smooth' }); };

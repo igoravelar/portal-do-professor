@@ -92,3 +92,8 @@
 .pp-ds__login-fundo { margin: 0; width: 420px; flex: none; display: flex; flex-direction: column; gap: 6px; }
 .pp-ds__login-fundo img { width: 100%; border-radius: 10px; border: 1px solid var(--pp-border); display: block; }
 .pp-ds__login-fundo figcaption { font-size: 11px; color: var(--pp-text-subtle); }
+/* Relatórios */
+.pp-ds__subdemo--rel { width: 260px; }
+.pp-ds__reltela { height: 660px; display: flex; flex-direction: column; border: 1px solid var(--pp-border); border-radius: 10px; overflow: hidden; background: var(--pp-brand-50); }
+.pp-ds__reltela > .pp-page { flex: 1; min-height: 0; }
+.pp-ds__nota { margin: 6px 0 0; font-size: 11px; color: var(--pp-text-muted); }

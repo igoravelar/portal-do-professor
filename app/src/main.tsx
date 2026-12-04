@@ -9,6 +9,7 @@ import './styles/components.css';
 import './styles/agenda.css';
 import './styles/planejamento.css';
 import './styles/notas.css';
+import './styles/relatorios.css';
 import './styles/login.css';
 
 /** #/login mostra a tela de entrada; “Sair” no menu do usuário volta para ela */

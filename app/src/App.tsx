@@ -11,9 +11,11 @@ import { AgendaPage } from './pages/AgendaPage';
 import { PlanejamentosPage } from './pages/PlanejamentosPage';
 import { AntropometriaPage } from './pages/AntropometriaPage';
 import { NotasPage } from './pages/NotasPage';
+import { RelatorioPage } from './pages/RelatorioPage';
+import { RELATORIOS, ehRelatorio } from './lib/relatorios';
 import { gerarAulas, statusDaAula, toISO, type Aula } from './lib/agenda';
 
-const ROTAS: NavKey[] = ['inicio', 'agenda', 'planejamentos', 'avaliacoes', 'notas', 'antropometria', 'relatorios', 'atividades'];
+const ROTAS: NavKey[] = ['inicio', 'agenda', 'planejamentos', 'avaliacoes', 'notas', 'antropometria', 'relatorios', 'atividades', ...RELATORIOS.map(r => r.key)];
 const rotaDoHash = (): NavKey => { const h = window.location.hash.replace('#/', '').split('/')[0] as NavKey; return ROTAS.includes(h) ? h : 'agenda'; };
 const CTX_INICIAL: Contexto = { ano: '2026', periodoId: 'b4' };
 
@@ -112,10 +114,11 @@ export function App() {
     if (a && k === 'agenda') return <AgendaPage aulasEntre={aulasEntre} ctx={a.ctx} setCtx={setCtxDe(a.id)} onOpen={openAula} />;
     if (a && k === 'planejamentos') return <PlanejamentosPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onSalvar={salvarAulas} onNovaAula={x => setExtras(e => [...e, x])} />;
     if (a && k === 'antropometria') return <AntropometriaPage ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
+    if (a && ehRelatorio(k)) return <RelatorioPage rel={k} ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
     if (a && k === 'notas') return <NotasPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onAbrirAula={x => openAula(x, 'chamada')} />;
     return (
       <div className="pp-page">
-        <div className="pp-page__head"><div><h1 className="pp-page__title">{rotuloDe(k)}</h1><p className="pp-page__subtitle">Tela ainda não prototipada. Nesta etapa, estão prontos a Agenda, Planejamentos, Notas e conceitos e Antropometria.</p></div></div>
+        <div className="pp-page__head"><div><h1 className="pp-page__title">{rotuloDe(k)}</h1><p className="pp-page__subtitle">Tela ainda não prototipada. Nesta etapa, estão prontos a Agenda, Planejamentos, Notas e conceitos, Antropometria e os Relatórios.</p></div></div>
         <div className="pp-panel pp-empty"><h3>Em breve</h3><p>Use o menu para abrir a Agenda, Planejamentos ou Avaliações › Notas e conceitos / Antropometria.</p></div>
       </div>
     );
