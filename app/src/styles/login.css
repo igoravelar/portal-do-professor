@@ -129,6 +129,7 @@
 .pp-login__trilho { position: absolute; inset: 0; display: flex; transition: transform .45s ease; } /* fora do fluxo: a altura vem do cartão, não da imagem */
 .pp-login__slide { flex: 0 0 100%; height: 100%; display: block; margin: 0 !important; }
 .pp-login__slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pp-login__slide.is-inteiro img { object-fit: contain; }
 .pp-login__seta {
   position: absolute; top: 50%; width: 34px; height: 34px; margin-top: -17px;
   display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;

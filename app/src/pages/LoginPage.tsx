@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Modal } from '../components/overlays';
 import logo from '../assets/logo-portal-hor.svg';
 import banner from '../assets/login/banner-exemplo.jpg';
+import bannerCenticast from '../assets/login/banner-centicast.png';
 import fundo from '../assets/login/login-fundo.jpg';
 import logoCenti from '../assets/logo-centi.svg';
 
@@ -16,8 +17,9 @@ import logoCenti from '../assets/logo-centi.svg';
 /** quem é da Centi entra “como” um professor */
 export const ehUsuarioCenti = (u: string) => /@centi\.com\.br\s*$/i.test(u.trim()) || /^centi[.\-_]/i.test(u.trim());
 
-const BANNERS = [
-  { src: banner, alt: 'CentiCast: Fechamento contábil, 26/11 às 14h', href: 'https://www.centi.com.br' },
+/* fundo: banners fora da proporção do espaço (371 × 536) aparecem inteiros, com o restante preenchido nesta cor */
+const BANNERS: { src: string; alt: string; href: string; fundo?: string }[] = [
+  { src: bannerCenticast, alt: 'CentiCast: Ano letivo 2027 – planejamento e organização da rede de ensino, com Pâmela Souza, 10/12/26 às 14 horas', href: 'https://www.centi.com.br' },
   { src: banner, alt: 'Banner de exemplo 2', href: 'https://www.centi.com.br' },
   { src: banner, alt: 'Banner de exemplo 3', href: 'https://www.centi.com.br' },
 ];
@@ -193,7 +195,7 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
             onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)}>
             <div className="pp-login__trilho" style={{ transform: `translateX(${-atual * 100}%)` }}>
               {BANNERS.map((b, i) => (
-                <a key={i} className="pp-login__slide" href={b.href} target="_blank" rel="noopener" aria-label={b.alt} tabIndex={i === atual ? 0 : -1}>
+                <a key={i} className={`pp-login__slide ${b.fundo ? 'is-inteiro' : ''}`} style={b.fundo ? { background: b.fundo } : undefined} href={b.href} target="_blank" rel="noopener" aria-label={b.alt} tabIndex={i === atual ? 0 : -1}>
                   <img src={b.src} alt={b.alt} width="371" height="536" />
                 </a>
               ))}
