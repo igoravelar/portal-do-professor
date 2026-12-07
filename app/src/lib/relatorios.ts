@@ -27,7 +27,7 @@ export type CampoRel =
 export type RelDef = {
   key: RelKey; menu: string; titulo: string; grupo: string; desc: string;
   campos: CampoRel[]; regras: string[];
-  /** relatórios de educação especial (Relatórios › Educação especial) */
+  /** relatórios de educação especial (Relatórios › Educação Integrativa) */
   especial?: { periodicidade: 'anual' | 'bimestral'; publico: string; criterio: (m: Marca) => boolean; exigePreenchido: boolean };
 };
 
@@ -125,30 +125,30 @@ export const RELATORIOS: RelDef[] = [
     campos: [ORDEM],
     regras: ['Considera os acessos da turma e da disciplina no ano letivo inteiro.', 'Alunos que nunca acessaram saem com o campo vazio.'],
   },
-  /* --------------------------------------- Educação especial (RA-01 a RA-03) */
+  /* --------------------------------------- Educação Integrativa (RA-01 a RA-03) */
   {
-    key: 'rel-pei', menu: 'PEI', titulo: 'Plano Educacional Individualizado (PEI)', grupo: 'Educação especial',
+    key: 'rel-pei', menu: 'PEI', titulo: 'Plano Educacional Individualizado (PEI)', grupo: 'Educação Integrativa',
     desc: 'Plano anual de cada aluno de AEE, de inclusão ou com deficiência.',
     campos: [ALUNOS],
     especial: { periodicidade: 'anual', publico: 'alunos de AEE, de inclusão ou com deficiência', criterio: m => m.aee || m.inclusao || m.deficiencia, exigePreenchido: false },
     regras: ['Sai com o ano letivo do filtro.', 'Aluno sem PEI preenchido sai com os campos em branco.'],
   },
   {
-    key: 'rel-pedagogico', menu: 'Pedagógico', titulo: 'Relatório pedagógico', grupo: 'Educação especial',
+    key: 'rel-pedagogico', menu: 'Pedagógico', titulo: 'Relatório pedagógico', grupo: 'Educação Integrativa',
     desc: 'Relatório bimestral dos alunos com deficiência.',
     campos: [ALUNOS],
     especial: { periodicidade: 'bimestral', publico: 'alunos com deficiência', criterio: m => m.deficiencia, exigePreenchido: true },
     regras: ['Só pode ser emitido para quem já tem o relatório do bimestre preenchido.'],
   },
   {
-    key: 'rel-parecer', menu: 'Parecer descritivo', titulo: 'Parecer descritivo pedagógico', grupo: 'Educação especial',
+    key: 'rel-parecer', menu: 'Parecer descritivo', titulo: 'Parecer descritivo pedagógico', grupo: 'Educação Integrativa',
     desc: 'Parecer bimestral dos alunos em investigação de laudo.',
     campos: [ALUNOS],
     especial: { periodicidade: 'bimestral', publico: 'alunos em investigação de laudo', criterio: m => m.investigacao, exigePreenchido: true },
     regras: ['Só pode ser emitido para quem já tem o parecer do bimestre preenchido.'],
   },
   {
-    key: 'rel-aee', menu: 'AEE', titulo: 'Relatório do AEE', grupo: 'Educação especial',
+    key: 'rel-aee', menu: 'AEE', titulo: 'Relatório do AEE', grupo: 'Educação Integrativa',
     desc: 'Relatório bimestral do Atendimento Educacional Especializado.',
     campos: [ALUNOS],
     especial: { periodicidade: 'bimestral', publico: 'alunos de AEE', criterio: m => m.aee, exigePreenchido: false },
@@ -160,7 +160,7 @@ export const relDef = (k: string) => RELATORIOS.find(r => r.key === k);
 export const ehRelatorio = (k: string): k is RelKey => k.startsWith('rel-');
 
 /* =====================================================================
-   Educação especial — marcações dos alunos e campos de cada relatório
+   Educação Integrativa — marcações dos alunos e campos de cada relatório
    (no sistema real vêm da ficha do aluno e da configuração do município
    em "Campos do relatório avaliativo", por matriz, série e ano letivo)
    ===================================================================== */

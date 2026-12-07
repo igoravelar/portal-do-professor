@@ -63,7 +63,7 @@
 /* grupos do submenu (Relatórios): separados por um filete cinza, sem título */
 .pp-nav__sub > li.has-divisor { margin-top: 5px; padding-top: 5px; position: relative; }
 .pp-nav__sub > li.has-divisor::before { content: ''; position: absolute; top: 0; left: 36px; right: 0; height: 1px; background: rgba(63, 65, 56, .13); }
-/* submenu dentro do submenu (Relatórios › Educação especial): abre igual, com recuo maior */
+/* submenu dentro do submenu (Relatórios › Educação Integrativa): abre igual, com recuo maior */
 .pp-nav__subgrupo { margin-top: 0; }
 .pp-nav__subpai { display: flex; align-items: center; gap: 8px; }
 .pp-nav__subpai > span { flex: 1; min-width: 0; }

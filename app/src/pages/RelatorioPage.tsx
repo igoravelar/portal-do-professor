@@ -17,7 +17,7 @@ import {
    - Corpo: o formulário dos parâmetros (linhas rótulo · controle) e, ao lado,
      o resumo "Vai sair assim" com as regras do relatório.
    - Rodapé: barra de ações com Limpar (volta aos padrões) e Gerar.
-   - Educação especial: a lista mostra só os alunos do público do relatório,
+   - Educação Integrativa: a lista mostra só os alunos do público do relatório,
      com o que já foi preenchido em cada bimestre, e o botão Preencher/Editar
      abre o lançamento (RA-02) num painel lateral.
    O PDF de cada relatório será desenhado na próxima etapa.
@@ -325,7 +325,7 @@ function ListaAlunos({ alunos, sel, onMudar, pronto, dica, rotuloVazio, especial
   );
 }
 
-/* Educação especial: grade com os alunos do público e um acesso por bimestre (ou um só, no PEI).
+/* Educação Integrativa: grade com os alunos do público e um acesso por bimestre (ou um só, no PEI).
    Lápis = relatório já preenchido (editar); + = ainda não existe (criar do zero).
    A coluna do bimestre que vai ser emitido fica destacada; a caixinha marca quem entra na emissão. */
 function GradeEspecial({ alunos, sel, alternar, especial }: { alunos: Aluno[]; sel: string[]; alternar: (id: string) => void; especial: Especial }) {

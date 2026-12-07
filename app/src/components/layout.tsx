@@ -13,7 +13,7 @@ const DS_URL = import.meta.env.DEV ? 'http://localhost:5174/' : '/design-system/
 export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'antropometria' | 'relatorios' | 'biblioteca' | RelKey;
 /** Item final do menu; `grupo` mostra uma legenda acima do primeiro item de cada grupo. */
 type NavFolha = { key: NavKey; label: string; grupo?: string };
-/** Submenu dentro de submenu (ex.: Relatórios › Educação especial), com recuo maior. */
+/** Submenu dentro de submenu (ex.: Relatórios › Educação Integrativa), com recuo maior. */
 type NavSub = { sub: string; label: string; children: NavFolha[] };
 type NavFilho = NavFolha | NavSub;
 type NavDef = { key: NavKey; label: string; icon: IconName; children?: NavFilho[] };
@@ -31,7 +31,7 @@ export const NAV: NavDef[] = [
   ] },
   { key: 'relatorios', label: 'Relatórios', icon: 'nav-relatorios', children: [
     ...RELATORIOS.filter(r => !r.especial).map(relFolha),
-    { sub: 'especial', label: 'Educação especial', children: RELATORIOS.filter(r => r.especial).map(r => ({ key: r.key, label: r.menu })) },
+    { sub: 'especial', label: 'Educação Integrativa', children: RELATORIOS.filter(r => r.especial).map(r => ({ key: r.key, label: r.menu })) },
   ] },
   { key: 'biblioteca', label: 'Acervo Digital', icon: 'nav-biblioteca' },
 ];
