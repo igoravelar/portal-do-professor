@@ -39,7 +39,7 @@ export function BibliotecaPage() {
   const filtrando = !!busca.trim() || tipo !== 'todos' || autor !== 'todos' || periodo !== 'todos';
   const pastaAtual = pastas.find(p => p.id === atual) ?? null;
   const trilha = useMemo(() => { const t: Pasta[] = []; for (let p = pastaAtual; p; p = pastas.find(x => x.id === p!.paiId) ?? null) t.unshift(p); return t; }, [pastaAtual, pastas]);
-  const nomePasta = (id: string | null) => (id ? pastas.find(p => p.id === id)?.nome ?? '' : 'Biblioteca');
+  const nomePasta = (id: string | null) => (id ? pastas.find(p => p.id === id)?.nome ?? '' : 'Acervo Digital');
   const autores = useMemo(() => [...new Set([...pastas, ...arquivos].map(x => x.autor))].sort(), [pastas, arquivos]);
 
   const ordenar = <T extends { nome: string; modificado: string }>(l: T[]) => [...l].sort((x, y) => {
@@ -114,7 +114,7 @@ export function BibliotecaPage() {
     <div className="pp-page pp-bib">
       <div className="pp-page__head">
         <div>
-          <h1 className="pp-page__title">Biblioteca</h1>
+          <h1 className="pp-page__title">Acervo Digital</h1>
           <p className="pp-page__subtitle">Documentos, apresentações, planilhas, imagens e links da rede.</p>
         </div>
         <div className="pp-bib__acoes">
@@ -125,7 +125,7 @@ export function BibliotecaPage() {
 
       <div className="pp-panel pp-bib__painel">
         <div className="pp-bib__barra">
-          <div className="pp-bib__busca"><SearchField value={busca} onChange={setBusca} placeholder="Buscar na Biblioteca..." label="Buscar na Biblioteca" /></div>
+          <div className="pp-bib__busca"><SearchField value={busca} onChange={setBusca} placeholder="Buscar no Acervo Digital..." label="Buscar no Acervo Digital" /></div>
           <Select label="Tipo" placeholder="Tipo" width={168} value={tipo} onChange={v => setTipo(v as TipoArq | 'todos')}
             options={[{ value: 'todos', label: 'Todos os tipos' }, ...(Object.keys(TIPOS) as TipoArq[]).map(k => ({ value: k, label: TIPOS[k].plural }))]} />
           <Select label="Autor" placeholder="Pessoas" width={196} value={autor} onChange={setAutor}
@@ -140,11 +140,11 @@ export function BibliotecaPage() {
 
         <div className="pp-bib__sub">
           {filtrando ? (
-            <p className="pp-bib__trilha"><b>{pastasVis.length + arqsVis.length}</b>&nbsp;{pastasVis.length + arqsVis.length === 1 ? 'resultado' : 'resultados'} em toda a Biblioteca
+            <p className="pp-bib__trilha"><b>{pastasVis.length + arqsVis.length}</b>&nbsp;{pastasVis.length + arqsVis.length === 1 ? 'resultado' : 'resultados'} em todo o Acervo Digital
               <button type="button" className="pp-bib__limpar" onClick={limparFiltros}>Limpar busca e filtros</button></p>
           ) : (
             <nav className="pp-bib__trilha" aria-label="Pastas">
-              <button type="button" onClick={() => abrirPasta(null)} className={!atual ? 'is-atual' : ''}>Biblioteca</button>
+              <button type="button" onClick={() => abrirPasta(null)} className={!atual ? 'is-atual' : ''}>Acervo Digital</button>
               {trilha.map(p => <span key={p.id}><i aria-hidden>›</i><button type="button" onClick={() => abrirPasta(p.id)} className={p.id === atual ? 'is-atual' : ''}>{p.nome}</button></span>)}
             </nav>
           )}
@@ -244,9 +244,9 @@ export function BibliotecaPage() {
       {adicionando && <Adicionar pastas={pastas} atual={atual} onClose={() => setAdicionando(false)} onAdicionar={adicionar} />}
       {criandoPasta && <NovaPasta onClose={() => setCriandoPasta(false)} onCriar={criarPasta} onde={nomePasta(atual)} />}
       {excluindo && (
-        <Modal open onClose={() => setExcluindo(null)} title="Excluir da Biblioteca?" width={460}
+        <Modal open onClose={() => setExcluindo(null)} title="Excluir do Acervo Digital?" width={460}
           footer={<><Button variant="secondary" size="sm" onClick={() => setExcluindo(null)}>Voltar</Button><Button variant="danger" size="sm" icon="lixeira" onClick={() => excluir(excluindo)}>Excluir</Button></>}>
-          <p className="pp-plan__modal-txt">“{excluindo.nome}” sai da Biblioteca para todos os professores{excluindo.link ? ' e o link de compartilhamento deixa de funcionar' : ''}.</p>
+          <p className="pp-plan__modal-txt">“{excluindo.nome}” sai do Acervo Digital para todos os professores{excluindo.link ? ' e o link de compartilhamento deixa de funcionar' : ''}.</p>
         </Modal>
       )}
     </div>
@@ -351,7 +351,7 @@ function Visualizar({ a, pasta, onClose, onBaixar, onCompartilhar, onExcluir }: 
         <div><dt>Autor</dt><dd>{a.autor === EU ? `${a.autor} (você)` : a.autor}</dd></div>
         <div><dt>Modificado</dt><dd>{dataFmt(a.modificado)}</dd></div>
         {a.tipo === 'link' ? <div><dt>Endereço</dt><dd className="is-url">{a.url}</dd></div> : <div><dt>Tamanho</dt><dd>{tamanhoFmt(a.tamanho)}</dd></div>}
-        <div><dt>Compartilhamento</dt><dd>{a.link ? (a.link.acesso === 'publico' ? 'Qualquer pessoa com o link' : a.link.acesso === 'rede' ? 'Professores da rede com o link' : `${a.link.pessoas.length} ${a.link.pessoas.length === 1 ? 'pessoa' : 'pessoas'} com acesso`) : 'Só na Biblioteca'}</dd></div>
+        <div><dt>Compartilhamento</dt><dd>{a.link ? (a.link.acesso === 'publico' ? 'Qualquer pessoa com o link' : a.link.acesso === 'rede' ? 'Professores da rede com o link' : `${a.link.pessoas.length} ${a.link.pessoas.length === 1 ? 'pessoa' : 'pessoas'} com acesso`) : 'Só no Acervo Digital'}</dd></div>
       </dl>
     </Modal>
   );
@@ -483,7 +483,7 @@ function Adicionar({ pastas, atual, onClose, onAdicionar }: { pastas: Pasta[]; a
   };
   const caminho = (p: Pasta): string => (p.paiId ? `${caminho(pastas.find(x => x.id === p.paiId)!)} › ${p.nome}` : p.nome);
   return (
-    <Modal open onClose={onClose} title="Adicionar à Biblioteca" width={560}
+    <Modal open onClose={onClose} title="Adicionar ao Acervo Digital" width={560}
       footer={<>
         <Button variant="secondary" size="sm" onClick={onClose}>Cancelar</Button>
         <Button size="sm" icon="plus" disabled={modo === 'link' ? !urlOk : arqs.length === 0} onClick={confirmar}>
@@ -517,12 +517,12 @@ function Adicionar({ pastas, atual, onClose, onAdicionar }: { pastas: Pasta[]; a
         ) : (
           <>
             <TextField label="Endereço do site" placeholder="https://..." value={url} onChange={setUrl} hint={url && !urlOk ? 'Confira o endereço: ele precisa ter um domínio, como novaescola.org.br.' : undefined} />
-            <TextField label="Título (opcional)" placeholder={urlOk ? dominio(urlOk) : 'Como o link vai aparecer na Biblioteca'} value={titulo} onChange={setTitulo} />
+            <TextField label="Título (opcional)" placeholder={urlOk ? dominio(urlOk) : 'Como o link vai aparecer no Acervo Digital'} value={titulo} onChange={setTitulo} />
           </>
         )}
         <Campo rotulo="Salvar em">
           <Select up label="Pasta de destino" placeholder="Pasta" width={320} value={destino} onChange={setDestino}
-            options={[{ value: 'raiz', label: 'Biblioteca (início)' }, ...pastas.map(p => ({ value: p.id, label: caminho(p) })).sort((x, y) => x.label.localeCompare(y.label, 'pt-BR'))]} />
+            options={[{ value: 'raiz', label: 'Acervo Digital (início)' }, ...pastas.map(p => ({ value: p.id, label: caminho(p) })).sort((x, y) => x.label.localeCompare(y.label, 'pt-BR'))]} />
         </Campo>
       </div>
     </Modal>

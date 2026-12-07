@@ -131,7 +131,7 @@ export function App() {
     if (a && k === 'notas') return <NotasPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onAbrirAula={x => openAula(x, 'chamada')} />;
     return (
       <div className="pp-page">
-        <div className="pp-page__head"><div><h1 className="pp-page__title">{rotuloDe(k)}</h1><p className="pp-page__subtitle">Tela ainda não prototipada. Nesta etapa, estão prontos a Agenda, Planejamentos, Notas e conceitos, Antropometria, os Relatórios e a Biblioteca.</p></div></div>
+        <div className="pp-page__head"><div><h1 className="pp-page__title">{rotuloDe(k)}</h1><p className="pp-page__subtitle">Tela ainda não prototipada. Nesta etapa, estão prontos a Agenda, Planejamentos, Notas e conceitos, Antropometria, os Relatórios e o Acervo Digital.</p></div></div>
         <div className="pp-panel pp-empty"><h3>Em breve</h3><p>Use o menu para abrir a Agenda, Planejamentos ou Avaliações › Notas e conceitos / Antropometria.</p></div>
       </div>
     );

@@ -33,7 +33,7 @@ export const NAV: NavDef[] = [
     ...RELATORIOS.filter(r => !r.especial).map(relFolha),
     { sub: 'especial', label: 'Educação especial', children: RELATORIOS.filter(r => r.especial).map(r => ({ key: r.key, label: r.menu })) },
   ] },
-  { key: 'biblioteca', label: 'Biblioteca', icon: 'nav-biblioteca' },
+  { key: 'biblioteca', label: 'Acervo Digital', icon: 'nav-biblioteca' },
 ];
 
 type SidebarProps = { current: NavKey; onNavigate: (k: NavKey) => void; collapsed: boolean; onToggle: () => void; mobileOpen: boolean; onCloseMobile: () => void };

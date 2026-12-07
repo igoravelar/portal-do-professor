@@ -32,7 +32,7 @@ import { RELATORIOS } from '@portal/lib/relatorios';
 
 export const SECOES: [string, string][] = [
   ['marca', 'Marca'], ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['medidas', 'Raios e espaços'], ['icones', 'Ícones'],
-  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['inicio', 'Início'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['relatorios', 'Relatórios'], ['biblioteca', 'Biblioteca'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
+  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['inicio', 'Início'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['relatorios', 'Relatórios'], ['biblioteca', 'Acervo Digital'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
 ];
 
 const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }[] = [
@@ -732,7 +732,7 @@ export function DesignSystemPage() {
           <b> Sem campos configurados</b> (hoje o AEE): a tela avisa numa faixa amarela logo abaixo da grade (depois da legenda), e o painel mostra um estado vazio explicando que a Secretaria ainda não configurou os campos, só com o botão Voltar.
         </Spec>
       </Section>
-      <Section id="biblioteca" title="Biblioteca" intro={<>Repositório de documentos e links para os professores (antes “Atividades Extras”). Pastas, miniaturas ou lista, busca e filtros, links de compartilhamento. Arquivos fictícios. <Derived /></>}>
+      <Section id="biblioteca" title="Acervo Digital" intro={<>Repositório de documentos e links para os professores (antes “Atividades Extras” e depois “Biblioteca”). Pastas, miniaturas ou lista, busca e filtros, links de compartilhamento. Arquivos fictícios. <Derived /></>}>
         <h3>Selos de tipo e miniaturas</h3>
         <div className="pp-ds__row">
           {(Object.keys(TIPOS) as TipoArq[]).map(t => {
@@ -752,8 +752,8 @@ export function DesignSystemPage() {
         <h3>Tela</h3>
         <div className="pp-ds__reltela" style={{ height: 760 }}><BibliotecaPage /></div>
         <Spec>
-          Topo: título “Biblioteca” e as ações <b>Nova pasta</b> (secundário) e <b>Adicionar</b> (primário). Barra do container: busca, filtros <b>Tipo · Pessoas · Modificado</b> e o par <b>Miniaturas / Lista</b> (mesmo par de alternância da Agenda; a escolha fica salva no navegador).
-          Abaixo, a trilha de pastas (Biblioteca › pasta › subpasta) e a ordem (Nome ou Modificado, ↑↓). Com busca ou filtro, a procura vale para a Biblioteca toda e cada resultado mostra a pasta onde está.
+          Topo: título “Acervo Digital” e as ações <b>Nova pasta</b> (secundário) e <b>Adicionar</b> (primário). Barra do container: busca, filtros <b>Tipo · Pessoas · Modificado</b> e o par <b>Miniaturas / Lista</b> (mesmo par de alternância da Agenda; a escolha fica salva no navegador).
+          Abaixo, a trilha de pastas (Acervo Digital › pasta › subpasta) e a ordem (Nome ou Modificado, ↑↓). Com busca ou filtro, a procura vale para o Acervo Digital todo e cada resultado mostra a pasta onde está.
           <b> Miniaturas:</b> pastas em cartões compactos (ícone, nome, nº de itens, ⋯) e arquivos em cartões com selo, nome, ⋯ e miniatura de 150px. <b>Lista:</b> Nome (com o domínio nos links), Autor, Modificado, Tamanho, Compartilhar e ⋯.
           Menu ⋯: Abrir, Compartilhar, Copiar link (se já compartilhado), Baixar / Abrir o site e Excluir (só para quem enviou). Bolinha com corrente = item compartilhado por link.
           <b> Abrir</b> mostra a prévia grande com autor, data, tamanho (ou endereço) e o estado do compartilhamento. <b>Compartilhar</b>: campo para buscar usuários do sistema por nome ou e-mail (setas + Enter adicionam), lista <b>Pessoas com acesso</b> (quem enviou primeiro, demais com × para remover) e <b>Quem pode abrir o link</b> (título em negrito, separado da lista por um filete na largura do conteúdo): Restrito (só as pessoas da lista), Todos os professores da rede ou Qualquer pessoa. Criar copia o link na hora; depois dá para alterar ou desativar.
