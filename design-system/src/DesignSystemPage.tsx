@@ -6,6 +6,7 @@ import { iconData, type IconName } from '@portal/lib/icons';
 import { addDays, gerarAulas, startOfWeek, statusDaAula, TODAY, type Aula } from '@portal/lib/agenda';
 import { AgendaBar, YearView } from '@portal/pages/AgendaPage';
 import { BibliotecaPage, Miniatura, TipoSelo } from '@portal/pages/BibliotecaPage';
+import { InicioPage } from '@portal/pages/InicioPage';
 import { ARQUIVOS_INICIAIS, TIPOS, type TipoArq } from '@portal/lib/biblioteca';
 import { ArvorePlano, MatrizPainel, StatusValidacao } from '@portal/pages/PlanejamentosPage';
 import { PageTabs, type Aba } from '@portal/components/layout';
@@ -31,7 +32,7 @@ import { RELATORIOS } from '@portal/lib/relatorios';
 
 export const SECOES: [string, string][] = [
   ['marca', 'Marca'], ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['medidas', 'Raios e espaços'], ['icones', 'Ícones'],
-  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['relatorios', 'Relatórios'], ['biblioteca', 'Biblioteca'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
+  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['inicio', 'Início'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['relatorios', 'Relatórios'], ['biblioteca', 'Biblioteca'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
 ];
 
 const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }[] = [
@@ -404,6 +405,20 @@ export function DesignSystemPage() {
           Fica no topo das telas que precisam de filtro (à direita do título). Sempre numa linha só, ao lado do título: o que não cabe vira reticências. Enquanto falta algum filtro, um balão escuro abaixo do botão ⇄ diz “Clique aqui para escolher / escola, turma e disciplina.” (duas linhas). O balão só informa: não é clicável e fica atrás de janelas suspensas, como a lista de abas.
           A janela de escolha abre <b>só sobre a área dos containers</b>, com véu preto 50%, como a escolha de escola da Agenda. Mostra a sequência <b>Ano › Escola › Turma › Disciplina › Período</b> (rótulo 10px em caixa alta, valor Bold 13; escola abreviada como “EM”), com filete lima à esquerda — vermelho quando falta algo.
           O botão ⇄ (sólido <code>brand-500</code>, hover verde-escuro) fica colado à direita da caixa, quadrado e na mesma altura (48px), só com os cantos da direita arredondados. Ele abre a janela <b>“Onde você quer trabalhar?”</b>: selects de Ano letivo, Período, Escola, Turma e Disciplina (cada um habilita o seguinte) e, abaixo de “Suas turmas” (com uma linha até a borda direita dos campos), atalhos com as turmas do professor. “Aplicar” só habilita com tudo escolhido. <b>Filtro dos atalhos</b>: ao abrir, todas as turmas aparecem; quando o usuário mexe em alguma combo (Escola, Turma, Disciplina…), os cartões que não combinam somem (fade de 170ms) e os restantes deslizam para o canto superior esquerdo (FLIP, 320ms; sem animação com “reduzir movimento”). Ao lado do título aparecem “3 de 6” e “Ver todas”. <b>Encaixe</b>: só o título, sem texto de apoio; largura 680px; campos em duas linhas (Ano · Período · Escola em 1fr/1fr/2fr; Turma · Disciplina meio a meio). A janela nunca passa do container (mesma moldura de 15px em volta): título, campos e a barra de ações ficam fixos e só a lista “Suas turmas” rola. Quando o filtro muda a quantidade de cartões, a altura da janela encolhe ou cresce com animação (280ms), sempre centralizada.
+        </Spec>
+      </Section>
+
+      <Section id="inicio" title="Início" intro={<>Painel do professor ao entrar no Portal (aba fixa da casinha). Reúne a aula do momento, a programação, o calendário do mês, os alertas de alunos e as entregas do bimestre. A documentação do sistema atual não define esta tela; as regras abaixo são da proposta. <Derived /></>}>
+        <div className="pp-ds__reltela" style={{ height: 900 }}>
+          <InicioPage aulasEntre={gerarAulas} onOpen={a => toast(`Abriria o painel da aula de ${a.data}.`, 'info')} abrir={k => toast(`Abriria a tela ${k}.`, 'info')} />
+        </div>
+        <Spec>
+          <b>Aula em destaque</b> (carrossel): a aula em andamento; se não houver, a próxima (em fim de semana ou feriado, a do próximo dia útil). As setas voltam pelas aulas anteriores (até 20) e “Voltar para agora” retorna. Fundo verde-água na aula em andamento (<code>now</code>) e oliva nas demais.
+          Três atalhos abrem o painel da aula na aba certa: <b>Frequência</b>, <b>Conteúdo ministrado</b> e <b>Plano de aula</b>. Cada um mostra o estado (✓ verde em dia, ! vermelho pendente em cartão branco, ! âmbar plano rejeitado) e, ao lado das setas, o total de pendências da aula.
+          <b> Programação de hoje</b>: reuniões, eventos, formações, prazos e feriados do dia, por horário (os que já passaram ficam esmaecidos); sem nada hoje, mostra a próxima data com programação. “Abrir agenda” abre a Agenda.
+          <b> Calendário do mês</b>: hoje em verde, dias com aula em cinza claro, pontos coloridos por tipo de programação (reunião azul, evento laranja, formação roxo, prazo vermelho, feriado cinza); clicar num dia lista a programação dele abaixo. Setas trocam o mês.
+          <b> Alertas de alunos</b>: filtros por escola e turma e chips Todos · Faltas · Notas com contagem. Faltas: frequência no bimestre abaixo de 85% (selo vermelho cheio abaixo de 75%) ou 3 faltas seguidas. Notas: média parcial do bimestre abaixo de 6,0 (vermelho cheio abaixo de 4,5). Mostra 6 e expande; clicar abre Notas e conceitos já na turma, disciplina e bimestre do aluno.
+          <b> Entregas do bimestre</b>: dias corridos do bimestre, aviso “Faltam N dias para o encerramento” (âmbar a 15 dias do fim) e uma barra por entrega (chamadas, conteúdo, planos até 7 dias à frente, notas N1 e N2), com a parte em atraso hachurada em vermelho e selos de atraso, planos devolvidos e prazo. Cada linha abre a tela correspondente.
         </Spec>
       </Section>
 

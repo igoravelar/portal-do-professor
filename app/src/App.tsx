@@ -13,6 +13,7 @@ import { AntropometriaPage } from './pages/AntropometriaPage';
 import { NotasPage } from './pages/NotasPage';
 import { RelatorioPage } from './pages/RelatorioPage';
 import { BibliotecaPage } from './pages/BibliotecaPage';
+import { InicioPage } from './pages/InicioPage';
 import { RELATORIOS, ehRelatorio } from './lib/relatorios';
 import { gerarAulas, statusDaAula, toISO, type Aula } from './lib/agenda';
 import { periodos } from './data/mock';
@@ -56,9 +57,9 @@ export function App() {
   }, []);
 
   /** Menu: sempre abre uma nova aba da tela (Início só ativa a aba fixa). */
-  const abrir = (k: NavKey) => {
+  const abrir = (k: NavKey, ctx?: Contexto) => {
     if (k === 'inicio') { setAtiva('inicio'); return; }
-    const inst = nova(k, abas, abaAtiva?.ctx ?? CTX_INICIAL); // a nova aba herda o contexto da aba em uso
+    const inst = nova(k, abas, ctx ? { ...CTX_INICIAL, ...ctx } : abaAtiva?.ctx ?? CTX_INICIAL); // a nova aba herda o contexto da aba em uso (ou o pedido, ex.: alerta do Início)
     setAbas(a => [...a, inst]);
     setAtiva(inst.id);
   };
@@ -124,6 +125,7 @@ export function App() {
     if (a && k === 'agenda') return <AgendaPage aulasEntre={aulasEntre} ctx={a.ctx} setCtx={setCtxDe(a.id)} onOpen={openAula} />;
     if (a && k === 'planejamentos') return <PlanejamentosPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onSalvar={salvarAulas} onNovaAula={x => setExtras(e => [...e, x])} aulaInicial={a.aulaInicial} />;
     if (a && k === 'antropometria') return <AntropometriaPage ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
+    if (k === 'inicio') return <InicioPage aulasEntre={aulasEntre} onOpen={openAula} abrir={abrir} />;
     if (a && k === 'biblioteca') return <BibliotecaPage />;
     if (a && ehRelatorio(k)) return <RelatorioPage rel={k} ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
     if (a && k === 'notas') return <NotasPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onAbrirAula={x => openAula(x, 'chamada')} />;

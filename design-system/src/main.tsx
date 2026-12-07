@@ -11,6 +11,7 @@ import '@portal/styles/planejamento.css';
 import '@portal/styles/notas.css';
 import '@portal/styles/relatorios.css';
 import '@portal/styles/biblioteca.css';
+import '@portal/styles/inicio.css';
 import './ds.css';
 
 // Local: servidor do Portal na 5173. Publicado: o Portal fica na raiz do mesmo site.
