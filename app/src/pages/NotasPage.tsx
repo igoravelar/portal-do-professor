@@ -17,7 +17,7 @@ import {
 } from '../lib/notas';
 
 type Visao = 'bimestre' | 'ano';
-export type Filtro = 'todos' | 'recuperacao' | 'atencao' | 'sem' | 'com' | 'incompletas' | 'faltas';
+export type Filtro = 'todos' | 'recuperacao' | 'atencao' | 'sem' | 'com' | 'incompletas' | 'pendentes' | 'faltas';
 const FILTROS: { id: Filtro; rotulo: string; dica: string }[] = [
   { id: 'todos', rotulo: 'Todos os alunos', dica: '' },
   { id: 'recuperacao', rotulo: 'Em recuperação', dica: 'média abaixo de 6,0' },
@@ -30,8 +30,8 @@ const FILTROS_CONC: typeof FILTROS = [
   { id: 'todos', rotulo: 'Todos os alunos', dica: '' },
   { id: 'atencao', rotulo: 'Precisam de atenção', dica: 'algum item com ONA' },
   { id: 'sem', rotulo: 'Sem conceitos', dica: 'nenhum item avaliado' },
-  { id: 'com', rotulo: 'Com conceitos', dica: 'ao menos um item' },
   { id: 'incompletas', rotulo: 'Itens incompletos', dica: 'falta avaliar algum item' },
+  { id: 'pendentes', rotulo: 'Com avaliação pendente', dica: 'algum item ainda sem conceito' },
   { id: 'faltas', rotulo: 'Com faltas', dica: 'no período exibido' },
 ];
 const FILTROS_DESC: typeof FILTROS = [
@@ -81,23 +81,43 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const base: Record<string, number> = inicial.valores;
   // observação descritiva por aluno e bimestre (texto livre)
   const [obsSalvas, setObsSalvas] = useState<Record<string, string>>({});
-  const [obsRasc, setObsRasc] = useState<Record<string, string>>({});
+  const [obsRasc, setObsRascBruto] = useState<Record<string, string>>({});
   const lerObsSalva = (k: string) => (k in obsSalvas ? obsSalvas[k] : (inicial.obs as Record<string, string>)[k] ?? '');
   const lerObs = (k: string) => (k in obsRasc ? obsRasc[k] : lerObsSalva(k));
   const obsAlteradas = Object.keys(obsRasc).filter(k => obsRasc[k] !== lerObsSalva(k));
   const [salvos, setSalvos] = useState<Record<string, number | null>>({});
-  const [rasc, setRasc] = useState<Record<string, number | null>>({});
+  const [rasc, setRascBruto] = useState<Record<string, number | null>>({});
+  /* histórico para o Desfazer: cada preenchimento guarda o estado anterior dos rascunhos.
+     Digitações seguidas no mesmo campo contam como um só preenchimento. */
+  const [hist, setHist] = useState<{ r: Record<string, number | null>; o: Record<string, string> }[]>([]);
+  const atual = useRef({ r: rasc, o: obsRasc }); atual.current = { r: rasc, o: obsRasc };
+  const ultimoCampo = useRef<{ campo: string | null; t: number }>({ campo: null, t: 0 });
+  const guardar = (campo: string | null = null) => {
+    const agora = Date.now(), u = ultimoCampo.current;
+    ultimoCampo.current = { campo, t: agora };
+    if (campo && campo === u.campo && agora - u.t < 2000) return; // mesma digitação
+    const antes = atual.current;
+    setHist(h => [...h.slice(-49), antes]);
+  };
+  const setRasc = (f: (r: Record<string, number | null>) => Record<string, number | null>, campo: string | null = null) => { guardar(campo); setRascBruto(f); };
+  const setObsRasc = (f: (r: Record<string, string>) => Record<string, string>, campo: string | null = null) => { guardar(campo); setObsRascBruto(f); };
+  const desfazer = () => {
+    const ant = hist[hist.length - 1]; if (!ant) return;
+    setHist(h => h.slice(0, -1)); ultimoCampo.current = { campo: null, t: 0 };
+    setRascBruto(ant.r); setObsRascBruto(ant.o);
+  };
+  const zerar = () => { setRascBruto({}); setObsRascBruto({}); setHist([]); ultimoCampo.current = { campo: null, t: 0 }; };
   const lerSalvo = (k: string) => (k in salvos ? salvos[k] : base[k] ?? null);
   const ler = (k: string) => (k in rasc ? rasc[k] : lerSalvo(k));
   const alteradas = Object.keys(rasc).filter(k => rasc[k] !== lerSalvo(k));
   const nAlt = alteradas.length + obsAlteradas.length;
   const sujo = nAlt > 0;
-  const descartar = () => { setRasc({}); setObsRasc({}); };
-  const mudar = (k: string, v: number | null) => setRasc(r => ({ ...r, [k]: v }));
+  const descartar = zerar;
+  const mudar = (k: string, v: number | null) => setRasc(r => ({ ...r, [k]: v }), k);
   const k = (alunoId: string, p: string, col: Parameters<typeof chave>[4]) => chave(ano, disc?.id ?? '', alunoId, p, col);
 
   const ctxChave = `${ano}|${ctx.unidadeId}|${ctx.turmaId}|${ctx.disciplinaId}`;
-  useEffect(() => { setRasc({}); setObsRasc({}); setFiltro([]); setSitFiltro([]); setBusca(''); }, [ctxChave]);
+  useEffect(() => { zerar(); setFiltro([]); setSitFiltro([]); setBusca(''); }, [ctxChave]);
 
   /* ---------- confirmação ao sair com notas não salvas */
   const [confirmar, setConfirmar] = useState<null | { acao: () => void }>(null);
@@ -166,6 +186,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
       if (f === 'sem') return c.lanc === 0;
       if (f === 'com') return c.lanc > 0;
       if (f === 'incompletas') return c.lanc > 0 && c.lanc < c.total;
+      if (f === 'pendentes') return c.lanc < c.total;
       return l.faltas > 0;
     }
     if (visao === 'bimestre') {
@@ -386,6 +407,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
             </span>
           )}
           <div className="pp-notas__btns">
+            <Button variant="secondary" size="sm" icon="desfazer" disabled={!podeEditar || !hist.length} onClick={desfazer}>Desfazer</Button>
             <Button variant="secondary" size="sm" icon="limpar" disabled={!podeEditar} onClick={() => (desc ? setLimpandoDesc(true) : setLimpando(true))}>Limpar</Button>
             {!desc && <Button variant="secondary" size="sm" icon="replicar" disabled={!podeEditar} onClick={() => (conc ? setRepConc({ modo: 'bimestre' }) : setRep({ col: (avs.find(av => semNotaEm(av.id).length) ?? avs[0]).id, valor: null }))}>Replicar</Button>}
             <Button variant="secondary" size="sm" icon="imprimir" disabled={!pronto} onClick={() => window.print()}>Imprimir</Button>
@@ -442,7 +464,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
               if (periodoFechado(ano, p)) return { motivo: 'Bimestre fechado pela secretaria: somente consulta.' };
               return null;
             }}
-            onMudar={(alunoId, p, html) => setObsRasc(r => ({ ...r, [k(alunoId, p, 'desc')]: html }))}
+            onMudar={(alunoId, p, html) => setObsRasc(r => ({ ...r, [k(alunoId, p, 'desc')]: html }), k(alunoId, p, 'desc'))}
             onTrocar={(a, p) => setDescDe({ a, p })} onClose={() => setDescDe(null)} />
         );
       })()}

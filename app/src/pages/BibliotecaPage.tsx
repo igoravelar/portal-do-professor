@@ -351,14 +351,14 @@ function Visualizar({ a, pasta, onClose, onBaixar, onCompartilhar, onExcluir }: 
         <div><dt>Autor</dt><dd>{a.autor === EU ? `${a.autor} (você)` : a.autor}</dd></div>
         <div><dt>Modificado</dt><dd>{dataFmt(a.modificado)}</dd></div>
         {a.tipo === 'link' ? <div><dt>Endereço</dt><dd className="is-url">{a.url}</dd></div> : <div><dt>Tamanho</dt><dd>{tamanhoFmt(a.tamanho)}</dd></div>}
-        <div><dt>Compartilhamento</dt><dd>{a.link ? (a.link.acesso === 'publico' ? 'Qualquer pessoa com o link' : a.link.acesso === 'rede' ? 'Professores da rede com o link' : `${a.link.pessoas.length} ${a.link.pessoas.length === 1 ? 'pessoa' : 'pessoas'} com acesso`) : 'Só no Acervo Digital'}</dd></div>
+        <div><dt>Compartilhamento</dt><dd>{a.link ? (a.link.acesso === 'publico' ? 'Qualquer pessoa com o link' : a.link.acesso === 'rede' ? 'Alunos pelo Portal do Aluno' : `${a.link.pessoas.length} ${a.link.pessoas.length === 1 ? 'pessoa' : 'pessoas'} com acesso`) : 'Só no Acervo Digital'}</dd></div>
       </dl>
     </Modal>
   );
 }
 
 const TAMANHO_MAX = 1024 * 1024; // limite por arquivo enviado
-const ACESSOS: { value: Acesso; label: string }[] = [{ value: 'restrito', label: 'Restrito' }, { value: 'rede', label: 'Todos os professores da rede' }, { value: 'publico', label: 'Qualquer pessoa' }];
+const ACESSOS: { value: Acesso; label: string }[] = [{ value: 'restrito', label: 'Restrito' }, { value: 'rede', label: 'Portal do Aluno' }, { value: 'publico', label: 'Qualquer pessoa' }];
 const iniciais = (n: string) => n.replace(/^Prof(\.ª|\.)?\s+/, '').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
 
 function Compartilhar({ alvo, onClose, onSalvar, onCopiar }: { alvo: Alvo; onClose: () => void; onSalvar: (l: Compartilhamento | undefined) => void; onCopiar: (u: string) => void }) {
@@ -439,7 +439,7 @@ function Compartilhar({ alvo, onClose, onSalvar, onCopiar }: { alvo: Alvo; onClo
         <section className="pp-bib__acesso" aria-label="Quem pode abrir o link">
           <h3 className="pp-bib__campo-tit">Quem pode abrir o link</h3>
           <Segmented label="Quem pode abrir o link" value={acesso} onChange={setAcesso} options={ACESSOS} />
-          <p className="pp-note">{acesso === 'publico' ? 'Qualquer pessoa com o link vê e baixa, inclusive alunos e famílias.' : acesso === 'rede' ? 'Todos os professores da rede abrem o link, entrando com a própria conta.' : semNinguem ? 'Adicione ao menos uma pessoa para criar o link.' : 'Só as pessoas da lista abrem o link, entrando com a própria conta.'}{alvo.kind === 'pasta' ? ' O link vale para tudo o que estiver na pasta.' : ''}</p>
+          <p className="pp-note">{acesso === 'publico' ? 'Qualquer pessoa com o link vê e baixa, inclusive alunos e famílias.' : acesso === 'rede' ? 'Os alunos abrem o link no Portal do Aluno, entrando com a própria conta.' : semNinguem ? 'Adicione ao menos uma pessoa para criar o link.' : 'Só as pessoas da lista abrem o link, entrando com a própria conta.'}{alvo.kind === 'pasta' ? ' O link vale para tudo o que estiver na pasta.' : ''}</p>
         </section>
       </div>
     </Modal>
