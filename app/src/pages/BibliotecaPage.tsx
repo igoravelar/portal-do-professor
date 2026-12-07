@@ -357,6 +357,7 @@ function Visualizar({ a, pasta, onClose, onBaixar, onCompartilhar, onExcluir }: 
   );
 }
 
+const TAMANHO_MAX = 1024 * 1024; // limite por arquivo enviado
 const ACESSOS: { value: Acesso; label: string }[] = [{ value: 'restrito', label: 'Restrito' }, { value: 'rede', label: 'Todos os professores da rede' }, { value: 'publico', label: 'Qualquer pessoa' }];
 const iniciais = (n: string) => n.replace(/^Prof(\.ª|\.)?\s+/, '').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
 
@@ -453,6 +454,7 @@ function Adicionar({ pastas, atual, onClose, onAdicionar }: { pastas: Pasta[]; a
   const [destino, setDestino] = useState<string>(atual ?? 'raiz');
   const [arqs, setArqs] = useState<File[]>([]);
   const [recusados, setRecusados] = useState<string[]>([]);
+  const [grandes, setGrandes] = useState<string[]>([]);
   const [sobre, setSobre] = useState(false);
   const [url, setUrl] = useState('');
   const [titulo, setTitulo] = useState('');
@@ -460,8 +462,9 @@ function Adicionar({ pastas, atual, onClose, onAdicionar }: { pastas: Pasta[]; a
   const receber = (fs: FileList | null) => {
     if (!fs) return;
     const lista = [...fs];
-    setArqs(a => [...a, ...lista.filter(f => tipoDoArquivo(f))]);
+    setArqs(a => [...a, ...lista.filter(f => tipoDoArquivo(f) && f.size <= TAMANHO_MAX)]);
     setRecusados(lista.filter(f => !tipoDoArquivo(f)).map(f => f.name));
+    setGrandes(lista.filter(f => tipoDoArquivo(f) && f.size > TAMANHO_MAX).map(f => `${f.name} (${tamanhoFmt(f.size)})`));
   };
   const soltar = (e: DragEvent) => { e.preventDefault(); setSobre(false); receber(e.dataTransfer.files); };
   const urlOk = (() => { try { const u = new URL(url.trim().match(/^https?:\/\//) ? url.trim() : `https://${url.trim()}`); return u.hostname.includes('.') ? u.href : null; } catch { return null; } })();
@@ -496,8 +499,10 @@ function Adicionar({ pastas, atual, onClose, onAdicionar }: { pastas: Pasta[]; a
               <Icon name="enviar" size={22} />
               <b>Arraste os arquivos aqui ou <u>escolha no computador</u></b>
               <small>Documentos (DOC, DOCX), apresentações (PPT, PPTX), planilhas (XLS, XLSX), PDF e imagens (JPG, PNG)</small>
+              <small className="pp-bib__drop-max">Tamanho máximo: <b>1 MB</b> por arquivo</small>
             </label>
             {recusados.length > 0 && <p className="pp-bib__erro">Formato não aceito: {recusados.join(', ')}.</p>}
+            {grandes.length > 0 && <p className="pp-bib__erro">Acima de 1 MB: {grandes.join(', ')}.</p>}
             {arqs.length > 0 && (
               <ul className="pp-bib__fila">
                 {arqs.map((f, i) => (
@@ -516,7 +521,7 @@ function Adicionar({ pastas, atual, onClose, onAdicionar }: { pastas: Pasta[]; a
           </>
         )}
         <Campo rotulo="Salvar em">
-          <Select label="Pasta de destino" placeholder="Pasta" width={320} value={destino} onChange={setDestino}
+          <Select up label="Pasta de destino" placeholder="Pasta" width={320} value={destino} onChange={setDestino}
             options={[{ value: 'raiz', label: 'Biblioteca (início)' }, ...pastas.map(p => ({ value: p.id, label: caminho(p) })).sort((x, y) => x.label.localeCompare(y.label, 'pt-BR'))]} />
         </Campo>
       </div>

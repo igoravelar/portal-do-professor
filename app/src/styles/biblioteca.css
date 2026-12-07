@@ -167,3 +167,4 @@
 .pp-bib__pessoa-dono { font-size: 11px; color: var(--pp-text-muted); padding-right: 8px; }
 .pp-bib__acesso { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--pp-border); }
 .pp-bib__acesso .pp-bib__campo-tit { margin-bottom: 0; }
+.pp-bib__drop small.pp-bib__drop-max { color: var(--pp-neutral-800); }

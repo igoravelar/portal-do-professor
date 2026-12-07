@@ -165,8 +165,10 @@ type SelectProps = {
   label: string;
   width?: number | string;
   emptyText?: string;
+  /** abre a lista para cima (ex.: perto do rodapé de uma modal) */
+  up?: boolean;
 };
-export function Select({ value, onChange, options, placeholder, icon, accent, disabled, label, width, emptyText = 'Nenhuma opção' }: SelectProps) {
+export function Select({ value, onChange, options, placeholder, icon, accent, disabled, label, width, emptyText = 'Nenhuma opção', up }: SelectProps) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
@@ -180,6 +182,14 @@ export function Select({ value, onChange, options, placeholder, icon, accent, di
   const filtered = options.filter(o => !q || o.label.toLowerCase().includes(q.toLowerCase()));
 
   useEffect(() => { if (open) { setQ(''); setActive(Math.max(0, options.findIndex(o => o.value === value))); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // abrindo para cima: a lista para 15px antes do topo da área visível (corpo da modal ou janela)
+  const [alturaMax, setAlturaMax] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    if (!open || !up || !btn.current) return;
+    const area = btn.current.closest('.pp-modal__body, .pp-drawer__body');
+    const topo = area ? area.getBoundingClientRect().top : 0;
+    setAlturaMax(Math.max(120, btn.current.getBoundingClientRect().top - topo - 6 - 15));
+  }, [open, up]);
 
   const choose = (o: SelectOption) => { onChange(o.value); setOpen(false); btn.current?.focus(); };
   const onKey = (e: React.KeyboardEvent) => {
@@ -193,7 +203,7 @@ export function Select({ value, onChange, options, placeholder, icon, accent, di
 
   let lastGroup: string | undefined;
   return (
-    <div className={`pp-select ${accent ? 'pp-select--accent' : ''} ${selected?.badge ? 'has-badge' : ''} ${open ? 'is-open' : ''}`} style={{ width }} onKeyDown={onKey}>
+    <div className={`pp-select ${up ? 'pp-select--up' : ''} ${accent ? 'pp-select--accent' : ''} ${selected?.badge ? 'has-badge' : ''} ${open ? 'is-open' : ''}`} style={{ width }} onKeyDown={onKey}>
       <button ref={btn} type="button" className="pp-select__trigger" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-label={`${label}: ${selected?.label ?? placeholder}`} onClick={() => setOpen(o => !o)}>
         {icon && <Icon name={icon} size={15} className="pp-select__icon" />}
         {selected?.badge && <span className="pp-select__badge">{selected.badge}</span>}
@@ -201,7 +211,7 @@ export function Select({ value, onChange, options, placeholder, icon, accent, di
         <Icon name="chevron-down" size={9} className="pp-select__chevron" />
       </button>
       {open && (
-        <div ref={pop} className="pp-select__pop" role="presentation">
+        <div ref={pop} className="pp-select__pop" role="presentation" style={up && alturaMax ? { maxHeight: alturaMax } : undefined}>
           {searchable && (
             <input autoFocus className="pp-select__search" placeholder="Buscar..." value={q} onChange={e => { setQ(e.target.value); setActive(0); }} aria-label={`Buscar em ${label}`} />
           )}

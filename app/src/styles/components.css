@@ -306,6 +306,8 @@
 .pp-select__value.is-placeholder { color: var(--pp-neutral-600); }
 .pp-select__chevron { color: var(--pp-icon); transition: transform var(--pp-dur); }
 .pp-select.is-open .pp-select__chevron { transform: rotate(180deg); }
+.pp-select--up .pp-select__pop { top: auto; bottom: calc(100% + 6px); max-height: 360px; display: flex; flex-direction: column; }
+.pp-select--up .pp-select__list { overflow: auto; min-height: 0; max-height: none; }
 .pp-select__pop { position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%; max-width: 360px; z-index: 50; background: var(--pp-white); border: 1px solid var(--pp-border); border-radius: 8px; box-shadow: var(--pp-shadow-pop); padding: 6px; animation: pp-pop var(--pp-dur) var(--pp-ease); }
 .pp-select__search { width: 100%; height: 32px; padding: 0 10px; border: 1px solid var(--pp-border-field); border-radius: 6px; margin-bottom: 6px; font-size: 12px; }
 .pp-select__search:focus { outline: none; border-color: var(--pp-focus-border); box-shadow: var(--pp-focus-ring); }
