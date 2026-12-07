@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
-import { IconButton, Select } from '../components/controls';
+import { IconButton, Select, useClickOutside } from '../components/controls';
 import type { Contexto } from '../components/contexto';
 import type { AbaAula } from '../components/LessonCard';
 import type { NavKey } from '../components/layout';
@@ -22,9 +22,40 @@ const curto = (nome: string) => nome.replace(/^Escola Municipal /, 'EM ');
 const diaExtenso = (iso: string) => { const d = fromISO(iso); return `${DIAS[d.getDay()].toLowerCase()}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
 const diasEntre = (a: string, b: string) => Math.round((fromISO(b).getTime() - fromISO(a).getTime()) / 86400000);
 /** período (bimestre) de hoje, com o ano do protótipo */
-function periodoAtual() {
-  const p = periodoDaData(toISO(TODAY)) ?? periodos[3];
-  return { ...p, inicio: `${ANO}${p.inicio.slice(4)}`, fim: `${ANO}${p.fim.slice(4)}` };
+function periodoAtual() { return comAno(periodoDaData(toISO(TODAY)) ?? periodos[3]); }
+function comAno(p: (typeof periodos)[number]) { return { ...p, inicio: `${ANO}${p.inicio.slice(4)}`, fim: `${ANO}${p.fim.slice(4)}` }; }
+
+/** Botão de filtro (funil) com popover; marcador quando há filtro ativo. */
+function FiltroBotao({ titulo, ativos, onLimpar, children }: { titulo: string; ativos: number; onLimpar: () => void; children: ReactNode }) {
+  const [aberto, setAberto] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const refs = useMemo(() => [ref], []);
+  useClickOutside(refs, () => setAberto(false), aberto);
+  return (
+    <div ref={ref} className="pp-ifiltro">
+      <IconButton variant="soft" icon="filtro" label={`${titulo}${ativos ? ` (${ativos} ativo${ativos > 1 ? 's' : ''})` : ''}`}
+        pressed={aberto} badge={ativos > 0} onClick={() => setAberto(v => !v)} />
+      {aberto && (
+        <div className="pp-ifiltro__pop" role="dialog" aria-label={titulo}>
+          <b>{titulo}</b>
+          {children}
+          {ativos > 0 && <button type="button" className="pp-ifiltro__limpar" onClick={onLimpar}>Limpar filtros</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Linha que mostra os filtros ativos, com “Limpar”. */
+function FiltrosAtivos({ itens, onLimpar }: { itens: (string | false)[]; onLimpar: () => void }) {
+  const v = itens.filter(Boolean);
+  if (!v.length) return null;
+  return (
+    <p className="pp-ifiltro__ativos">
+      <Icon name="filtro" size={11} />{v.join(' · ')}
+      <button type="button" onClick={onLimpar}>Limpar</button>
+    </p>
+  );
 }
 
 /** Painel inicial do professor: aula do momento (com as anteriores), programação, calendário, entregas do bimestre e alertas de alunos. */
@@ -34,18 +65,16 @@ export function InicioPage({ aulasEntre, onOpen, abrir }: Props) {
 
   return (
     <div className="pp-page pp-inicio">
-      <div className="pp-page__head">
-        <div>
-          <h1 className="pp-page__title">Olá, Ana</h1>
-          <p className="pp-page__subtitle">Hoje é {diaExtenso(toISO(TODAY))}. Aqui está o resumo das suas aulas e turmas.</p>
-        </div>
+      <div className="pp-page__head pp-inicio__head">
+        <h1 className="pp-page__title">Olá, Ana.</h1>
+        <p className="pp-page__subtitle">Hoje é {diaExtenso(toISO(TODAY))}. Aqui está o resumo das suas aulas e turmas.</p>
       </div>
       <AulaDestaque aulasEntre={aulasEntre} onOpen={onOpen} />
       <div className="pp-inicio__grade">
         <Programacao onAgenda={() => abrir('agenda')} />
         <Calendario aulasEntre={aulasEntre} onAgenda={() => abrir('agenda')} />
         <Alertas aulasBim={aulasBim} per={per} abrir={abrir} />
-        <Entregas aulasBim={aulasBim} per={per} abrir={abrir} />
+        <Entregas aulasEntre={aulasEntre} abrir={abrir} />
       </div>
     </div>
   );
@@ -89,12 +118,13 @@ function AulaDestaque({ aulasEntre, onOpen }: Pick<Props, 'aulasEntre' | 'onOpen
           <h2 className="pp-aulahero__titulo">{disc.nome} · {turma.nome}</h2>
           <p className="pp-aulahero__meta">
             <span><Icon name="bookmark" size={11} />{a.ordem}ª aula · {diaExtenso(a.data)}</span>
+            <i className="pp-aulahero__bullet" aria-hidden>•</i>
             <span><Icon name="ctx-unidade" size={13} />{curto(unidadeDe(a).nome)}</span>
+            {tema && <><i className="pp-aulahero__bullet" aria-hidden>•</i><span>Tema: {tema}</span></>}
           </p>
         </div>
         <div className="pp-aulahero__hora">
           <b>{a.inicio}<small> – {a.fim}</small></b>
-          {tema && <span>Tema: {tema}</span>}
         </div>
       </div>
       <div className="pp-aulahero__base">
@@ -132,18 +162,18 @@ function Programacao({ onAgenda }: { onAgenda: () => void }) {
     <section className="pp-panel pp-icard pp-inicio__prog">
       <header className="pp-icard__head">
         <h2>{dia === hoje ? 'Programação de hoje' : 'Próxima programação'}</h2>
-        <button type="button" className="pp-icard__link" onClick={onAgenda}>Abrir agenda <Icon name="seta-dir" size={12} /></button>
+        <button type="button" className="pp-icard__link" onClick={onAgenda}>Agenda <Icon name="seta-dir" size={12} /></button>
       </header>
       {dia !== hoje && lista.length > 0 && <p className="pp-icard__sub">Nada programado para hoje. A próxima é {diaExtenso(dia)}.</p>}
       {lista.length === 0 ? <p className="pp-note">Nenhuma programação nos próximos dias.</p> : (
-        <ul className="pp-prog">
+        <ul className="pp-iprog">
           {lista.map(e => {
             const passou = dia === hoje && e.fim && minutes(e.fim) <= agoraMin;
             return (
-              <li key={e.id} className={`pp-prog__item ${passou ? 'is-passou' : ''}`}>
-                <span className="pp-prog__hora">{e.inicio ? <>{e.inicio}<small>{e.fim}</small></> : <small>Dia todo</small>}</span>
-                <span className={`pp-prog__barra is-${e.tipo}`} aria-hidden />
-                <span className="pp-prog__txt">
+              <li key={e.id} className={`pp-iprog__item ${passou ? 'is-passou' : ''}`}>
+                <span className="pp-iprog__hora">{e.inicio ? <>{e.inicio}<small>{e.fim}</small></> : <small>Dia todo</small>}</span>
+                <span className={`pp-iprog__barra is-${e.tipo}`} aria-hidden />
+                <span className="pp-iprog__txt">
                   <b>{e.titulo}</b>
                   <small>{e.local}</small>
                 </span>
@@ -170,10 +200,11 @@ function Calendario({ aulasEntre, onAgenda }: { aulasEntre: Props['aulasEntre'];
   return (
     <section className="pp-panel pp-icard pp-inicio__cal">
       <header className="pp-icard__head">
-        <h2>{MESES[mes.getMonth()].replace(/^./, c => c.toUpperCase())} de {mes.getFullYear()}</h2>
+        <h2>{MESES[mes.getMonth()].replace(/^./, c => c.toUpperCase())} {mes.getFullYear()}</h2>
         <div className="pp-mcal__nav">
           <IconButton variant="plain" icon="seta-esq" label="Mês anterior" onClick={() => mudar(-1)} />
           <IconButton variant="plain" icon="seta-dir" label="Próximo mês" onClick={() => mudar(1)} />
+          <button type="button" className="pp-icard__link" onClick={onAgenda}>Agenda <Icon name="seta-dir" size={12} /></button>
         </div>
       </header>
       <div className="pp-mcal" role="grid" aria-label="Calendário do mês">
@@ -199,7 +230,6 @@ function Calendario({ aulasEntre, onAgenda }: { aulasEntre: Props['aulasEntre'];
       </div>
       <div className="pp-mcal__leg" aria-label="Legenda">
         {(['reuniao', 'evento', 'formacao', 'prazo', 'feriado'] as const).map(t => <span key={t}><i className={`is-${t}`} />{TIPOS_EVENTO[t]}</span>)}
-        <button type="button" className="pp-icard__link" onClick={onAgenda}>Agenda <Icon name="seta-dir" size={12} /></button>
       </div>
     </section>
   );
@@ -207,8 +237,18 @@ function Calendario({ aulasEntre, onAgenda }: { aulasEntre: Props['aulasEntre'];
 
 /* ============================================================ entregas */
 type Per = ReturnType<typeof periodoAtual>;
-function Entregas({ aulasBim, per, abrir }: { aulasBim: Aula[]; per: Per; abrir: Props['abrir'] }) {
+function Entregas({ aulasEntre, abrir }: { aulasEntre: Props['aulasEntre']; abrir: Props['abrir'] }) {
   const hoje = toISO(TODAY);
+  const atual = periodoAtual().id;
+  const [perId, setPerId] = useState(atual);
+  const [escola, setEscola] = useState('todas');
+  const [turma, setTurma] = useState('todas');
+  const per = comAno(periodos.find(p => p.id === perId)!);
+  const todas = useMemo(() => aulasEntre(fromISO(per.inicio), fromISO(per.fim)), [aulasEntre, per.inicio, per.fim]);
+  const aulasBim = todas.filter(a => (escola === 'todas' || turmaDe(a).unidadeId === escola) && (turma === 'todas' || a.turmaId === turma));
+  const turmasOp = turmas.filter(t => lotacao[t.id] && (escola === 'todas' || t.unidadeId === escola));
+  const limpar = () => { setEscola('todas'); setTurma('todas'); setPerId(atual); };
+  const nFiltros = Number(escola !== 'todas') + Number(turma !== 'todas') + Number(perId !== atual);
   const dadas = aulasBim.filter(a => statusDaAula(a).tempo !== 'futura');
   const atrasada = (a: Aula) => a.data < hoje; // de dias anteriores: já devia estar lançado
   const ate7 = aulasBim.filter(a => a.data <= toISO(addDays(TODAY, 7)));
@@ -217,6 +257,7 @@ function Entregas({ aulasBim, per, abrir }: { aulasBim: Aula[]; per: Per; abrir:
     let feitas = 0, total = 0;
     for (const [turmaId, discs] of Object.entries(lotacao)) {
       const t = turmas.find(x => x.id === turmaId)!;
+      if ((escola !== 'todas' && t.unidadeId !== escola) || (turma !== 'todas' && turmaId !== turma)) continue;
       if (configNotas(t.unidadeId, turmaId)?.tipo !== 'numerica') continue;
       for (const d of discs) {
         const n = notasIniciais(ANO, turmaId, d);
@@ -225,7 +266,7 @@ function Entregas({ aulasBim, per, abrir }: { aulasBim: Aula[]; per: Per; abrir:
       }
     }
     return { feitas, total };
-  }, [per.id]);
+  }, [per.id, escola, turma]);
   const prazoNotas = EVENTOS.find(e => e.id === 'e9')!.data;
 
   const linhas = [
@@ -236,22 +277,41 @@ function Entregas({ aulasBim, per, abrir }: { aulasBim: Aula[]; per: Per; abrir:
     { k: 'plano', rotulo: 'Planos de aula', feitas: ate7.filter(a => a.plano).length, total: ate7.length,
       atrasos: ate7.filter(a => !a.plano && a.data <= hoje).length, extra: aulasBim.filter(a => a.plano?.rejeicao).length, ir: () => abrir('planejamentos') },
     { k: 'notas', rotulo: 'Notas (N1 e N2)', feitas: notas.feitas, total: notas.total, atrasos: 0,
-      prazo: prazoNotas, ir: () => abrir('notas') },
+      prazo: per.id === atual ? prazoNotas : undefined, ir: () => abrir('notas') },
   ];
-  const diaN = Math.min(diasEntre(per.inicio, hoje) + 1, diasEntre(per.inicio, per.fim) + 1), diaT = diasEntre(per.inicio, per.fim) + 1;
+  // dias letivos: dias úteis do bimestre sem feriado
+  const letivos = useMemo(() => {
+    const r: string[] = [];
+    for (let d = fromISO(per.inicio); toISO(d) <= per.fim; d = addDays(d, 1)) if (d.getDay() % 6 !== 0 && !feriado(toISO(d))) r.push(toISO(d));
+    return r;
+  }, [per.inicio, per.fim]);
+  const diaT = letivos.length, diaN = letivos.filter(d => d <= hoje).length;
   const faltam = diasEntre(hoje, per.fim);
   const fmt = (iso: string) => `${fromISO(iso).getDate()}/${String(fromISO(iso).getMonth() + 1).padStart(2, '0')}`;
   return (
     <section className="pp-panel pp-icard pp-inicio__entregas">
       <header className="pp-icard__head">
-        <div>
-          <h2>Entregas do {per.nome.toLowerCase().replace(/^./, c => c.toUpperCase())}</h2>
-          <p className="pp-icard__sub">{fmt(per.inicio)} a {fmt(per.fim)} · todas as suas turmas</p>
-        </div>
-        <span className={`pp-prazo ${faltam <= 15 ? 'is-perto' : ''}`}>{faltam > 0 ? `Faltam ${faltam} dias para o encerramento` : 'Bimestre encerrado'}</span>
+        <h2>Entregas do {per.nome.toLowerCase().replace(/^./, c => c.toUpperCase())}</h2>
+        <FiltroBotao titulo="Filtrar entregas" ativos={nFiltros} onLimpar={limpar}>
+          <Select label="Escola" placeholder="Escola" icon="ctx-unidade" width="100%" value={escola}
+            onChange={v => { setEscola(v); setTurma('todas'); }} options={[{ value: 'todas', label: 'Todas as escolas' }, ...unidades.map(u => ({ value: u.id, label: curto(u.nome) }))]} />
+          <Select label="Turma" placeholder="Turma" icon="ctx-turma" width="100%" value={turma} onChange={setTurma}
+            options={[{ value: 'todas', label: 'Todas as turmas' }, ...turmasOp.map(t => ({ value: t.id, label: t.nome }))]} />
+          <Select label="Período" placeholder="Período" icon="ctx-periodo" width="100%" value={perId} onChange={setPerId}
+            options={periodos.map(p => ({ value: p.id, label: p.nome.toLowerCase().replace(/^./, c => c.toUpperCase()) + (p.id === atual ? ' (atual)' : '') }))} />
+        </FiltroBotao>
       </header>
-      <div className="pp-bimdias" aria-label={`Dia ${diaN} de ${diaT} do bimestre`}>
-        <span style={{ width: `${(diaN / diaT) * 100}%` }} /><small>Dia {diaN} de {diaT}</small>
+      <FiltrosAtivos onLimpar={limpar} itens={[
+        escola !== 'todas' && curto(unidades.find(u => u.id === escola)!.nome),
+        turma !== 'todas' && turmas.find(t => t.id === turma)!.nome,
+        perId !== atual && per.nome.toLowerCase().replace(/^./, c => c.toUpperCase()),
+      ]} />
+      <div className="pp-bimdias" tabIndex={0} aria-label={`${diaN} de ${diaT} dias letivos do bimestre`}>
+        <span className="pp-bimdias__barra"><span style={{ width: `${(diaN / Math.max(1, diaT)) * 100}%` }} /><small>{diaN} de {diaT} Dias Letivos</small></span>
+        <span className="pp-entregas__tip" role="tooltip">
+          <b>{faltam > 0 ? (hoje < per.inicio ? `Começa em ${fmt(per.inicio)}` : `Faltam ${faltam} dias para o encerramento`) : 'Bimestre encerrado'}</b><br />
+          {fmt(per.inicio)} a {fmt(per.fim)}
+        </span>
       </div>
       <ul className="pp-entregas">
         {linhas.map(l => {
@@ -265,11 +325,17 @@ function Entregas({ aulasBim, per, abrir }: { aulasBim: Aula[]; per: Per; abrir:
                   {l.atrasos > 0 && <span className="pp-entregas__tag is-atraso">{l.atrasos} {l.atrasos === 1 ? 'em atraso' : 'em atraso'}</span>}
                   {'extra' in l && l.extra ? <span className="pp-entregas__tag is-aviso">{l.extra} {l.extra === 1 ? 'devolvido' : 'devolvidos'}</span> : null}
                   {'prazo' in l && l.prazo && <span className="pp-entregas__tag">prazo {fmt(l.prazo)}</span>}
-                  <span className="pp-entregas__num">{l.feitas} de {l.total} · <b>{pct}%</b></span>
+                  <span className="pp-entregas__num"><b>{pct}%</b></span>
                 </span>
-                <span className={`pp-entregas__barra is-${tom}`}>
-                  <span style={{ width: `${pct}%` }} />
-                  {l.atrasos > 0 && <span className="is-atraso" style={{ width: `${(l.atrasos / Math.max(1, l.total)) * 100}%` }} />}
+                <span className="pp-entregas__barwrap">
+                  <span className={`pp-entregas__barra is-${tom}`}>
+                    <span style={{ width: `${pct}%` }} />
+                    {l.atrasos > 0 && <span className="is-atraso" style={{ width: `${(l.atrasos / Math.max(1, l.total)) * 100}%` }} />}
+                  </span>
+                  <span className="pp-entregas__tip" role="tooltip">
+                    <b>{l.feitas} de {l.total}</b> {l.k === 'notas' ? 'notas lançadas' : l.k === 'plano' ? 'aulas com plano' : 'aulas lançadas'}
+                    {l.atrasos > 0 && <><br /><span>{l.atrasos} em atraso</span></>}
+                  </span>
                 </span>
               </button>
             </li>
@@ -289,6 +355,8 @@ function Alertas({ aulasBim, per, abrir }: { aulasBim: Aula[]; per: Per; abrir: 
   const [escola, setEscola] = useState('todas');
   const [turma, setTurma] = useState('todas');
   const [tudo, setTudo] = useState(false);
+  const limpar = () => { setEscola('todas'); setTurma('todas'); };
+  const nFiltros = Number(escola !== 'todas') + Number(turma !== 'todas');
   const alertas = useMemo(() => {
     const out: Alerta[] = [];
     const dadas = aulasBim.filter(a => a.chamada.feita && !a.chamada.naoMinistrada && a.data <= toISO(TODAY));
@@ -333,13 +401,18 @@ function Alertas({ aulasBim, per, abrir }: { aulasBim: Aula[]; per: Per; abrir: 
     <section className="pp-panel pp-icard pp-inicio__alertas">
       <header className="pp-icard__head">
         <h2>Alertas de alunos</h2>
-        <span className="pp-icard__count">{cont.todos}</span>
+        <div className="pp-alertas__acoes">
+          <span className="pp-icard__count">{cont.todos}</span>
+          <FiltroBotao titulo="Filtrar alertas" ativos={nFiltros} onLimpar={limpar}>
+            <Select label="Escola" placeholder="Escola" icon="ctx-unidade" width="100%" value={escola}
+              onChange={v => { setEscola(v); setTurma('todas'); }} options={[{ value: 'todas', label: 'Todas as escolas' }, ...unidades.map(u => ({ value: u.id, label: curto(u.nome) }))]} />
+            <Select label="Turma" placeholder="Turma" icon="ctx-turma" width="100%" value={turma} onChange={setTurma}
+              options={[{ value: 'todas', label: 'Todas as turmas' }, ...turmasOp.map(t => ({ value: t.id, label: t.nome }))]} />
+          </FiltroBotao>
+        </div>
       </header>
+      <FiltrosAtivos onLimpar={limpar} itens={[escola !== 'todas' && curto(unidades.find(u => u.id === escola)!.nome), turma !== 'todas' && turmas.find(t => t.id === turma)!.nome]} />
       <div className="pp-alertas__filtros">
-        <Select label="Escola" placeholder="Escola" icon="ctx-unidade" width="100%" value={escola}
-          onChange={v => { setEscola(v); setTurma('todas'); }} options={[{ value: 'todas', label: 'Todas as escolas' }, ...unidades.map(u => ({ value: u.id, label: curto(u.nome) }))]} />
-        <Select label="Turma" placeholder="Turma" icon="ctx-turma" width="100%" value={turma} onChange={setTurma}
-          options={[{ value: 'todas', label: 'Todas as turmas' }, ...turmasOp.map(t => ({ value: t.id, label: t.nome }))]} />
         <div className="pp-alertas__chips" role="radiogroup" aria-label="Tipo de alerta">
           {([['todos', 'Todos'], ['faltas', 'Faltas'], ['nota', 'Notas']] as const).map(([v, r]) => (
             <button key={v} type="button" role="radio" aria-checked={tipo === v} className={tipo === v ? 'is-on' : ''} onClick={() => setTipo(v)}>{r} <small>{cont[v]}</small></button>

@@ -19,7 +19,7 @@ import { gerarAulas, statusDaAula, toISO, type Aula } from './lib/agenda';
 import { periodos } from './data/mock';
 
 const ROTAS: NavKey[] = ['inicio', 'agenda', 'planejamentos', 'avaliacoes', 'notas', 'antropometria', 'relatorios', 'biblioteca', ...RELATORIOS.map(r => r.key)];
-const rotaDoHash = (): NavKey => { const h = window.location.hash.replace('#/', '').split('/')[0] as NavKey; return ROTAS.includes(h) ? h : 'agenda'; };
+const rotaDoHash = (): NavKey => { const h = window.location.hash.replace('#/', '').split('/')[0] as NavKey; return ROTAS.includes(h) ? h : 'inicio'; };
 const CTX_INICIAL: Contexto = { ano: '2026', periodoId: 'b4' };
 
 /* Cada clique no menu abre uma NOVA aba (instância) da tela — dá para ter dois

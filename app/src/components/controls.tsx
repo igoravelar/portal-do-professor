@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Icon, type IconName } from './Icon';
 
 /* ------------------------------------------------------------ hooks */
@@ -183,13 +183,26 @@ export function Select({ value, onChange, options, placeholder, icon, accent, di
 
   useEffect(() => { if (open) { setQ(''); setActive(Math.max(0, options.findIndex(o => o.value === value))); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // abrindo para cima: a lista para 15px antes do topo da área visível (corpo da modal ou janela)
+  // perto do rodapé da área visível: se a lista não couber embaixo e houver mais espaço em cima, abre para cima sozinha
+  const [virou, setVirou] = useState(false);
+  const paraCima = up || virou;
+  const AREA = '.pp-modal__body, .pp-drawer__body, .pp-content';
+  useLayoutEffect(() => {
+    if (!open) { setVirou(false); return; }
+    if (up || !btn.current || !pop.current) return;
+    const area = btn.current.closest(AREA)?.getBoundingClientRect();
+    const fundo = Math.min(area ? area.bottom : window.innerHeight, window.innerHeight);
+    const topo = Math.max(area ? area.top : 0, 0);
+    const b = btn.current.getBoundingClientRect(), alt = pop.current.getBoundingClientRect().height;
+    if (b.bottom + 6 + alt > fundo - 8 && b.top - topo > fundo - b.bottom) setVirou(true);
+  }, [open, up]);
   const [alturaMax, setAlturaMax] = useState<number | undefined>(undefined);
   useEffect(() => {
-    if (!open || !up || !btn.current) return;
-    const area = btn.current.closest('.pp-modal__body, .pp-drawer__body');
-    const topo = area ? area.getBoundingClientRect().top : 0;
+    if (!open || !paraCima || !btn.current) return;
+    const area = btn.current.closest(AREA);
+    const topo = area ? Math.max(0, area.getBoundingClientRect().top) : 0;
     setAlturaMax(Math.max(120, btn.current.getBoundingClientRect().top - topo - 6 - 15));
-  }, [open, up]);
+  }, [open, paraCima]);
 
   const choose = (o: SelectOption) => { onChange(o.value); setOpen(false); btn.current?.focus(); };
   const onKey = (e: React.KeyboardEvent) => {
@@ -203,7 +216,7 @@ export function Select({ value, onChange, options, placeholder, icon, accent, di
 
   let lastGroup: string | undefined;
   return (
-    <div className={`pp-select ${up ? 'pp-select--up' : ''} ${accent ? 'pp-select--accent' : ''} ${selected?.badge ? 'has-badge' : ''} ${open ? 'is-open' : ''}`} style={{ width }} onKeyDown={onKey}>
+    <div className={`pp-select ${paraCima ? 'pp-select--up' : ''} ${accent ? 'pp-select--accent' : ''} ${selected?.badge ? 'has-badge' : ''} ${open ? 'is-open' : ''}`} style={{ width }} onKeyDown={onKey}>
       <button ref={btn} type="button" className="pp-select__trigger" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-label={`${label}: ${selected?.label ?? placeholder}`} onClick={() => setOpen(o => !o)}>
         {icon && <Icon name={icon} size={15} className="pp-select__icon" />}
         {selected?.badge && <span className="pp-select__badge">{selected.badge}</span>}
@@ -211,7 +224,7 @@ export function Select({ value, onChange, options, placeholder, icon, accent, di
         <Icon name="chevron-down" size={9} className="pp-select__chevron" />
       </button>
       {open && (
-        <div ref={pop} className="pp-select__pop" role="presentation" style={up && alturaMax ? { maxHeight: alturaMax } : undefined}>
+        <div ref={pop} className="pp-select__pop" role="presentation" style={paraCima && alturaMax ? { maxHeight: alturaMax } : undefined}>
           {searchable && (
             <input autoFocus className="pp-select__search" placeholder="Buscar..." value={q} onChange={e => { setQ(e.target.value); setActive(0); }} aria-label={`Buscar em ${label}`} />
           )}

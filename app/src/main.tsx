@@ -21,7 +21,7 @@ function Raiz() {
     const h = () => setLogin(location.hash.startsWith('#/login'));
     addEventListener('hashchange', h); return () => removeEventListener('hashchange', h);
   }, []);
-  if (login) return <LoginPage onEntrar={() => { location.hash = '#/agenda'; }} />;
+  if (login) return <LoginPage onEntrar={() => { location.hash = '#/inicio'; }} />;
   return <App />;
 }
 
