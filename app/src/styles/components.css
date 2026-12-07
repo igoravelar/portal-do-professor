@@ -397,7 +397,7 @@
 .pp-roll__name small { font-weight: 400; color: var(--pp-text-muted); font-size: 11px; }
 
 .pp-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 48px 24px; color: var(--pp-text-muted); }
-.pp-empty .pp-icon { color: var(--pp-icon); margin-bottom: 4px; }
+.pp-empty > .pp-icon { color: var(--pp-icon); margin-bottom: 4px; } /* só o ícone do estado vazio; ícones dos botões mantêm a cor do botão */
 .pp-empty h3 { font-size: 16px; color: var(--pp-text); }
 .pp-empty p { max-width: 360px; margin-bottom: 8px; }
 .pp-empty__actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }

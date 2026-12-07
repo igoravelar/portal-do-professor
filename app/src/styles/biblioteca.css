@@ -46,7 +46,8 @@
 .pp-bib__compart { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--pp-brand-75); color: var(--pp-brand-700); }
 
 /* selo do tipo */
-.pp-tiposelo { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 18px; padding: 0 4px; border-radius: 4px; font-size: 9px; font-weight: 800; letter-spacing: .03em; color: #fff; }
+.pp-tiposelo { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 18px; padding: 0 4px; border-radius: 4px; font-size: 9px; font-weight: 800; letter-spacing: .03em; color: #fff !important; }
+.pp-tiposelo .pp-icon { color: #fff; }
 .pp-tiposelo--doc { background: #3f73d9; }
 .pp-tiposelo--ppt { background: #d9692b; }
 .pp-tiposelo--xls { background: #23864f; }
@@ -94,12 +95,13 @@
 .pp-bib__tabela th button { font-weight: 600; color: inherit; }
 .pp-bib__tabela th button:hover { color: var(--pp-brand-700); }
 .pp-bib__tabela td { padding: 6px 10px; border-bottom: 1px solid var(--pp-border); color: var(--pp-neutral-800); white-space: nowrap; }
-.pp-bib__tabela td:first-child { display: flex; align-items: center; gap: 8px; width: 100%; white-space: normal; }
+.pp-bib__tabela td:first-child { width: 100%; white-space: normal; }
+.pp-bib__lcel { display: flex; align-items: center; gap: 8px; }
 .pp-bib__tabela tbody tr:hover { background: var(--pp-brand-50, #f8fbef); }
 .pp-bib__lnome { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: left; padding: 4px 0; }
-.pp-bib__lnome > span { display: flex; flex-direction: column; min-width: 0; font-weight: 600; color: var(--pp-text); }
+.pp-bib__ltxt { display: flex; flex-direction: column; min-width: 0; font-weight: 600; color: var(--pp-text); }
 .pp-bib__lnome small { font-size: 11px; font-weight: 400; color: var(--pp-text-muted); }
-.pp-bib__lnome:hover > span { text-decoration: underline; }
+.pp-bib__lnome:hover .pp-bib__ltxt { text-decoration: underline; }
 .pp-bib__lnome .pp-bib__pasta-ic { width: 30px; }
 .pp-bib__tabela .is-acoes { text-align: right; width: 1%; }
 .pp-bib__tabela .is-acoes > * { display: inline-flex; vertical-align: middle; }
@@ -147,3 +149,21 @@
   .pp-bib__grade { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .pp-bib__thumb { height: 120px; }
 }
+
+/* compartilhar: busca de pessoas e lista de quem tem acesso */
+.pp-bib__pessoas-busca { position: relative; }
+.pp-bib__sugestoes { left: 0; right: 0; top: calc(100% + 4px); max-height: 260px; overflow: auto; list-style: none; margin: 0; }
+.pp-bib__sugestoes button { width: 100%; }
+.pp-bib__sugestoes button.is-ativo { background: var(--pp-brand-75); }
+.pp-bib__sug-vazio { padding: 10px; font-size: 13px; color: var(--pp-text-muted); }
+.pp-bib__campo-tit { font-size: 12px; font-weight: 600; color: var(--pp-neutral-800); margin-bottom: 8px; }
+.pp-bib__pessoas ul { display: flex; flex-direction: column; gap: 2px; max-height: 210px; overflow: auto; }
+.pp-bib__pessoas li { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-radius: 8px; }
+.pp-bib__pessoas li:hover { background: var(--pp-neutral-100); }
+.pp-bib__avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--pp-brand-100); color: var(--pp-brand-700); font-size: 11px; font-weight: 700; }
+.pp-bib__pessoa-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.pp-bib__pessoa-txt b { font-size: 13px; font-weight: 600; color: var(--pp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-bib__pessoa-txt small { font-size: 11px; color: var(--pp-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-bib__pessoa-dono { font-size: 11px; color: var(--pp-text-muted); padding-right: 8px; }
+.pp-bib__acesso { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--pp-border); }
+.pp-bib__acesso .pp-bib__campo-tit { margin-bottom: 0; }

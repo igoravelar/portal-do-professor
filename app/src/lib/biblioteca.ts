@@ -4,8 +4,28 @@ import { TODAY, addDays, toISO } from './agenda';
    Tudo aqui é fictício (protótipo). */
 
 export type TipoArq = 'doc' | 'ppt' | 'xls' | 'pdf' | 'img' | 'link';
-export type Acesso = 'rede' | 'publico';
-export type Compartilhamento = { url: string; acesso: Acesso; validade: string | null }; // validade ISO ou sem validade
+export type Acesso = 'restrito' | 'rede' | 'publico';
+/** restrito: só as pessoas da lista; rede: todos os professores; publico: qualquer pessoa com o link. As pessoas da lista sempre abrem. */
+export type Compartilhamento = { url: string; acesso: Acesso; pessoas: string[] };
+
+/** Usuários do sistema (fictícios) para dar acesso a um link. */
+export type Usuario = { id: string; nome: string; email: string; papel: string };
+const DOM = 'rioverde.gov.br';
+export const USUARIOS: Usuario[] = [
+  { id: 'u-ana', nome: 'Prof. Ana Ribeiro', email: `ana.ribeiro@${DOM}`, papel: 'Professora · EM Monteiro Lobato' },
+  { id: 'u-carlos', nome: 'Prof. Carlos Mendes', email: `carlos.mendes@${DOM}`, papel: 'Professor · EM Monteiro Lobato' },
+  { id: 'u-julia', nome: 'Prof.ª Júlia Prado', email: `julia.prado@${DOM}`, papel: 'Professora · EM Cora Coralina' },
+  { id: 'u-coord', nome: 'Coordenação Pedagógica', email: `coordenacao@${DOM}`, papel: 'Coordenação' },
+  { id: 'u-sme', nome: 'Secretaria de Educação', email: `educacao@${DOM}`, papel: 'Secretaria' },
+  { id: 'u-rafael', nome: 'Prof. Rafael Souza', email: `rafael.souza@${DOM}`, papel: 'Professor · EM Paulo Freire' },
+  { id: 'u-beatriz', nome: 'Prof.ª Beatriz Lima', email: `beatriz.lima@${DOM}`, papel: 'Professora · EM Paulo Freire' },
+  { id: 'u-helena', nome: 'Prof.ª Helena Duarte', email: `helena.duarte@${DOM}`, papel: 'Professora · EM Cora Coralina' },
+  { id: 'u-marcos', nome: 'Prof. Marcos Teixeira', email: `marcos.teixeira@${DOM}`, papel: 'Professor · EM Monteiro Lobato' },
+  { id: 'u-patricia', nome: 'Patrícia Nunes', email: `patricia.nunes@${DOM}`, papel: 'Coordenadora · EM Paulo Freire' },
+  { id: 'u-luana', nome: 'Prof.ª Luana Freitas', email: `luana.freitas@${DOM}`, papel: 'Professora · EM Cora Coralina' },
+  { id: 'u-diego', nome: 'Prof. Diego Martins', email: `diego.martins@${DOM}`, papel: 'Professor · EM Monteiro Lobato' },
+];
+export const usuarioPorNome = (nome: string) => USUARIOS.find(u => u.nome === nome);
 
 export type Pasta = { id: string; nome: string; paiId: string | null; autor: string; modificado: string; cor?: string; link?: Compartilhamento };
 export type Arquivo = {
@@ -59,9 +79,9 @@ export function dataFmt(iso: string) {
 }
 
 /** Link de compartilhamento fictício. */
-export function novoLink(acesso: Acesso, validade: string | null): Compartilhamento {
+export function novoLink(acesso: Acesso, pessoas: string[]): Compartilhamento {
   const tok = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6);
-  return { url: `https://portal.centi.com.br/b/${tok}`, acesso, validade };
+  return { url: `https://portal.centi.com.br/b/${tok}`, acesso, pessoas };
 }
 
 const d = (dias: number) => toISO(addDays(TODAY, -dias));
@@ -124,4 +144,4 @@ export const ARQUIVOS_INICIAIS: Arquivo[] = [
   a('Modelo – relatório individual do aluno.docx', 'doc', 'p-modelos', SME, 33, 51_000),
   a('Ficha de ocorrência.pdf', 'pdf', 'p-modelos', SME, 70, 120_000),
 ];
-ARQUIVOS_INICIAIS[0].link = { url: 'https://portal.centi.com.br/b/k3v9q2xa', acesso: 'publico', validade: null };
+ARQUIVOS_INICIAIS[0].link = { url: 'https://portal.centi.com.br/b/k3v9q2xa', acesso: 'publico', pessoas: ['u-coord'] };

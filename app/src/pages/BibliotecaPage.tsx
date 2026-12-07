@@ -4,8 +4,8 @@ import { Button, IconButton, SearchField, Segmented, Select, TextField, useClick
 import { Modal, useToast } from '../components/overlays';
 import { TODAY, addDays, toISO } from '../lib/agenda';
 import {
-  ACEITOS, ARQUIVOS_INICIAIS, EU, PASTAS_INICIAIS, TIPOS, dataFmt, dominio, novoLink, tamanhoFmt, tipoDoArquivo,
-  type Acesso, type Arquivo, type Compartilhamento, type Pasta, type TipoArq,
+  ACEITOS, ARQUIVOS_INICIAIS, EU, PASTAS_INICIAIS, TIPOS, USUARIOS, dataFmt, dominio, novoLink, tamanhoFmt, tipoDoArquivo, usuarioPorNome,
+  type Acesso, type Arquivo, type Compartilhamento, type Pasta, type TipoArq, type Usuario,
 } from '../lib/biblioteca';
 
 type Visao = 'grade' | 'lista';
@@ -216,7 +216,7 @@ export function BibliotecaPage() {
               <tbody>
                 {pastasVis.map(p => (
                   <tr key={p.id} onDoubleClick={() => abrirPasta(p.id)}>
-                    <td><button type="button" className="pp-bib__lnome" onClick={() => abrirPasta(p.id)}><Icon name="pasta" size={18} className="pp-bib__pasta-ic" /><span>{p.nome}{filtrando && <small>{nomePasta(p.paiId)}</small>}</span></button>{p.link && <span className="pp-bib__compart" title="Compartilhada por link"><Icon name="link" size={12} /></span>}</td>
+                    <td><div className="pp-bib__lcel"><button type="button" className="pp-bib__lnome" onClick={() => abrirPasta(p.id)}><Icon name="pasta" size={18} className="pp-bib__pasta-ic" /><span className="pp-bib__ltxt">{p.nome}{filtrando && <small>{nomePasta(p.paiId)}</small>}</span></button>{p.link && <span className="pp-bib__compart" title="Compartilhada por link"><Icon name="link" size={12} /></span>}</div></td>
                     <td className="is-autor">{p.autor === EU ? 'Você' : p.autor}</td>
                     <td>{dataFmt(p.modificado)}</td>
                     <td className="is-tam">—</td>
@@ -225,7 +225,7 @@ export function BibliotecaPage() {
                 ))}
                 {arqsVis.map(a => (
                   <tr key={a.id} onDoubleClick={() => setVendo(a)}>
-                    <td><button type="button" className="pp-bib__lnome" onClick={() => setVendo(a)}><TipoSelo tipo={a.tipo} /><span>{a.nome}{(filtrando || a.tipo === 'link') && <small>{a.tipo === 'link' ? dominio(a.url!) : nomePasta(a.pastaId)}</small>}</span></button>{a.link && <span className="pp-bib__compart" title="Compartilhado por link"><Icon name="link" size={12} /></span>}</td>
+                    <td><div className="pp-bib__lcel"><button type="button" className="pp-bib__lnome" onClick={() => setVendo(a)}><TipoSelo tipo={a.tipo} /><span className="pp-bib__ltxt">{a.nome}{(filtrando || a.tipo === 'link') && <small>{a.tipo === 'link' ? dominio(a.url!) : nomePasta(a.pastaId)}</small>}</span></button>{a.link && <span className="pp-bib__compart" title="Compartilhado por link"><Icon name="link" size={12} /></span>}</div></td>
                     <td className="is-autor">{a.autor === EU ? 'Você' : a.autor}</td>
                     <td>{dataFmt(a.modificado)}</td>
                     <td className="is-tam">{tamanhoFmt(a.tamanho)}</td>
@@ -351,30 +351,40 @@ function Visualizar({ a, pasta, onClose, onBaixar, onCompartilhar, onExcluir }: 
         <div><dt>Autor</dt><dd>{a.autor === EU ? `${a.autor} (você)` : a.autor}</dd></div>
         <div><dt>Modificado</dt><dd>{dataFmt(a.modificado)}</dd></div>
         {a.tipo === 'link' ? <div><dt>Endereço</dt><dd className="is-url">{a.url}</dd></div> : <div><dt>Tamanho</dt><dd>{tamanhoFmt(a.tamanho)}</dd></div>}
-        <div><dt>Compartilhamento</dt><dd>{a.link ? (a.link.acesso === 'publico' ? 'Qualquer pessoa com o link' : 'Professores da rede com o link') : 'Só na Biblioteca'}</dd></div>
+        <div><dt>Compartilhamento</dt><dd>{a.link ? (a.link.acesso === 'publico' ? 'Qualquer pessoa com o link' : a.link.acesso === 'rede' ? 'Professores da rede com o link' : `${a.link.pessoas.length} ${a.link.pessoas.length === 1 ? 'pessoa' : 'pessoas'} com acesso`) : 'Só na Biblioteca'}</dd></div>
       </dl>
     </Modal>
   );
 }
 
-const VALIDADES = [{ value: '7', label: '7 dias' }, { value: '30', label: '30 dias' }, { value: 'ano', label: 'Até o fim do ano letivo' }, { value: 'sem', label: 'Sem validade' }];
+const ACESSOS: { value: Acesso; label: string }[] = [{ value: 'restrito', label: 'Restrito' }, { value: 'rede', label: 'Todos os professores da rede' }, { value: 'publico', label: 'Qualquer pessoa' }];
+const iniciais = (n: string) => n.replace(/^Prof(\.ª|\.)?\s+/, '').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+
 function Compartilhar({ alvo, onClose, onSalvar, onCopiar }: { alvo: Alvo; onClose: () => void; onSalvar: (l: Compartilhamento | undefined) => void; onCopiar: (u: string) => void }) {
   const link = alvo.item.link;
-  const [acesso, setAcesso] = useState<Acesso>(link?.acesso ?? 'rede');
-  const [validade, setValidade] = useState(link ? (link.validade ? 'atual' : 'sem') : '30');
-  const fim = (v: string) => (v === 'sem' ? null : v === 'ano' ? `${TODAY.getFullYear()}-12-18` : v === 'atual' ? link!.validade : toISO(addDays(TODAY, Number(v))));
-  const criar = () => { const l = novoLink(acesso, fim(validade)); onSalvar(l); onCopiar(l.url); };
-  const opcoesVal = link?.validade ? [{ value: 'atual', label: `Até ${dataFmt(link.validade)}` }, ...VALIDADES] : VALIDADES;
+  const dono = usuarioPorNome(alvo.item.autor);
+  const [acesso, setAcesso] = useState<Acesso>(link?.acesso ?? 'restrito');
+  const [pessoas, setPessoas] = useState<string[]>(link?.pessoas ?? []);
+  const [busca, setBusca] = useState('');
+  const [ativo, setAtivo] = useState(0);
+  const campo = useRef<HTMLInputElement>(null);
+  const q = busca.trim().toLowerCase();
+  const sugestoes = q ? USUARIOS.filter(u => u.id !== dono?.id && !pessoas.includes(u.id) && (u.nome.toLowerCase().includes(q) || u.email.includes(q))).slice(0, 6) : [];
+  const incluir = (u: Usuario) => { setPessoas(p => [...p, u.id]); setBusca(''); setAtivo(0); campo.current?.focus(); };
+  const mudou = !link || acesso !== link.acesso || pessoas.join() !== link.pessoas.join();
+  const semNinguem = acesso === 'restrito' && pessoas.length === 0;
+  const criar = () => { const l = novoLink(acesso, pessoas); onSalvar(l); onCopiar(l.url); };
+  const lista = [...(dono ? [dono] : []), ...pessoas.map(id => USUARIOS.find(u => u.id === id)!).filter(Boolean)];
   return (
-    <Modal open onClose={onClose} title={`Compartilhar ${alvo.kind === 'pasta' ? 'a pasta' : ''} “${alvo.item.nome}”`} subtitle="Quem receber o link abre sem entrar no Portal." width={540}
+    <Modal open onClose={onClose} title={`Compartilhar ${alvo.kind === 'pasta' ? 'a pasta' : ''} “${alvo.item.nome}”`} width={560}
       footer={link ? <>
         <Button variant="ghost" size="sm" onClick={() => onSalvar(undefined)}>Desativar link</Button>
         <span style={{ flex: 1 }} />
         <Button variant="secondary" size="sm" onClick={onClose}>Fechar</Button>
-        <Button size="sm" icon="salvar" disabled={acesso === link.acesso && fim(validade) === link.validade} onClick={() => onSalvar({ ...link, acesso, validade: fim(validade) })}>Salvar alterações</Button>
+        <Button size="sm" icon="salvar" disabled={!mudou || semNinguem} onClick={() => onSalvar({ ...link, acesso, pessoas })}>Salvar alterações</Button>
       </> : <>
         <Button variant="secondary" size="sm" onClick={onClose}>Cancelar</Button>
-        <Button size="sm" icon="link" onClick={criar}>Criar e copiar link</Button>
+        <Button size="sm" icon="link" disabled={semNinguem} onClick={criar}>Criar e copiar link</Button>
       </>}>
       <div className="pp-bib__share">
         {link && (
@@ -384,13 +394,52 @@ function Compartilhar({ alvo, onClose, onSalvar, onCopiar }: { alvo: Alvo; onClo
             <Button variant="secondary" size="sm" icon="replicar" onClick={() => onCopiar(link.url)}>Copiar</Button>
           </div>
         )}
-        <Campo rotulo="Quem pode abrir">
-          <Segmented label="Quem pode abrir" value={acesso} onChange={setAcesso} options={[{ value: 'rede', label: 'Professores da rede' }, { value: 'publico', label: 'Qualquer pessoa' }]} />
-        </Campo>
-        <Campo rotulo="Validade do link">
-          <Select label="Validade do link" placeholder="Validade" width={240} value={validade} onChange={setValidade} options={opcoesVal} />
-        </Campo>
-        <p className="pp-note">{acesso === 'publico' ? 'Qualquer pessoa com o link vê e baixa o arquivo, inclusive alunos e famílias.' : 'Só professores da rede, entrando com a própria conta, abrem o link.'}{alvo.kind === 'pasta' ? ' O link vale para tudo o que estiver na pasta.' : ''}</p>
+        <div className="pp-bib__pessoas-busca">
+          <div className="pp-search">
+            <input ref={campo} className="pp-search__input" placeholder="Adicionar pessoas: nome ou e-mail" aria-label="Adicionar pessoas por nome ou e-mail"
+              role="combobox" aria-expanded={sugestoes.length > 0} aria-autocomplete="list" value={busca}
+              onChange={e => { setBusca(e.target.value); setAtivo(0); }}
+              onKeyDown={e => {
+                if (e.key === 'ArrowDown') { e.preventDefault(); setAtivo(i => Math.min(sugestoes.length - 1, i + 1)); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); setAtivo(i => Math.max(0, i - 1)); }
+                else if (e.key === 'Enter' && sugestoes[ativo]) { e.preventDefault(); incluir(sugestoes[ativo]); }
+                else if (e.key === 'Escape' && busca) { e.stopPropagation(); setBusca(''); }
+              }} />
+            <Icon name="search" size={14} className="pp-search__icon" />
+          </div>
+          {q && (
+            <ul className="pp-menu pp-bib__sugestoes" role="listbox" aria-label="Usuários encontrados">
+              {sugestoes.length === 0 && <li className="pp-bib__sug-vazio">Nenhum usuário encontrado.</li>}
+              {sugestoes.map((u, i) => (
+                <li key={u.id} role="option" aria-selected={i === ativo}>
+                  <button type="button" className={i === ativo ? 'is-ativo' : ''} onMouseEnter={() => setAtivo(i)} onMouseDown={e => e.preventDefault()} onClick={() => incluir(u)}>
+                    <span className="pp-bib__avatar" aria-hidden>{iniciais(u.nome)}</span>
+                    <span className="pp-bib__pessoa-txt"><b>{u.nome}</b><small>{u.email} · {u.papel}</small></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <section className="pp-bib__pessoas" aria-label="Pessoas com acesso">
+          <h3 className="pp-bib__campo-tit">Pessoas com acesso</h3>
+          <ul>
+            {lista.map(u => (
+              <li key={u.id}>
+                <span className="pp-bib__avatar" aria-hidden>{iniciais(u.nome)}</span>
+                <span className="pp-bib__pessoa-txt"><b>{u.nome}{u.nome === EU ? ' (você)' : ''}</b><small>{u.email}</small></span>
+                {u.id === dono?.id ? <small className="pp-bib__pessoa-dono">Quem enviou</small>
+                  : <IconButton variant="plain" icon="plus" label={`Remover ${u.nome}`} className="pp-bib__tirar" onClick={() => setPessoas(p => p.filter(x => x !== u.id))} />}
+              </li>
+            ))}
+          </ul>
+          {pessoas.length === 0 && <p className="pp-note">Ninguém adicionado ainda. Busque acima pelo nome ou e-mail.</p>}
+        </section>
+        <section className="pp-bib__acesso" aria-label="Quem pode abrir o link">
+          <h3 className="pp-bib__campo-tit">Quem pode abrir o link</h3>
+          <Segmented label="Quem pode abrir o link" value={acesso} onChange={setAcesso} options={ACESSOS} />
+          <p className="pp-note">{acesso === 'publico' ? 'Qualquer pessoa com o link vê e baixa, inclusive alunos e famílias.' : acesso === 'rede' ? 'Todos os professores da rede abrem o link, entrando com a própria conta.' : semNinguem ? 'Adicione ao menos uma pessoa para criar o link.' : 'Só as pessoas da lista abrem o link, entrando com a própria conta.'}{alvo.kind === 'pasta' ? ' O link vale para tudo o que estiver na pasta.' : ''}</p>
+        </section>
       </div>
     </Modal>
   );
