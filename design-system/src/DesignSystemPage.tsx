@@ -760,6 +760,12 @@ export function DesignSystemPage() {
             <b> Selo Centi:</b> 20px abaixo do bloco, centralizado: “Este portal está integrado ao Sistema Centi.” (10px, <code>#393f16</code>, igual aos créditos do rodapé) e, embaixo, a logo da Centi com 104px, 8px entre os dois. Cabe em 1280×720 mesmo com o campo Professor.
           </Spec>
         </div>
+        <h3>Esqueci minha senha</h3>
+        <Spec>
+          “Esqueci minha senha” troca o login pela <b>caixa de recuperação</b> sem sair da tela: o bloco do login (cartão + banner) desliza 180px para a esquerda e some (0,45s); a caixa entra 240px pela direita e para no centro (0,5s, 0,1s depois). <b>Voltar</b> faz o caminho inverso e devolve o foco ao link.
+          A caixa tem a largura do cartão de login (400px) e não traz banner: logo, título <b>RECUPERAÇÃO DE SENHA</b> entre filetes, texto pedindo um usuário válido, campo <b>Usuário</b> (já com o que foi digitado no login), botões <b>VOLTAR</b> (contorno) e <b>REDEFINIR SENHA</b> (primário) e, abaixo, <b>Entrar com Google</b> sobre a faixa verde.
+          Usuário inválido: borda e mensagem em vermelho. Válido: modal pequena “E-mail enviado” com o endereço mascarado — 1ª e última letra antes do @ e o domínio inteiro (ex.: <code>i*********r@gmail.com</code>); <b>OK</b> fecha a modal e volta ao login com o usuário preenchido.
+        </Spec>
       </Section>
       <Section id="feedback" title="Controles e feedback">
         <div className="pp-ds__row">

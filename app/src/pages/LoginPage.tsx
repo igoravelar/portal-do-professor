@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Modal } from '../components/overlays';
 import logo from '../assets/logo-portal-hor.svg';
 import banner from '../assets/login/banner-exemplo.jpg';
 import fundo from '../assets/login/login-fundo.jpg';
@@ -22,6 +23,19 @@ const BANNERS = [
 ];
 const PROPORCAO_BANNER = 371 / 536;
 const TEMPO_BANNER = 6000;
+
+/** E-mail cadastrado (protótipo): o próprio usuário, se for e-mail; senão um endereço fictício. */
+export const emailDoUsuario = (u: string) => (u.includes('@') ? u.trim() : `${u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@gmail.com`);
+/** Mostra só a 1ª e a última letra antes do @: i********r@gmail.com */
+export function mascararEmail(email: string) {
+  const [nome, dom] = email.split('@');
+  const m = nome.length <= 2 ? nome[0] + '*'.repeat(Math.max(1, nome.length - 1)) : nome[0] + '*'.repeat(nome.length - 2) + nome[nome.length - 1];
+  return `${m}@${dom}`;
+}
+
+const IconeGoogle = () => (
+  <span className="g"><svg viewBox="0 0 13 14" aria-hidden><path fill="#fff" d="M6.68 13.98C5.44 13.97 4.31 13.66 3.28 13.03 2.26 12.4 1.46 11.55.87 10.48.29 9.41 0 8.23 0 6.95 0 5.67.29 4.46.87 3.41 1.46 2.34 2.26 1.510 3.28.91 4.31.3 5.44 0 6.69 0c.98 0 1.87.17 2.69.5.81.34 1.5.86 2.08 1.55L10.15 3.47C9.64 2.93 9.11 2.54 8.56 2.3 8.03 2.07 7.41 1.95 6.72 1.95c-.88 0-1.68.21-2.39.62-.71.41-1.27 1-1.69 1.76-.41.77-.61 1.64-.61 2.65 0 1 .2 1.86.61 2.63.42.77.97 1.36 1.69 1.8.71.42 1.51.64 2.39.64.79 0 1.49-.14 2.11-.43.62-.29 1.13-.72 1.52-1.3.39-.58.61-1.28.69-2.12H6.65V6.27h6.26c.06.41.09.78.09 1.12 0 1.3-.26 2.47-.78 3.48-.53 1-1.270 1.78-2.24 2.33-.95.55-2.06.82-3.31.8Z" /></svg></span>
+);
 
 const OlhoFechado = () => (
   <svg viewBox="0 0 16 16" aria-hidden><path fill="currentColor" d="M.21.21C.5-.07.96-.07 1.24.21l14.55 14.55c.28.28.28.74 0 1.03-.29.28-.75.28-1.03 0l-2.9-2.9c-.92.47-1.92.77-2.95.88-1.22.13-2.46 0-3.62-.39-1.16-.39-2.230-1.02-3.12-1.86C1.27 10.68.57 9.66.1 8.53v-.02a1.5 1.5 0 0 1 0-1.02l.01-.02C.69 6.05 1.65 4.81 2.87 3.9L.21 1.24c-.28-.28-.28-.74 0-1.03Zm3.7 4.73C2.82 5.7 1.970 6.76 1.46 8c.38.93.96 1.77 1.7 2.46.74.69 1.63 1.22 2.59 1.54.97.32 1.99.43 3 .32.7-.07 1.38-.25 2.02-.52l-1.29-1.3c-.46.27-.97.41-1.51.41a2.9 2.9 0 0 1-2.03-.85 2.9 2.9 0 0 1-.85-2.03c0-.54.14-1.06.4-1.51L3.91 4.94Zm3.08-2.7c1.85-.22 3.73.17 5.34 1.12 1.5.88 2.7 2.21 3.43 3.79l.14.32.01.02c.12.33.12.69 0 1.02v.02c-.29.71-.68 1.37-1.15 1.98-.24.32-.7.37-1.02.13-.32-.25-.37-.71-.13-1.02.39-.5.7-1.04.94-1.62a6.6 6.6 0 0 0-2.95-3.39 6.6 6.6 0 0 0-4.43-.92c-.39.04-.76-.24-.8-.64-.05-.4.23-.76.63-.81ZM6.6 7.620c-.04.13-.06.26-.05.39 0 .38.15.75.42 1.02.27.27.64.42 1.02.42.13.01.26-.01.39-.05L6.6 7.62Z" /></svg>
@@ -54,6 +68,28 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
     onEntrar();
   };
   const limpaErro = () => setErro(null);
+
+  /* ---------- Esqueci minha senha: o bloco do login sai pela esquerda e a caixa de recuperação entra pela direita */
+  const [modo, setModo] = useState<'login' | 'recuperar'>('login');
+  const [trocou, setTrocou] = useState(false); // só anima depois da 1ª troca
+  const [recUsuario, setRecUsuario] = useState('');
+  const [recErro, setRecErro] = useState<string | null>(null);
+  const [enviado, setEnviado] = useState<string | null>(null); // e-mail mascarado da modal
+  const recCampo = useRef<HTMLInputElement>(null);
+  const linkEsqueci = useRef<HTMLAnchorElement>(null);
+  const abrirRecuperacao = () => {
+    setRecUsuario(usuario); setRecErro(null); setTrocou(true); setModo('recuperar');
+    setTimeout(() => recCampo.current?.focus(), 520);
+  };
+  const voltarAoLogin = () => { setModo('login'); setTimeout(() => linkEsqueci.current?.focus(), 520); };
+  const redefinir = (e: FormEvent) => {
+    e.preventDefault();
+    const u = recUsuario.trim();
+    // protótipo: usuário válido = ao menos 3 caracteres (e, se for e-mail, no formato nome@dominio)
+    if (u.length < 3 || (u.includes('@') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u))) { setRecErro('Informe um usuário válido para redefinir a senha.'); return; }
+    setEnviado(mascararEmail(emailDoUsuario(u)));
+  };
+  const okEnviado = () => { setEnviado(null); setUsuario(recUsuario.trim()); voltarAoLogin(); };
 
   /* ---------- banner de eventos (carrossel) */
   const [atual, setAtual] = useState(0);
@@ -101,7 +137,7 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
     <div className="pp-login" style={{ backgroundImage: `url(${fundo})` }}>
       <div className="pp-login__palco">
         <div ref={brilho} className="pp-login__brilho" aria-hidden />
-        <div ref={conjunto} className="pp-login__conjunto">
+        <div ref={conjunto} className={`pp-login__conjunto ${modo === 'recuperar' ? 'is-saindo' : trocou ? 'is-voltando' : ''}`} aria-hidden={modo === 'recuperar'}>
           <form ref={cartao} className={`pp-login__cartao ${erro ? 'is-invalido' : ''}`} onSubmit={entrar} autoComplete="on" noValidate>
             <button type="button" className="pp-login__marca-btn" onClick={alternarProf} aria-pressed={profPelaLogo}
               title={profPelaLogo ? 'Ocultar o campo Professor' : 'Acesso Centi: entrar no ambiente de um professor'}>
@@ -141,13 +177,13 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
 
             <div className="pp-login__opcoes">
               <label className="pp-login__lembrar"><input type="checkbox" /> Lembrar acesso</label>
-              <a href="#" onClick={e => e.preventDefault()}>Esqueci minha senha</a>
+              <a ref={linkEsqueci} href="#" onClick={e => { e.preventDefault(); abrirRecuperacao(); }}>Esqueci minha senha</a>
             </div>
 
             <div className="pp-login__acoes">
               <button type="submit" className="pp-login__entrar">ENTRAR</button>
               <button type="button" className="pp-login__google" onClick={onEntrar}>
-                <span className="g"><svg viewBox="0 0 13 14" aria-hidden><path fill="#fff" d="M6.68 13.98C5.44 13.97 4.31 13.66 3.28 13.03 2.26 12.4 1.46 11.55.87 10.48.29 9.41 0 8.23 0 6.95 0 5.67.29 4.46.87 3.41 1.46 2.34 2.26 1.510 3.28.91 4.31.3 5.44 0 6.69 0c.98 0 1.87.17 2.69.5.81.34 1.5.86 2.08 1.55L10.15 3.47C9.64 2.93 9.11 2.54 8.56 2.3 8.03 2.07 7.41 1.95 6.72 1.95c-.88 0-1.68.21-2.39.62-.71.41-1.27 1-1.69 1.76-.41.77-.61 1.64-.61 2.65 0 1 .2 1.86.61 2.63.42.77.97 1.36 1.69 1.8.71.42 1.51.64 2.39.64.79 0 1.49-.14 2.11-.43.62-.29 1.13-.72 1.52-1.3.39-.58.61-1.28.69-2.12H6.65V6.27h6.26c.06.41.09.78.09 1.12 0 1.3-.26 2.47-.78 3.48-.53 1-1.270 1.78-2.24 2.33-.95.55-2.06.82-3.31.8Z" /></svg></span>
+                <IconeGoogle />
                 Entrar com Google
               </button>
             </div>
@@ -169,12 +205,45 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
             </div>
           </section>
         </div>
+        {/* caixa de recuperação: sem banner, centralizada sobre o palco */}
+        {trocou && (
+          <div className="pp-login__rec-palco">
+            <form className={`pp-login__cartao pp-login__rec ${modo === 'recuperar' ? 'is-entrando' : 'is-saindo'} ${recErro ? 'is-invalido' : ''}`}
+              onSubmit={redefinir} noValidate aria-hidden={modo !== 'recuperar'}>
+              <img className="pp-login__marca" src={logo} alt="Portal do Professor" width="240" height="57" />
+              <h1 className="pp-login__slogan pp-login__rec-titulo">RECUPERAÇÃO DE SENHA</h1>
+              <p className="pp-login__rec-texto">Informe um <b>usuário válido</b> do Portal. Enviaremos para o e-mail cadastrado nele um link para você redefinir a senha.</p>
+              <div className="pp-login__campo">
+                <label htmlFor="rc-usuario">Usuário</label>
+                <input ref={recCampo} id="rc-usuario" type="text" placeholder="Seu usuário ou e-mail" autoComplete="username"
+                  value={recUsuario} onChange={e => { setRecUsuario(e.target.value); setRecErro(null); }} />
+              </div>
+              {recErro && <p className="pp-login__erro" role="alert">{recErro}</p>}
+              <div className="pp-login__acoes">
+                <div className="pp-login__rec-botoes">
+                  <button type="button" className="pp-login__voltar" onClick={voltarAoLogin}>VOLTAR</button>
+                  <button type="submit" className="pp-login__entrar">REDEFINIR SENHA</button>
+                </div>
+                <button type="button" className="pp-login__google" onClick={onEntrar}>
+                  <IconeGoogle />
+                  Entrar com Google
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
         <div className="pp-login__selo">
           <p>Este portal está integrado ao Sistema Centi.</p>
           <img src={logoCenti} alt="Centi" width="104" height="21" />
         </div>
       </div>
       <p className="pp-login__rodape">2026 © Centi. Todos os direitos reservados.</p>
+      {enviado && (
+        <Modal open onClose={okEnviado} title="E-mail enviado" width={420}
+          footer={<button type="button" className="pp-login__entrar pp-login__ok" onClick={okEnviado}>OK</button>}>
+          <p className="pp-login__enviado">Enviamos um e-mail para <b>{enviado}</b>. Abra a mensagem e clique no link do e-mail para redefinir a senha do usuário <b>{recUsuario.trim()}</b>.</p>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -146,12 +146,37 @@
 .pp-login__pontos button[aria-current="true"] { background: #fff; transform: scale(1.15); }
 .pp-login__banner.is-unico .pp-login__seta, .pp-login__banner.is-unico .pp-login__pontos { display: none; }
 
+/* ---------- Esqueci minha senha: troca animada entre o login e a recuperação */
+.pp-login__conjunto.is-saindo { animation: pp-login-sai-esq .45s cubic-bezier(.4, 0, .2, 1) both; pointer-events: none; }
+.pp-login__conjunto.is-voltando { animation: pp-login-volta-esq .5s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes pp-login-sai-esq { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: -180px 0; visibility: hidden; } }
+@keyframes pp-login-volta-esq { from { opacity: 0; translate: -180px 0; } to { opacity: 1; translate: 0 0; } }
+.pp-login__rec-palco { position: absolute; inset: 0 0 auto; height: 100%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.pp-login__rec { pointer-events: auto; border-radius: 20px; box-shadow: 0 8px 20px rgba(0, 0, 0, .15); }
+.pp-login__rec.is-entrando { animation: pp-rec-entra .5s .1s cubic-bezier(.2, .7, .3, 1) both; }
+.pp-login__rec.is-saindo { animation: pp-rec-sai .4s cubic-bezier(.4, 0, .2, 1) both; pointer-events: none; }
+@keyframes pp-rec-entra { from { opacity: 0; translate: 240px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes pp-rec-sai { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 240px 0; visibility: hidden; } }
+.pp-login__rec .pp-login__marca { margin-top: 4px; }
+.pp-login__rec-titulo { margin: 26px -30px 18px; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--pp-brand-900); }
+.pp-login__rec-texto { margin: 0 0 20px; font-size: 13px; line-height: 1.5; color: #4d5231; }
+.pp-login__rec-texto b { color: var(--pp-brand-900); }
+.pp-login__rec-botoes { width: 100%; display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
+.pp-login__voltar {
+  height: 41px; border: 1px solid #c8e231; border-radius: 50px; background: #fff;
+  color: #7d9514; font: 700 14px var(--pp-font); letter-spacing: .03em; cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.pp-login__voltar:hover { background: #f3fbc8; border-color: var(--pp-brand-400); color: #698005; }
+.pp-login__enviado { margin: 0; font-size: 14px; line-height: 1.55; color: var(--pp-text); }
+.pp-login__ok { width: auto; min-width: 120px; padding: 0 28px; }
+
 @media (max-width: 860px) {
   .pp-login__banner { display: none; }
   .pp-login__cartao { border-radius: 20px; }
   .pp-login__acoes::before { border-radius: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { .pp-login__conjunto { animation: none; } .pp-login__extra { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pp-login__conjunto, .pp-login__rec { animation-duration: 1ms !important; animation-delay: 0s !important; } .pp-login__extra { transition: none; } }
 
 .pp-login__selo { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .pp-login__selo p { margin: 0; font-size: 10px; color: #393f16; } /* igual aos créditos do rodapé */
