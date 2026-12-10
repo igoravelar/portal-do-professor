@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Footer, Sidebar, TopBar, rotuloAba, rotuloDe, type Aba, type NavKey } from './components/layout';
+import { CONTA, Footer, Sidebar, TopBar, rotuloAba, rotuloDe, type Aba, type NavKey } from './components/layout';
 import type { Contexto } from './components/contexto';
 import { LessonDrawer } from './components/LessonDrawer';
 import { Modal } from './components/overlays';
@@ -14,11 +14,12 @@ import { NotasPage } from './pages/NotasPage';
 import { RelatorioPage } from './pages/RelatorioPage';
 import { BibliotecaPage } from './pages/BibliotecaPage';
 import { InicioPage } from './pages/InicioPage';
+import { AlterarSenhaPage, MeusDadosPage, TutoriaisPage } from './pages/ContaPages';
 import { RELATORIOS, ehRelatorio } from './lib/relatorios';
 import { gerarAulas, statusDaAula, toISO, type Aula } from './lib/agenda';
 import { periodos } from './data/mock';
 
-const ROTAS: NavKey[] = ['inicio', 'agenda', 'planejamentos', 'avaliacoes', 'notas', 'antropometria', 'relatorios', 'biblioteca', ...RELATORIOS.map(r => r.key)];
+const ROTAS: NavKey[] = ['inicio', 'agenda', 'planejamentos', 'avaliacoes', 'notas', 'antropometria', 'relatorios', 'biblioteca', ...CONTA.map(c => c.key), ...RELATORIOS.map(r => r.key)];
 const rotaDoHash = (): NavKey => { const h = window.location.hash.replace('#/', '').split('/')[0] as NavKey; return ROTAS.includes(h) ? h : 'inicio'; };
 const CTX_INICIAL: Contexto = { ano: '2026', periodoId: 'b4' };
 
@@ -59,6 +60,8 @@ export function App() {
   /** Menu: sempre abre uma nova aba da tela (Início só ativa a aba fixa). */
   const abrir = (k: NavKey, ctx?: Contexto) => {
     if (k === 'inicio') { setAtiva('inicio'); return; }
+    const jaAberta = CONTA.some(c => c.key === k) && abas.find(a => a.rota === k); // telas da conta: uma aba só
+    if (jaAberta) { setAtiva(jaAberta.id); return; }
     const inst = nova(k, abas, ctx ? { ...CTX_INICIAL, ...ctx } : abaAtiva?.ctx ?? CTX_INICIAL); // a nova aba herda o contexto da aba em uso (ou o pedido, ex.: alerta do Início)
     setAbas(a => [...a, inst]);
     setAtiva(inst.id);
@@ -127,6 +130,9 @@ export function App() {
     if (a && k === 'antropometria') return <AntropometriaPage ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
     if (k === 'inicio') return <InicioPage aulasEntre={aulasEntre} onOpen={openAula} abrir={abrir} />;
     if (a && k === 'biblioteca') return <BibliotecaPage />;
+    if (a && k === 'meus-dados') return <MeusDadosPage />;
+    if (a && k === 'alterar-senha') return <AlterarSenhaPage />;
+    if (a && k === 'tutoriais') return <TutoriaisPage />;
     if (a && ehRelatorio(k)) return <RelatorioPage rel={k} ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
     if (a && k === 'notas') return <NotasPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onAbrirAula={x => openAula(x, 'chamada')} />;
     return (

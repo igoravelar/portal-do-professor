@@ -12,6 +12,7 @@ import './styles/notas.css';
 import './styles/relatorios.css';
 import './styles/biblioteca.css';
 import './styles/inicio.css';
+import './styles/conta.css';
 import './styles/login.css';
 
 /** #/login mostra a tela de entrada; “Sair” no menu do usuário volta para ela */

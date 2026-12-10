@@ -10,7 +10,14 @@ import { RELATORIOS, type RelKey } from '../lib/relatorios';
 
 /* ============================================================ Sidebar */
 const DS_URL = import.meta.env.DEV ? 'http://localhost:5174/' : '/design-system/';
-export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'antropometria' | 'relatorios' | 'biblioteca' | RelKey;
+export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'antropometria' | 'relatorios' | 'biblioteca' | ContaKey | RelKey;
+export type ContaKey = 'meus-dados' | 'alterar-senha' | 'tutoriais';
+/** Telas da conta (menu ⋯ do cartão do usuário): fora do menu lateral, uma aba só de cada. */
+export const CONTA: { key: ContaKey; label: string; icon: IconName }[] = [
+  { key: 'meus-dados', label: 'Meus dados', icon: 'menu-dados' },
+  { key: 'alterar-senha', label: 'Alterar senha', icon: 'menu-senha' },
+  { key: 'tutoriais', label: 'Tutoriais', icon: 'menu-tutoriais' },
+];
 /** Item final do menu; `grupo` mostra uma legenda acima do primeiro item de cada grupo. */
 type NavFolha = { key: NavKey; label: string; grupo?: string };
 /** Submenu dentro de submenu (ex.: Relatórios › Educação Integrativa), com recuo maior. */
@@ -139,14 +146,14 @@ export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, 
           })}
           {items.length === 0 && <li className="pp-nav__empty">Nada encontrado para “{filtro}”.</li>}
         </ul>
-        <UserCard collapsed={collapsed} />
+        <UserCard collapsed={collapsed} onNavigate={k => { onNavigate(k); onCloseMobile(); }} />
       </nav>
     </>
   );
 }
 
 /* ============================================================ UserCard */
-function UserCard({ collapsed }: { collapsed: boolean }) {
+function UserCard({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: (k: NavKey) => void }) {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -172,9 +179,7 @@ function UserCard({ collapsed }: { collapsed: boolean }) {
         {montado && (
           <div ref={pop} className={`pp-menu pp-menu--up ${open ? '' : 'is-saindo'}`} role="menu"
             onAnimationEnd={e => { if (!open && e.target === e.currentTarget) setMontado(false); }}>
-            <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-dados" size={16} />Meus dados</button>
-            <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-senha" size={16} />Alterar senha</button>
-            <button role="menuitem" type="button" onClick={() => setOpen(false)}><Icon name="menu-tutoriais" size={16} />Tutoriais</button>
+            {CONTA.map(c => <button key={c.key} role="menuitem" type="button" onClick={() => { setOpen(false); onNavigate(c.key); }}><Icon name={c.icon} size={16} />{c.label}</button>)}
             <hr />
             <button role="menuitem" type="button" onClick={() => { setOpen(false); location.hash = '#/login'; }}><Icon name="menu-sair" size={16} />Sair</button>
           </div>
@@ -224,8 +229,8 @@ export function Notifications() {
    Cada item do menu abre uma aba na topbar. "Início" é fixo (nunca fecha).
    A fila rola na horizontal; setas e sombras em degradê indicam abas
    escondidas; o botão de janela lista todas as páginas abertas.        */
-export const rotuloDe = (k: NavKey) => NAV.flatMap(n => [n, ...folhas(n.children)]).find(n => n.key === k)?.label ?? k;
-export const iconeDe = (k: NavKey): IconName => NAV.find(n => n.key === k || folhas(n.children).some(c => c.key === k))?.icon ?? 'nav-inicio';
+export const rotuloDe = (k: NavKey) => CONTA.find(c => c.key === k)?.label ?? NAV.flatMap(n => [n, ...folhas(n.children)]).find(n => n.key === k)?.label ?? k;
+export const iconeDe = (k: NavKey): IconName => CONTA.find(c => c.key === k)?.icon ?? NAV.find(n => n.key === k || folhas(n.children).some(c => c.key === k))?.icon ?? 'nav-inicio';
 
 /** Uma aba aberta: a mesma tela pode ter várias (n = 1, 2, 3...). */
 export type Aba = { id: string; rota: NavKey; n: number };

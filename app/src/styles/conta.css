@@ -1,0 +1,104 @@
+/* =====================================================================
+   Conta — Meus dados · Alterar senha · Tutoriais
+   Usa o esqueleto dos Relatórios (.pp-rel__box, .pp-rel__linha, barra de ações).
+   ===================================================================== */
+.pp-conta__form { max-width: 860px; padding-top: 8px; }
+.pp-conta__secao { margin: 14px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pp-brand-700); }
+.pp-conta__secao:first-child { margin-top: 6px; }
+.pp-conta__secao + .pp-conta__aviso { margin-top: 6px; }
+.pp-conta__ctl { flex-direction: column; align-items: stretch; gap: 6px; }
+.pp-conta__dica { font-size: 11px; color: #c0392b; }
+
+.pp-conta__campo { position: relative; display: block; width: 100%; max-width: 440px; }
+.pp-conta__campo .pp-field__control { height: 36px; font-size: 13px; }
+.pp-conta__campo.is-bloq .pp-field__control { padding-right: 36px; background: var(--pp-neutral-125); border-color: var(--pp-neutral-200); color: var(--pp-neutral-700); cursor: not-allowed; text-overflow: ellipsis; -webkit-text-fill-color: var(--pp-neutral-700); opacity: 1; }
+.pp-conta__cadeado { position: absolute; right: 12px; top: 50%; margin-top: -6.5px; color: var(--pp-neutral-450); pointer-events: none; }
+.pp-conta__campo.is-erro .pp-field__control { border-color: #e08a80; box-shadow: 0 0 0 3px rgba(208, 69, 59, .12); }
+.pp-conta__campo.is-senha .pp-field__control { padding-right: 42px; }
+.pp-conta__olho { position: absolute; right: 6px; top: 50%; width: 30px; height: 30px; margin-top: -15px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--pp-brand-600); cursor: pointer; }
+.pp-conta__olho:hover { background: var(--pp-brand-75); }
+.pp-conta__olho:focus-visible { outline: none; box-shadow: var(--pp-focus-ring); }
+.pp-conta__olho svg { display: block; width: 16px; height: 16px; }
+
+.pp-conta__aviso { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; max-width: 664px; padding: 9px 12px; border-radius: 8px; background: var(--pp-neutral-100); font-size: 12px; color: var(--pp-text-muted); }
+.pp-conta__aviso .pp-icon { flex: none; color: var(--pp-neutral-450); }
+
+/* fieldset de cada escola */
+.pp-conta__escola { margin: 0 0 12px; padding: 4px 16px 6px; border: 1px solid var(--pp-border); border-radius: 10px; }
+.pp-conta__escola legend { padding: 0 6px; margin-left: -6px; font-size: 12px; font-weight: 700; color: var(--pp-text); }
+.pp-conta__escola .pp-rel__linha { grid-template-columns: 203px minmax(0, 1fr); } /* 220 − 16 de recuo − 1 de borda: campos alinhados com os de cima */
+
+/* regras da nova senha */
+.pp-conta__regras { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 11.5px; color: var(--pp-text-muted); }
+.pp-conta__regras li { display: inline-flex; align-items: center; gap: 6px; }
+.pp-conta__regras li > span { width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--pp-neutral-300); background: var(--pp-white); }
+.pp-conta__regras li.is-ok { color: var(--pp-brand-700); }
+.pp-conta__regras li.is-ok > span { background: var(--pp-brand-500); border-color: var(--pp-brand-500); color: var(--pp-white); }
+
+/* ---------------------------------------------------------- Tutoriais */
+.pp-tut__barra { flex: none; display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--pp-border); }
+.pp-tut__busca { width: 280px; max-width: 100%; }
+.pp-tut__chips { flex-wrap: wrap; }
+.pp-tut__chips button { flex: none; padding: 0 12px; }
+.pp-tut__chips button.is-on small { color: rgba(255, 255, 255, .8); }
+
+.pp-tut__grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px 16px; margin: 0; padding: 16px; list-style: none; }
+.pp-tut__card { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; }
+.pp-tut__card:focus-visible { outline: none; }
+.pp-tut__card:focus-visible .pp-tut__capa { box-shadow: var(--pp-focus-ring); }
+
+/* capa 16:9 no estilo do Portal (cor por assunto) */
+.pp-tut__capa { --c1: #6f9a10; --c2: #3f5d08; position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; transition: transform var(--pp-dur-fast), box-shadow var(--pp-dur-fast); }
+.pp-tut__capa.is-agenda { --c1: #3ccdb0; --c2: #1d7f6c; }
+.pp-tut__capa.is-plano { --c1: #9cc21d; --c2: #557a08; }
+.pp-tut__capa.is-notas { --c1: #f2b43a; --c2: #b06b06; }
+.pp-tut__capa.is-conceitos { --c1: #6f8fe8; --c2: #3a54ae; }
+.pp-tut__capa.is-relatorios { --c1: #a479dd; --c2: #6340a0; }
+.pp-tut__marca { position: absolute; right: -10px; bottom: -12px; width: 110px !important; height: 110px !important; opacity: .16; }
+.pp-tut__capatxt { position: absolute; left: 14px; right: 60px; top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 700; line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.pp-tut__capatxt small { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.pp-tut__play { position: absolute; left: 14px; bottom: 12px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .95); color: var(--c2); box-shadow: 0 2px 8px rgba(0, 0, 0, .18); transition: transform var(--pp-dur-fast); }
+.pp-tut__play svg { width: 18px; height: 18px; margin-left: 2px; }
+.pp-tut__dur { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, .55); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pp-tut__card:hover .pp-tut__capa { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(30, 40, 10, .16); }
+.pp-tut__card:hover .pp-tut__play { transform: scale(1.08); }
+.pp-tut__info { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
+.pp-tut__info b { font-size: 13px; font-weight: 700; color: var(--pp-text); }
+.pp-tut__card:hover .pp-tut__info b { color: var(--pp-brand-700); }
+.pp-tut__info small { font-size: 12px; line-height: 1.4; color: var(--pp-text-muted); }
+.pp-tut__vazio { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 56px 16px; font-size: 13px; color: var(--pp-text-muted); }
+.pp-tut__vazio p { margin: 0; }
+
+/* modal do vídeo */
+.pp-tut__modal { padding: 0 !important; background: #000; }
+.pp-tut__video { position: relative; aspect-ratio: 16 / 9; }
+.pp-tut__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+@media (max-width: 760px) {
+  .pp-tut__busca { width: 100%; }
+  .pp-tut__grade { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Meus dados: grade de 12 colunas, rótulo em cima do campo.
+   Cada campo ocupa --col colunas; o que não cabe na linha desce. */
+.pp-conta__form.is-grid { max-width: none; padding: 8px 20px 20px; }
+.pp-grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px 16px; padding: 8px 0 4px; }
+.pp-grid12__cel { grid-column: span var(--col, 12); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pp-grid12__rot { font-size: 12px; color: var(--pp-text); }
+.pp-grid12 .pp-conta__campo { max-width: none; }
+.pp-conta__form.is-grid .pp-conta__aviso { max-width: none; }
+.pp-conta__form.is-grid .pp-conta__secao { margin-top: 18px; }
+.pp-conta__form.is-grid .pp-conta__secao:first-child { margin-top: 6px; }
+.pp-conta__form.is-grid .pp-conta__escola { padding: 2px 16px 14px; }
+@media (max-width: 1100px) { .pp-grid12__cel.is-estreita { grid-column: span 6; } } /* tela média: campos estreitos viram meia linha */
+@media (max-width: 760px) { .pp-grid12__cel { grid-column: span 12; } }
+
+/* ---------- Tutoriais: animações do filtro */
+.pp-tut__grade { position: relative; }
+.pp-tut__grade > li { will-change: transform; }
+.pp-tut__sai { position: absolute; z-index: 0; pointer-events: none; animation: pp-tut-sai .26s ease-in forwards; }
+@keyframes pp-tut-sai { to { opacity: 0; transform: scale(.9); } }
+/* chip: a cor de marcado acende e apaga em fade */
+.pp-tut__chips button { transition: background .3s ease, border-color .3s ease, color .3s ease; }
+.pp-tut__chips button small { transition: color .3s ease; }
+@media (prefers-reduced-motion: reduce) { .pp-tut__sai { animation-duration: .01s; } }

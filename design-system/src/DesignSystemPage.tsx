@@ -28,11 +28,12 @@ import logoCenti from '@portal/assets/logo-centi.svg';
 import logoHor from '@portal/assets/logo-portal-hor.svg';
 import fundoLogin from '@portal/assets/login/login-fundo.jpg';
 import { RelatorioPage } from '@portal/pages/RelatorioPage';
+import { AlterarSenhaPage, MeusDadosPage, TutoriaisPage } from '@portal/pages/ContaPages';
 import { RELATORIOS } from '@portal/lib/relatorios';
 
 export const SECOES: [string, string][] = [
   ['marca', 'Marca'], ['cores', 'Cores'], ['tipografia', 'Tipografia'], ['medidas', 'Raios e espaços'], ['icones', 'Ícones'],
-  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['inicio', 'Início'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['relatorios', 'Relatórios'], ['biblioteca', 'Acervo Digital'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
+  ['campos', 'Campos de texto'], ['selects', 'Selects'], ['botoes', 'Botões'], ['menu', 'Menu lateral'], ['abas', 'Abas e contexto'], ['inicio', 'Início'], ['aula', 'Card de aula'], ['visoes', 'Visões da agenda'], ['planejamentos', 'Planejamentos'], ['notas', 'Notas e conceitos'], ['antropometria', 'Antropometria'], ['relatorios', 'Relatórios'], ['biblioteca', 'Acervo Digital'], ['conta', 'Conta'], ['login', 'Login'], ['feedback', 'Controles e feedback'],
 ];
 
 const CORES: { grupo: string; nota?: string; itens: [string, string, string][] }[] = [
@@ -758,6 +759,32 @@ export function DesignSystemPage() {
           Menu ⋯: Abrir, Compartilhar, Copiar link (se já compartilhado), Baixar / Abrir o site e Excluir (só para quem enviou). Bolinha com corrente = item compartilhado por link.
           <b> Abrir</b> mostra a prévia grande com autor, data, tamanho (ou endereço) e o estado do compartilhamento. <b>Compartilhar</b>: campo para buscar usuários do sistema por nome ou e-mail (setas + Enter adicionam), lista <b>Pessoas com acesso</b> (quem enviou primeiro, demais com × para remover) e <b>Quem pode abrir o link</b> (título em negrito, separado da lista por um filete na largura do conteúdo): Restrito (só as pessoas da lista), Portal do Aluno (os alunos abrem pelo portal deles) ou Qualquer pessoa. Criar copia o link na hora; depois dá para alterar ou desativar.
           <b> Adicionar</b>: “Arquivo ou imagem” (arrastar ou escolher; DOC/DOCX, PPT/PPTX, XLS/XLSX, PDF, JPG/PNG; máximo de 1 MB por arquivo; outros formatos e arquivos maiores são recusados com aviso) ou “Link de site” (endereço e título opcional), e a pasta de destino (combo que abre para cima e para a 15px do topo do corpo da modal).
+        </Spec>
+      </Section>
+
+      <Section id="conta" title="Conta" intro={<>Telas do menu ⋯ do cartão do usuário: <b>Meus dados</b>, <b>Alterar senha</b> e <b>Tutoriais</b>. Abrem como abas, uma só de cada (clicar de novo volta para a aba aberta). Mesmo esqueleto dos Relatórios. Dados fictícios. <Derived /></>}>
+        <h3>Meus dados</h3>
+        <div className="pp-ds__reltela" style={{ height: 760 }}><MeusDadosPage /></div>
+        <Spec>
+          Duas seções com título em caixa alta <code>brand-700</code>: <b>Dados pessoais</b> e <b>Dados escolares</b>. <b>Grade de 12 colunas</b> (espaço de 16px), rótulo em cima do campo (36px de altura); cada campo ocupa algumas colunas e fica ao lado do anterior até a linha encher, então desce: Nome completo 6 · Usuário 3 · CPF 3 / E-mail 6 · Telefone 3; em cada escola, Nome 4 · Turmas 5 · Disciplinas 3. Até 1100px os campos de 3 a 5 colunas viram meia linha (6); no celular, linha inteira. Texto longo termina em reticências e aparece inteiro ao passar o mouse.
+          <b> Campo bloqueado</b> (só muda pelo sistema da secretaria): fundo <code>neutral-125</code>, borda <code>neutral-200</code>, texto <code>neutral-700</code> e cadeado à direita; dica ao passar o mouse. Nome completo, Nome de usuário, CPF e todos os dados escolares.
+          <b> Campo aberto</b>: E-mail (validado) e Telefone (máscara (00) 00000-0000). Erro: borda avermelhada com anel e a mensagem embaixo.
+          <b> Dados escolares</b>: aviso cinza com cadeado (“vêm da lotação feita pela secretaria”) e um <b>fieldset por escola</b> (legenda “Escola 1”, “Escola 2”…; borda 1px, raio 10) com Nome da escola, Turmas (com turno) e Disciplinas.
+          Barra de ações: “Alterações não salvas” à esquerda; <b>Cancelar</b> (volta ao que estava salvo; desativado sem alterações) e <b>Salvar</b> (desativado sem alterações ou com erro). Fechar a aba com alterações pergunta antes, como nas outras telas.
+        </Spec>
+        <h3>Alterar senha</h3>
+        <div className="pp-ds__reltela" style={{ height: 460 }}><AlterarSenhaPage /></div>
+        <Spec>
+          Senha atual (já preenchida), Nova senha e Confirmar nova senha, todos com o <b>olho</b> para mostrar/ocultar (o mesmo do login, <code>brand-600</code>, área de clique 30px).
+          Regras abaixo da nova senha, marcadas em verde quando atendidas: pelo menos 8 caracteres · letras e números · diferente da senha atual. Confirmação diferente mostra “As senhas não conferem.”.
+          <b>Salvar</b> só ativa com tudo certo (o motivo aparece ao passar o mouse); <b>Cancelar</b> limpa a nova senha e a confirmação.
+        </Spec>
+        <h3>Tutoriais</h3>
+        <div className="pp-ds__reltela" style={{ height: 760 }}><TutoriaisPage /></div>
+        <Spec>
+          Barra do container: busca (título e descrição) e chips de assunto <b>Todos</b> (marcado ao abrir) · Agenda · Plano de Aula · Avaliação Notas · Avaliação Conceitos · Relatórios, cada um com a contagem (mesmo chip dos Alertas do Início).
+          Grade de miniaturas 16:9 (mínimo 240px por coluna): capa com a cor do assunto (Agenda verde-azulado, Plano de Aula oliva, Notas âmbar, Conceitos azul, Relatórios roxo), ícone do menu em marca-d’água, assunto em caixa alta, título, botão play branco e duração; embaixo, título e descrição. Hover: a capa sobe 2px com sombra e o play cresce. <b>Animação ao filtrar ou buscar</b>: o chip marcado acende e apaga em fade (0,3s); os vídeos que saem apagam em fade no lugar onde estavam (0,26s, encolhendo a 90%), os que continuam deslizam da posição antiga para a nova (0,52s, de lado, na diagonal ou na vertical conforme o caminho) e os que entram aparecem em fade um após o outro (0,36s, 45ms de intervalo). Com “reduzir movimento” ligado no sistema, sem animação.
+          Clique abre o vídeo do YouTube numa <b>modal</b> de 880px (título, assunto · duração), com o player 16:9 (<code>youtube-nocookie</code>, toca ao abrir). Os vídeos ainda são provisórios.
         </Spec>
       </Section>
 
