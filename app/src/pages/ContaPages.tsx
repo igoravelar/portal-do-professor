@@ -5,6 +5,7 @@ import { Modal, useToast } from '../components/overlays';
 import { usePendencia } from '../lib/pendencias';
 import { disciplinas, lotacao, turmas, unidades } from '../data/mock';
 import { OlhoAberto, OlhoFechado } from './LoginPage';
+import { useNotificacoes } from '../lib/notificacoes';
 
 /* =====================================================================
    Telas da conta (menu ⋯ do cartão do usuário): Meus dados, Alterar senha
@@ -355,6 +356,89 @@ export function TutoriaisPage() {
           </div>
         </Modal>
       )}
+    </div>
+  );
+}
+
+/* ============================================================= Notificações
+   Caixa de entrada: uma linha por mensagem (não lida em negrito, com bolinha),
+   caixa de seleção para marcar como lida/não lida ou excluir (com confirmação).
+   Clicar na linha abre a mensagem numa modal e ela passa a lida. */
+export function NotificacoesPage() {
+  const { itens, naoLidas, abrir, marcar, marcarTodas, excluir } = useNotificacoes();
+  const [filtro, setFiltro] = useState<'todas' | 'naolidas'>('todas');
+  const [sel, setSel] = useState<string[]>([]);
+  const lista = itens.filter(x => filtro === 'todas' || !x.lida);
+  const selVis = sel.filter(id => lista.some(x => x.id === id)); // só o que está na lista conta
+  const tudo = lista.length > 0 && selVis.length === lista.length;
+  const algum = selVis.length > 0 && !tudo;
+  const alternar = (id: string) => setSel(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
+  const selNaoLidas = selVis.filter(id => !itens.find(x => x.id === id)?.lida).length;
+
+  return (
+    <div className="pp-page pp-rel pp-conta">
+      <div className="pp-page__head">
+        <div>
+          <h1 className="pp-page__title">Notificações</h1>
+          <p className="pp-page__subtitle">Avisos da coordenação, da secretaria e do Portal do Professor.</p>
+        </div>
+      </div>
+      <div className="pp-panel pp-rel__box">
+        <div className="pp-caixa__barra">
+          <label className={`pp-chk pp-caixa__todas ${tudo ? 'is-on' : ''} ${algum ? 'is-meio' : ''}`} title={tudo ? 'Desmarcar todas' : 'Selecionar todas'}>
+            <input type="checkbox" checked={tudo} disabled={!lista.length} aria-label="Selecionar todas as notificações exibidas"
+              ref={el => { if (el) el.indeterminate = algum; }}
+              onChange={() => setSel(tudo ? [] : lista.map(x => x.id))} />
+            <span className="pp-chk__box" aria-hidden>{algum ? <i /> : <Icon name="check" size={9} />}</span>
+          </label>
+          {selVis.length ? (
+            <div className="pp-caixa__acoes">
+              <span className="pp-caixa__nsel">{selVis.length} {selVis.length === 1 ? 'selecionada' : 'selecionadas'}</span>
+              {selNaoLidas > 0
+                ? <Button variant="secondary" size="sm" icon="check" onClick={() => { marcar(selVis, true); setSel([]); }}>Marcar como lida</Button>
+                : <Button variant="secondary" size="sm" onClick={() => { marcar(selVis, false); setSel([]); }}>Marcar como não lida</Button>}
+              <Button variant="secondary" size="sm" icon="lixeira" className="pp-caixa__excluir" onClick={() => excluir(selVis, () => setSel([]))}>Excluir</Button>
+            </div>
+          ) : (
+            <div className="pp-alertas__chips pp-caixa__filtro" role="radiogroup" aria-label="Mostrar">
+              <button type="button" role="radio" aria-checked={filtro === 'todas'} className={filtro === 'todas' ? 'is-on' : ''} onClick={() => setFiltro('todas')}>Todas <small>{itens.length}</small></button>
+              <button type="button" role="radio" aria-checked={filtro === 'naolidas'} className={filtro === 'naolidas' ? 'is-on' : ''} onClick={() => setFiltro('naolidas')}>Não lidas <small>{naoLidas}</small></button>
+            </div>
+          )}
+          <div className="pp-caixa__dir">
+            <span className="pp-caixa__cont"><b>{itens.length}</b> {itens.length === 1 ? 'mensagem' : 'mensagens'} · <b>{naoLidas}</b> não {naoLidas === 1 ? 'lida' : 'lidas'}</span>
+            <button type="button" className="pp-caixa__link" disabled={!naoLidas} onClick={marcarTodas}>Marcar todas como lidas</button>
+          </div>
+        </div>
+        <div className="pp-rel__corpo">
+          {lista.length ? (
+            <ul className="pp-caixa__lista">
+              {lista.map(n => {
+                const on = sel.includes(n.id);
+                return (
+                  <li key={n.id} className={`${n.lida ? '' : 'is-unread'} ${on ? 'is-sel' : ''}`}>
+                    <label className={`pp-chk pp-caixa__chk ${on ? 'is-on' : ''}`}>
+                      <input type="checkbox" checked={on} onChange={() => alternar(n.id)} aria-label={`Selecionar: ${n.titulo}`} />
+                      <span className="pp-chk__box" aria-hidden><Icon name="check" size={9} /></span>
+                    </label>
+                    <button type="button" className="pp-caixa__msg" onClick={() => abrir(n.id)} aria-label={`${n.lida ? '' : 'Não lida. '}${n.titulo}, de ${n.de}, ${n.data}`}>
+                      <i className="pp-caixa__ponto" aria-hidden />
+                      <span className="pp-caixa__de">{n.de}</span>
+                      <span className="pp-caixa__txt"><b>{n.titulo}</b><span> — {n.texto}</span></span>
+                      <span className="pp-caixa__data" title={n.data}>{n.quando}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="pp-tut__vazio">
+              <p>{filtro === 'naolidas' && itens.length ? 'Nenhuma notificação não lida.' : 'Nenhuma notificação.'}</p>
+              {filtro === 'naolidas' && itens.length > 0 && <Button variant="secondary" size="sm" onClick={() => setFiltro('todas')}>Ver todas</Button>}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

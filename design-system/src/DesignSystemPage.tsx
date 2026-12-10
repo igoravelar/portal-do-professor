@@ -28,7 +28,8 @@ import logoCenti from '@portal/assets/logo-centi.svg';
 import logoHor from '@portal/assets/logo-portal-hor.svg';
 import fundoLogin from '@portal/assets/login/login-fundo.jpg';
 import { RelatorioPage } from '@portal/pages/RelatorioPage';
-import { AlterarSenhaPage, MeusDadosPage, TutoriaisPage } from '@portal/pages/ContaPages';
+import { AlterarSenhaPage, MeusDadosPage, NotificacoesPage, TutoriaisPage } from '@portal/pages/ContaPages';
+import { NotificacoesProvider } from '@portal/lib/notificacoes';
 import { RELATORIOS } from '@portal/lib/relatorios';
 
 export const SECOES: [string, string][] = [
@@ -762,7 +763,7 @@ export function DesignSystemPage() {
         </Spec>
       </Section>
 
-      <Section id="conta" title="Conta" intro={<>Telas do menu ⋯ do cartão do usuário: <b>Meus dados</b>, <b>Alterar senha</b> e <b>Tutoriais</b>. Abrem como abas, uma só de cada (clicar de novo volta para a aba aberta). Mesmo esqueleto dos Relatórios. Dados fictícios. <Derived /></>}>
+      <Section id="conta" title="Conta" intro={<>Telas do menu ⋯ do cartão do usuário: <b>Meus dados</b>, <b>Alterar senha</b> e <b>Tutoriais</b>; e a caixa de entrada <b>Notificações</b>, aberta pelo sino. Abrem como abas, uma só de cada (clicar de novo volta para a aba aberta). Mesmo esqueleto dos Relatórios. Dados fictícios. <Derived /></>}>
         <h3>Meus dados</h3>
         <div className="pp-ds__reltela" style={{ height: 760 }}><MeusDadosPage /></div>
         <Spec>
@@ -785,6 +786,15 @@ export function DesignSystemPage() {
           Barra do container: busca (título e descrição) e chips de assunto <b>Todos</b> (marcado ao abrir) · Agenda · Plano de Aula · Avaliação Notas · Avaliação Conceitos · Relatórios, cada um com a contagem (mesmo chip dos Alertas do Início).
           Grade de miniaturas 16:9 (mínimo 240px por coluna): capa com a cor do assunto (Agenda verde-azulado, Plano de Aula oliva, Notas âmbar, Conceitos azul, Relatórios roxo), ícone do menu em marca-d’água, assunto em caixa alta, título, botão play branco e duração; embaixo, título e descrição. Hover: a capa sobe 2px com sombra e o play cresce. <b>Animação ao filtrar ou buscar</b>: o chip marcado acende e apaga em fade (0,3s); os vídeos que saem apagam em fade no lugar onde estavam (0,26s, encolhendo a 90%), os que continuam deslizam da posição antiga para a nova (0,52s, de lado, na diagonal ou na vertical conforme o caminho) e os que entram aparecem em fade um após o outro (0,36s, 45ms de intervalo). Com “reduzir movimento” ligado no sistema, sem animação.
           Clique abre o vídeo do YouTube numa <b>modal</b> de 880px (título, assunto · duração), com o player 16:9 (<code>youtube-nocookie</code>, toca ao abrir). Os vídeos ainda são provisórios.
+        </Spec>
+        <h3>Notificações</h3>
+        <div className="pp-ds__reltela" style={{ height: 620 }}><NotificacoesProvider onVerTodas={() => {}}><NotificacoesPage /></NotificacoesProvider></div>
+        <Spec>
+          <b>Sino (janela suspensa)</b>: mostra <b>só as não lidas</b>, com o contador (pílula <code>brand-500</code>) ao lado do título; à direita, o link <b>Ver todas notificações</b>, que abre a tela Notificações (aba “Notificações”, ícone do sino, uma só). Clicar numa mensagem abre direto a modal, sem abrir a tela. Sem não lidas: “Nenhuma notificação não lida.” O ponto vermelho do sino some quando tudo está lido.
+          <b> Tela (caixa de entrada)</b>: barra com a caixa “selecionar todas” (traço quando só parte está marcada), chips <b>Todas · Não lidas</b> com contagem, e à direita os contadores “N mensagens · N não lidas” e o link <b>Marcar todas como lidas</b> (cinza quando não há o que marcar). Com seleção, os chips dão lugar a “N selecionadas”, <b>Marcar como lida</b> (ou <b>Marcar como não lida</b>, se todas já estão lidas) e <b>Excluir</b>.
+          Uma linha por mensagem (46px): caixa de seleção · bolinha · remetente (200px) · <b>título</b> — resumo · quando (data completa ao passar o mouse). Não lida: fundo branco, bolinha <code>brand-500</code>, remetente e título em negrito e “quando” em <code>brand-700</code>; lida: fundo <code>#fafbf7</code> e texto cinza. Selecionada: <code>brand-75</code>.
+          <b> Modal da mensagem</b> (560px): título, remetente · data e hora, a mensagem inteira; rodapé com Excluir (avermelha no hover) à esquerda de Fechar. Abrir marca como lida.
+          <b> Excluir</b> sempre pede confirmação (“Excluir notificação?” / “Excluir N notificações?”, ícone de lixeira, aviso “Esta ação não pode ser desfeita.”, botões Cancelar e Excluir em vermelho).
         </Spec>
       </Section>
 

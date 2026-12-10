@@ -5,13 +5,13 @@ import logoPortal from '../assets/logo-portal.svg';
 import logoSimbolo from '../assets/logo-portal-simbolo.svg';
 import logoCenti from '../assets/logo-centi.svg';
 import avatar from '../assets/avatar.jpg';
-import { notificacoesIniciais, type Notificacao } from '../data/mock';
+import { useNotificacoes } from '../lib/notificacoes';
 import { RELATORIOS, type RelKey } from '../lib/relatorios';
 
 /* ============================================================ Sidebar */
 const DS_URL = import.meta.env.DEV ? 'http://localhost:5174/' : '/design-system/';
 export type NavKey = 'inicio' | 'agenda' | 'planejamentos' | 'avaliacoes' | 'notas' | 'antropometria' | 'relatorios' | 'biblioteca' | ContaKey | RelKey;
-export type ContaKey = 'meus-dados' | 'alterar-senha' | 'tutoriais';
+export type ContaKey = 'meus-dados' | 'alterar-senha' | 'tutoriais' | 'notificacoes';
 /** Telas da conta (menu ⋯ do cartão do usuário): fora do menu lateral, uma aba só de cada. */
 export const CONTA: { key: ContaKey; label: string; icon: IconName }[] = [
   { key: 'meus-dados', label: 'Meus dados', icon: 'menu-dados' },
@@ -194,31 +194,35 @@ export type { Contexto } from './contexto';
 /* ======================================================= Notificações */
 export function Notifications() {
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<Notificacao[]>(notificacoesIniciais);
+  const { itens, naoLidas, abrir, verTodas } = useNotificacoes();
   const wrap = useRef<HTMLDivElement>(null);
   const refs = useMemo(() => [wrap], []);
   useClickOutside(refs, () => setOpen(false), open);
-  const unread = items.filter(i => !i.lida).length;
+  const lista = itens.filter(i => !i.lida); // a janela suspensa mostra só as não lidas
   return (
     <div ref={wrap} className="pp-notif">
-      <IconButton variant="soft" shape="round" icon="bell" label={`Notificações${unread ? ` (${unread} não lidas)` : ''}`} badge={unread > 0} pressed={open} onClick={() => setOpen(o => !o)} />
+      <IconButton variant="soft" shape="round" icon="bell" label={`Notificações${naoLidas ? ` (${naoLidas} não lidas)` : ''}`} badge={naoLidas > 0} pressed={open} onClick={() => setOpen(o => !o)} />
       {open && (
-        <div className="pp-notif__pop" role="dialog" aria-label="Notificações">
+        <div className="pp-notif__pop" role="dialog" aria-label="Notificações não lidas">
           <header>
-            <b>Notificações</b>
-            {unread > 0 && <button type="button" onClick={() => setItems(i => i.map(x => ({ ...x, lida: true })))}>Marcar todas como lidas</button>}
+            <b>Notificações{naoLidas > 0 && <span className="pp-notif__cont" title={`${naoLidas} não ${naoLidas === 1 ? 'lida' : 'lidas'}`}>{naoLidas}</span>}</b>
+            <button type="button" onClick={() => { setOpen(false); verTodas(); }}>Ver todas notificações</button>
           </header>
-          <ul>
-            {items.map(n => (
-              <li key={n.id} className={n.lida ? '' : 'is-unread'}>
-                <button type="button" onClick={() => setItems(i => i.map(x => (x.id === n.id ? { ...x, lida: true } : x)))}>
-                  <b>{n.titulo}</b>
-                  <span>{n.texto}</span>
-                  <small>{n.quando}</small>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {lista.length ? (
+            <ul>
+              {lista.map(n => (
+                <li key={n.id} className="is-unread">
+                  <button type="button" onClick={() => { setOpen(false); abrir(n.id); }}>
+                    <b>{n.titulo}</b>
+                    <span>{n.texto}</span>
+                    <small>{n.quando}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="pp-notif__vazio"><Icon name="check" size={12} />Nenhuma notificação não lida.</p>
+          )}
         </div>
       )}
     </div>
@@ -229,8 +233,8 @@ export function Notifications() {
    Cada item do menu abre uma aba na topbar. "Início" é fixo (nunca fecha).
    A fila rola na horizontal; setas e sombras em degradê indicam abas
    escondidas; o botão de janela lista todas as páginas abertas.        */
-export const rotuloDe = (k: NavKey) => CONTA.find(c => c.key === k)?.label ?? NAV.flatMap(n => [n, ...folhas(n.children)]).find(n => n.key === k)?.label ?? k;
-export const iconeDe = (k: NavKey): IconName => CONTA.find(c => c.key === k)?.icon ?? NAV.find(n => n.key === k || folhas(n.children).some(c => c.key === k))?.icon ?? 'nav-inicio';
+export const rotuloDe = (k: NavKey) => k === 'notificacoes' ? 'Notificações' : CONTA.find(c => c.key === k)?.label ?? NAV.flatMap(n => [n, ...folhas(n.children)]).find(n => n.key === k)?.label ?? k;
+export const iconeDe = (k: NavKey): IconName => k === 'notificacoes' ? 'bell' : CONTA.find(c => c.key === k)?.icon ?? NAV.find(n => n.key === k || folhas(n.children).some(c => c.key === k))?.icon ?? 'nav-inicio';
 
 /** Uma aba aberta: a mesma tela pode ter várias (n = 1, 2, 3...). */
 export type Aba = { id: string; rota: NavKey; n: number };

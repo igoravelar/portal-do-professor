@@ -124,10 +124,28 @@ export function alunosDaTurma(turmaId: string): Aluno[] {
   }));
 }
 
-export type Notificacao = { id: string; titulo: string; texto: string; quando: string; lida: boolean };
+export type Notificacao = { id: string; titulo: string; texto: string; quando: string; data: string; de: string; corpo: string[]; lida: boolean };
 
+/** Mensagens fictícias, da mais nova para a mais antiga. `texto` é o resumo; `corpo`, a mensagem inteira. */
 export const notificacoesIniciais: Notificacao[] = [
-  { id: 'n1', titulo: 'Plano rejeitado', texto: 'A coordenação rejeitou o plano de terça (1ª aula, 5º ANO C) e deixou uma observação.', quando: 'há 2 h', lida: false },
-  { id: 'n2', titulo: 'Prazo do bimestre', texto: 'O 4º bimestre fecha em 18/12. Confira as notas pendentes.', quando: 'ontem', lida: false },
-  { id: 'n3', titulo: 'Novo tutorial', texto: 'Veja como lançar a chamada pelo celular.', quando: '3 dias', lida: true },
+  { id: 'n1', titulo: 'Plano rejeitado', texto: 'A coordenação rejeitou o plano de terça (1ª aula, 5º ANO C) e deixou uma observação.', quando: 'há 2 h', data: '10/12/2026 · 09:14', de: 'Coordenação Pedagógica', lida: false,
+    corpo: ['A coordenação rejeitou o plano de aula de terça-feira (1ª aula, 5º ANO C · Matemática).', 'Observação: “Incluir a habilidade EF05MA08 e detalhar a atividade de fixação com frações.”', 'Ajuste o plano em Planejamentos e envie novamente para validação.'] },
+  { id: 'n2', titulo: 'Prazo do bimestre', texto: 'O 4º bimestre fecha em 18/12. Confira as notas pendentes.', quando: 'ontem', data: '09/12/2026 · 16:40', de: 'Secretaria de Educação', lida: false,
+    corpo: ['O 4º bimestre fecha em 18/12/2026.', 'Até lá, confira em Notas e conceitos se todas as avaliações foram lançadas. Depois do fechamento, alterações só com a secretaria da escola.'] },
+  { id: 'n3', titulo: 'Reunião pedagógica remarcada', texto: 'A reunião de sexta passou para as 17h, na sala dos professores.', quando: 'ontem', data: '09/12/2026 · 11:02', de: 'EM Monteiro Lobato', lida: false,
+    corpo: ['A reunião pedagógica de sexta-feira foi remarcada para as 17h.', 'Local: sala dos professores da EM Monteiro Lobato. Pauta: fechamento do 4º bimestre e conselho de classe.'] },
+  { id: 'n4', titulo: 'Plano validado', texto: 'Seu plano de quarta (2ª aula, 8º ANO A) foi validado.', quando: '2 dias', data: '08/12/2026 · 14:25', de: 'Coordenação Pedagógica', lida: false,
+    corpo: ['O plano de aula de quarta-feira (2ª aula, 8º ANO A · Matemática) foi validado pela coordenação.', 'Nenhum ajuste necessário.'] },
+  { id: 'n5', titulo: 'Feira de Ciências', texto: 'Montagem dos estandes amanhã a partir das 8h no pátio.', quando: '2 dias', data: '08/12/2026 · 08:10', de: 'Secretaria de Educação', lida: true,
+    corpo: ['A montagem dos estandes da Feira de Ciências será amanhã, a partir das 8h, no pátio da EM Monteiro Lobato.', 'Cada turma deve levar a identificação do trabalho e o material de apoio.'] },
+  { id: 'n6', titulo: 'Novo tutorial', texto: 'Veja como lançar a chamada pelo celular.', quando: '3 dias', data: '07/12/2026 · 10:00', de: 'Equipe Centi', lida: true,
+    corpo: ['Publicamos um novo tutorial: como lançar a chamada pelo celular.', 'Abra em Tutoriais, no menu da sua conta.'] },
+  { id: 'n7', titulo: 'Conselho de classe – 8º ANO A', texto: 'O conselho de classe será na próxima semana. Leve as observações dos alunos.', quando: '4 dias', data: '06/12/2026 · 15:30', de: 'EM Paulo Freire', lida: true,
+    corpo: ['O conselho de classe do 8º ANO A será na próxima semana, às 14h, na EM Paulo Freire.', 'Traga as observações sobre os alunos com faltas ou notas abaixo da média.'] },
+  { id: 'n8', titulo: 'Atualização do Portal', texto: 'O Portal do Professor ganhou o Acervo Digital e novos relatórios.', quando: '1 semana', data: '03/12/2026 · 09:00', de: 'Equipe Centi', lida: true,
+    corpo: ['O Portal do Professor foi atualizado.', 'Novidades: Acervo Digital para guardar e compartilhar materiais, relatórios da Educação Integrativa e o botão Desfazer na tela de notas.'] },
+  { id: 'n9', titulo: 'Formação continuada', texto: 'Inscrições abertas para a formação sobre avaliação formativa.', quando: '1 semana', data: '02/12/2026 · 13:45', de: 'Secretaria de Educação', lida: true,
+    corpo: ['Estão abertas as inscrições para a formação continuada “Avaliação formativa na prática”.', 'Os encontros serão no auditório da Secretaria de Educação, às 18h30.'] },
+  { id: 'n10', titulo: 'Frequência pendente', texto: 'Há 2 aulas da semana passada sem frequência lançada.', quando: '2 semanas', data: '26/11/2026 · 07:30', de: 'Portal do Professor', lida: true,
+    corpo: ['Há 2 aulas da semana passada sem frequência lançada: 5º ANO C (24/11) e 4º ANO B (25/11).', 'Lance pela Agenda, abrindo cada aula.'] },
 ];
