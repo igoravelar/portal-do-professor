@@ -1,10 +1,10 @@
-# Portal do Professor · Protótipo
+# Portal da Educação · Protótipo
 
-Protótipo navegável do redesign do Portal do Professor (Centi) e o Design System dele.
+Protótipo navegável do redesign do Portal da Educação (Centi) e o Design System dele.
 
 | Pasta | O que é | Local | Publicado |
 |---|---|---|---|
-| `app/` | Portal do Professor (tela Agenda) | http://localhost:5173 | `/` |
+| `app/` | Portal da Educação (tela Agenda) | http://localhost:5173 | `/` |
 | `design-system/` | Documento do Design System (usa os componentes reais de `app/src`) | http://localhost:5174 | `/design-system/` |
 
 ## Rodar localmente

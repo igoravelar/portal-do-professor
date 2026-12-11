@@ -7,7 +7,7 @@ import fundo from '../assets/login/login-fundo.jpg';
 import logoCenti from '../assets/logo-centi.svg';
 
 /* =====================================================================
-   Login do Portal do Professor — mesmo desenho do login do Zarpi:
+   Login do Portal da Educação — mesmo desenho do login do Zarpi:
    cartão branco + banner de eventos colados num bloco, que inclina em 3D
    com o mouse; fundo com cena 3D de educação.
    Usuário da Centi (e-mail @centi.com.br): aparece o campo “Professor”,
@@ -46,7 +46,7 @@ export const OlhoAberto = () => (
   <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></svg>
 );
 
-export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
+export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void }) {
   const [usuario, setUsuario] = useState('');
   const [senha, setSenha] = useState('');
   const [professor, setProfessor] = useState('');
@@ -67,7 +67,7 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
     // protótipo: qualquer usuário e senha preenchidos entram; Centi precisa indicar o professor
     if (!usuario.trim() || !senha) { setErro('Usuário e/ou senha inválidos.'); return; }
     if (centi && !professor.trim()) { setErro('Informe o professor para entrar no ambiente dele.'); return; }
-    onEntrar();
+    onEntrar(usuario);
   };
   const limpaErro = () => setErro(null);
 
@@ -143,7 +143,7 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
           <form ref={cartao} className={`pp-login__cartao ${erro ? 'is-invalido' : ''}`} onSubmit={entrar} autoComplete="on" noValidate>
             <button type="button" className="pp-login__marca-btn" onClick={alternarProf} aria-pressed={profPelaLogo}
               title={profPelaLogo ? 'Ocultar o campo Professor' : 'Acesso Centi: entrar no ambiente de um professor'}>
-              <img className="pp-login__marca" src={logo} alt="Portal do Professor" width="240" height="57" />
+              <img className="pp-login__marca" src={logo} alt="Portal da Educação" width="240" height="58" />
             </button>
 
             <p className="pp-login__slogan">Aulas, planejamentos, avaliações<br />e relatórios em um só lugar.</p>
@@ -184,7 +184,7 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
 
             <div className="pp-login__acoes">
               <button type="submit" className="pp-login__entrar">ENTRAR</button>
-              <button type="button" className="pp-login__google" onClick={onEntrar}>
+              <button type="button" className="pp-login__google" onClick={() => onEntrar('google')}>
                 <IconeGoogle />
                 Entrar com Google
               </button>
@@ -212,7 +212,7 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
           <div className="pp-login__rec-palco">
             <form className={`pp-login__cartao pp-login__rec ${modo === 'recuperar' ? 'is-entrando' : 'is-saindo'} ${recErro ? 'is-invalido' : ''}`}
               onSubmit={redefinir} noValidate aria-hidden={modo !== 'recuperar'}>
-              <img className="pp-login__marca" src={logo} alt="Portal do Professor" width="240" height="57" />
+              <img className="pp-login__marca" src={logo} alt="Portal da Educação" width="240" height="58" />
               <h1 className="pp-login__slogan pp-login__rec-titulo">RECUPERAÇÃO DE SENHA</h1>
               <p className="pp-login__rec-texto">Informe um <b>usuário válido</b> do Portal. Enviaremos para o e-mail cadastrado nele um link para você redefinir a senha.</p>
               <div className="pp-login__campo">
@@ -226,7 +226,7 @@ export function LoginPage({ onEntrar }: { onEntrar: () => void }) {
                   <button type="button" className="pp-login__voltar" onClick={voltarAoLogin}>VOLTAR</button>
                   <button type="submit" className="pp-login__entrar">REDEFINIR SENHA</button>
                 </div>
-                <button type="button" className="pp-login__google" onClick={onEntrar}>
+                <button type="button" className="pp-login__google" onClick={() => onEntrar('google')}>
                   <IconeGoogle />
                   Entrar com Google
                 </button>

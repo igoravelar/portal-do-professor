@@ -189,7 +189,7 @@ export function AlterarSenhaPage() {
       <div className="pp-page__head">
         <div>
           <h1 className="pp-page__title">Alterar senha</h1>
-          <p className="pp-page__subtitle">Use uma senha que só você saiba. Ela vale para o Portal do Professor.</p>
+          <p className="pp-page__subtitle">Use uma senha que só você saiba. Ela vale para o Portal da Educação.</p>
         </div>
       </div>
       <div className="pp-panel pp-rel__box">
@@ -317,7 +317,7 @@ export function TutoriaisPage() {
       <div className="pp-page__head">
         <div>
           <h1 className="pp-page__title">Tutoriais</h1>
-          <p className="pp-page__subtitle">Vídeos curtos que mostram, passo a passo, como usar o Portal do Professor.</p>
+          <p className="pp-page__subtitle">Vídeos curtos que mostram, passo a passo, como usar o Portal da Educação.</p>
         </div>
       </div>
       <div className="pp-panel pp-rel__box">
@@ -380,7 +380,7 @@ export function NotificacoesPage() {
       <div className="pp-page__head">
         <div>
           <h1 className="pp-page__title">Notificações</h1>
-          <p className="pp-page__subtitle">Avisos da coordenação, da secretaria e do Portal do Professor.</p>
+          <p className="pp-page__subtitle">Avisos da coordenação, da secretaria e do Portal da Educação.</p>
         </div>
       </div>
       <div className="pp-panel pp-rel__box">

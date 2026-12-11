@@ -138,7 +138,7 @@ export const ARQUIVOS_INICIAIS: Arquivo[] = [
   a('Nova Escola – planos de aula', 'link', 'p-port', COORD, 60, undefined, 'https://novaescola.org.br'),
   // formação
   a('Formação continuada – avaliação formativa.pptx', 'ppt', 'p-form', SME, 20, 8_900_000),
-  a('Guia do Portal do Professor.pdf', 'pdf', 'p-form', SME, 25, 3_640_000),
+  a('Guia do Portal da Educação.pdf', 'pdf', 'p-form', SME, 25, 3_640_000),
   // modelos
   a('Modelo – plano de aula.docx', 'doc', 'p-modelos', SME, 33, 44_000),
   a('Modelo – relatório individual do aluno.docx', 'doc', 'p-modelos', SME, 33, 51_000),

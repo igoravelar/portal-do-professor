@@ -22,7 +22,7 @@ import { CampoConceito, Pilula } from '@portal/components/CampoConceito';
 import { SITUACOES, type Situacao as Sit } from '@portal/data/mock';
 import { CONCEITO_INFANTIL, NUMERICA } from '@portal/lib/notas';
 import { alunosDaTurma } from '@portal/data/mock';
-import logoPortal from '@portal/assets/logo-portal.svg';
+import logoVert from '@portal/assets/logo-portal-vert.svg';
 import logoSimbolo from '@portal/assets/logo-portal-simbolo.svg';
 import logoCenti from '@portal/assets/logo-centi.svg';
 import logoHor from '@portal/assets/logo-portal-hor.svg';
@@ -30,6 +30,7 @@ import fundoLogin from '@portal/assets/login/login-fundo.jpg';
 import { RelatorioPage } from '@portal/pages/RelatorioPage';
 import { AlterarSenhaPage, MeusDadosPage, NotificacoesPage, TutoriaisPage } from '@portal/pages/ContaPages';
 import { NotificacoesProvider } from '@portal/lib/notificacoes';
+import { EscolhaPerfil } from '@portal/components/EscolhaPerfil';
 import { RELATORIOS } from '@portal/lib/relatorios';
 
 export const SECOES: [string, string][] = [
@@ -130,15 +131,15 @@ export function DesignSystemPage() {
     <div className="pp-ds">
       <header className="pp-ds__hero">
         <h1>Design System</h1>
-        <p>Tokens e componentes do Portal do Professor, extraídos das artboards <b>Guidelines</b> e <b>Agenda1</b> do arquivo Portal Prof.fig. Os componentes desta página são os mesmos usados no Portal. Itens com o selo <Derived /> foram propostos para completar estados que ainda não existem no Figma.</p>
+        <p>Tokens e componentes do Portal da Educação, extraídos das artboards <b>Guidelines</b> e <b>Agenda1</b> do arquivo Portal Prof.fig. Os componentes desta página são os mesmos usados no Portal. Itens com o selo <Derived /> foram propostos para completar estados que ainda não existem no Figma.</p>
       </header>
 
       <Section id="marca" title="Marca">
         <div className="pp-ds__brand">
-          <figure><div className="pp-ds__brand-box"><img src={logoPortal} alt="Portal do Professor, versão completa" style={{ height: 40 }} /></div><figcaption><b>Logo completo</b><small>Menu lateral aberto · altura 40px</small></figcaption></figure>
-          <figure><div className="pp-ds__brand-box"><img src={logoSimbolo} alt="Portal do Professor, símbolo" style={{ height: 30 }} /></div><figcaption><b>Símbolo</b><small>Menu lateral recolhido · altura 30px · favicon</small></figcaption></figure>
+          <figure><div className="pp-ds__brand-box"><img src={logoHor} alt="Portal da Educação, versão horizontal" style={{ height: 30 }} /></div><figcaption><b>Logo horizontal</b><small>Menu lateral aberto · altura 30px · login · largura 240px</small></figcaption></figure>
+          <figure><div className="pp-ds__brand-box"><img src={logoVert} alt="Portal da Educação, versão vertical" style={{ height: 72 }} /></div><figcaption><b>Logo vertical</b><small>Espaços quadrados ou estreitos · materiais impressos</small></figcaption></figure>
+          <figure><div className="pp-ds__brand-box"><img src={logoSimbolo} alt="Portal da Educação, símbolo" style={{ height: 30 }} /></div><figcaption><b>Símbolo</b><small>Menu lateral recolhido · altura 30px · favicon</small></figcaption></figure>
           <figure><div className="pp-ds__brand-box"><img src={logoCenti} alt="Centi" style={{ height: 16 }} /></div><figcaption><b>Assinatura Centi</b><small>Rodapé (rola com a página) · altura 16px</small></figcaption></figure>
-          <figure><div className="pp-ds__brand-box"><img src={logoHor} alt="Portal do Professor, versão horizontal" style={{ height: 44 }} /></div><figcaption><b>Logo horizontal (vetor)</b><small>Tela de login · largura 240px</small></figcaption></figure>
         </div>
       </Section>
 
@@ -360,7 +361,7 @@ export function DesignSystemPage() {
         <div className="pp-ds__row pp-ds__row--top">
           <div className="pp-ds__collapse-demo">
             <div className="pp-ds__collapse-open">
-              <img src={logoPortal} alt="" style={{ height: 30 }} />
+              <img src={logoHor} alt="" style={{ height: 30 }} />
               <IconButton variant="plain" icon="sidebar-collapse" iconSize={16} label="Recolher menu" className="pp-sidebar__collapse" />
             </div>
             <small>Aberto · 220px</small>
@@ -763,7 +764,15 @@ export function DesignSystemPage() {
         </Spec>
       </Section>
 
-      <Section id="conta" title="Conta" intro={<>Telas do menu ⋯ do cartão do usuário: <b>Meus dados</b>, <b>Alterar senha</b> e <b>Tutoriais</b>; e a caixa de entrada <b>Notificações</b>, aberta pelo sino. Abrem como abas, uma só de cada (clicar de novo volta para a aba aberta). Mesmo esqueleto dos Relatórios. Dados fictícios. <Derived /></>}>
+      <Section id="conta" title="Conta" intro={<>Escolha do perfil de acesso e telas do menu ⋯ do cartão do usuário: <b>Meus dados</b>, <b>Alterar senha</b> e <b>Tutoriais</b>; e a caixa de entrada <b>Notificações</b>, aberta pelo sino. Abrem como abas, uma só de cada (clicar de novo volta para a aba aberta). Mesmo esqueleto dos Relatórios. Dados fictícios. <Derived /></>}>
+        <h3>Perfis de acesso: Professor e Coordenador</h3>
+        <div className="pp-ds__reltela" style={{ height: 440, position: 'relative', overflow: 'hidden', transform: 'translateZ(0)' }}><EscolhaPerfil nome="Ana" perfis={['professor', 'coordenador']} onAcessar={() => {}} /></div>
+        <Spec>
+          O Portal da Educação reúne dois sistemas: o <b>Portal do Professor</b> e o <b>Portal do Coordenador</b>. Quem tem <b>um perfil só</b> entra direto nele; quem é <b>Professor e Coordenador</b> vê, logo depois do login, o menu e a área de conteúdo vazios, a tela escurecida e esta <b>modal de escolha</b> (520px, não fecha por Esc nem clicando fora).
+          Dois cartões lado a lado (um embaixo do outro no celular): círculo 56px <code>brand-75</code> com o ícone do perfil, nome e uma linha de descrição; borda 1,5px <code>border</code>, raio 12. Marcado: borda <code>brand-500</code>, fundo <code>brand-75</code> e o check verde no canto. <b>Acessar</b> só ativa depois de escolher (duplo clique no cartão também entra).
+          <b> Trocar de perfil</b>: no menu ⋯ do usuário, acima de Meus dados, “Acessar como:” (11px, <code>text-muted</code>), o perfil atual em caixa alta (13px, negrito, <code>brand-900</code>) e o botão de <b>setas opostas</b> (32px, borda, ícone <code>brand-600</code>) que troca na hora para o outro perfil; um filete separa das demais opções. As abas abertas fecham (perguntando antes se algo não foi salvo) e um aviso confirma o perfil. Só aparece para quem tem os dois perfis.
+          Protótipo: usuário <code>professor</code> entra só como Professor; usuário <code>coordenador</code> tem os dois perfis (senha qualquer). O Portal do Coordenador por enquanto tem só o Início, em construção.
+        </Spec>
         <h3>Meus dados</h3>
         <div className="pp-ds__reltela" style={{ height: 760 }}><MeusDadosPage /></div>
         <Spec>

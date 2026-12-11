@@ -163,3 +163,45 @@ li.is-unread .pp-caixa__data { font-weight: 700; color: var(--pp-brand-700); }
 .pp-notifmsg__anexo b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-notifmsg__anexo small { font-size: 11px; color: var(--pp-text-muted); }
 .pp-notifmsg__link { margin-top: 10px; }
+
+/* ===================================================== Perfis de acesso */
+/* modal de escolha depois do login */
+.pp-escolha { z-index: 90; }
+.pp-escolha__opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pp-escolha__opcao {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 22px 16px 18px; border: 1.5px solid var(--pp-border); border-radius: 12px; background: var(--pp-white);
+  cursor: pointer; transition: border-color var(--pp-dur-fast), background var(--pp-dur-fast), box-shadow var(--pp-dur-fast);
+}
+.pp-escolha__opcao:hover { border-color: var(--pp-brand-300, #c8e231); background: var(--pp-brand-50, #fbfdf2); }
+.pp-escolha__opcao:focus-visible { outline: none; box-shadow: var(--pp-focus-ring); }
+.pp-escolha__opcao.is-on { border-color: var(--pp-brand-500); background: var(--pp-brand-75); box-shadow: 0 0 0 1px var(--pp-brand-500); }
+.pp-escolha__opcao b { font-size: 15px; color: var(--pp-text-strong, var(--pp-text)); }
+.pp-escolha__opcao small { font-size: 12px; line-height: 1.4; color: var(--pp-text-muted); }
+.pp-escolha__icone { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--pp-brand-75); color: var(--pp-brand-600, var(--pp-brand-500)); margin-bottom: 4px; transition: background var(--pp-dur-fast); }
+.pp-escolha__opcao.is-on .pp-escolha__icone { background: var(--pp-white); }
+.pp-escolha__check {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  border: 1.5px solid var(--pp-border); background: var(--pp-white); color: transparent; transition: all var(--pp-dur-fast);
+}
+.pp-escolha__opcao.is-on .pp-escolha__check { border-color: var(--pp-brand-500); background: var(--pp-brand-500); color: var(--pp-white); }
+.pp-escolha .pp-modal__foot .pp-btn { min-width: 120px; }
+@media (max-width: 520px) { .pp-escolha__opcoes { grid-template-columns: 1fr; } }
+
+/* menu do usuário: "Acessar como" no topo */
+.pp-perfil-menu { padding: 6px 10px 4px; }
+.pp-perfil-menu small { display: block; font-size: 11px; color: var(--pp-text-muted); margin-bottom: 2px; }
+.pp-perfil-menu__linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pp-perfil-menu__linha b { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pp-brand-900, var(--pp-text)); }
+.pp-menu .pp-perfil-menu__trocar {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 8px;
+  border: 1px solid var(--pp-border); background: var(--pp-white); color: var(--pp-brand-600, var(--pp-brand-500));
+}
+.pp-menu .pp-perfil-menu__trocar .pp-icon { color: currentColor; }
+.pp-menu .pp-perfil-menu__trocar:hover { background: var(--pp-brand-75); border-color: var(--pp-brand-500); }
+
+/* Portal do Coordenador: Início provisório */
+.pp-coord-vazio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 320px; text-align: center; }
+.pp-coord-vazio .pp-escolha__icone { width: 64px; height: 64px; }
+.pp-coord-vazio h3 { margin: 6px 0 0; font-size: 16px; }
+.pp-coord-vazio p { margin: 0; max-width: 420px; font-size: 13px; color: var(--pp-text-muted); }

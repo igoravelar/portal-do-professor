@@ -1,7 +1,7 @@
 {
   // Links dos protótipos locais abrem numa aba do VS Code (Simple Browser), não no navegador externo.
   "workbench.externalUriOpeners": {
-    "localhost:5173": "simpleBrowser.open", // Portal do Professor
+    "localhost:5173": "simpleBrowser.open", // Portal da Educação
     "localhost:5174": "simpleBrowser.open"  // Design System
   }
 }

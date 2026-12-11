@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, type IconName } from './Icon';
 import { IconButton, SearchField, useClickOutside } from './controls';
-import logoPortal from '../assets/logo-portal.svg';
+import logoPortal from '../assets/logo-portal-hor.svg';
 import logoSimbolo from '../assets/logo-portal-simbolo.svg';
 import logoCenti from '../assets/logo-centi.svg';
 import avatar from '../assets/avatar.jpg';
 import { useNotificacoes } from '../lib/notificacoes';
 import { RELATORIOS, type RelKey } from '../lib/relatorios';
+import { PERFIS, type Perfil } from '../lib/perfil';
 
 /* ============================================================ Sidebar */
 const DS_URL = import.meta.env.DEV ? 'http://localhost:5174/' : '/design-system/';
@@ -42,17 +43,25 @@ export const NAV: NavDef[] = [
   ] },
   { key: 'biblioteca', label: 'Acervo Digital', icon: 'nav-biblioteca' },
 ];
+/** Portal do Coordenador: por enquanto só o Início (as telas vêm nas próximas etapas). */
+export const NAV_COORD: NavDef[] = [
+  { key: 'inicio', label: 'Início', icon: 'nav-inicio' },
+];
+/** Antes de escolher o perfil: menu vazio. */
+export const navDoPerfil = (p: Perfil | null): NavDef[] => (p === 'professor' ? NAV : p === 'coordenador' ? NAV_COORD : []);
 
-type SidebarProps = { current: NavKey; onNavigate: (k: NavKey) => void; collapsed: boolean; onToggle: () => void; mobileOpen: boolean; onCloseMobile: () => void };
+type PerfilProps = { perfil: Perfil | null; perfis: Perfil[]; onTrocarPerfil: (p: Perfil) => void };
+type SidebarProps = PerfilProps & { current: NavKey; onNavigate: (k: NavKey) => void; collapsed: boolean; onToggle: () => void; mobileOpen: boolean; onCloseMobile: () => void };
 
-export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, onCloseMobile }: SidebarProps) {
+export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, onCloseMobile, perfil, perfis, onTrocarPerfil }: SidebarProps) {
+  const nav = navDoPerfil(perfil);
   const [filtroDigitado, setFiltro] = useState('');
   const filtro = collapsed ? '' : filtroDigitado; // recolhido: o filtro não se aplica
-  const [expanded, setExpanded] = useState<NavKey | null>(NAV.find(n => folhas(n.children).some(c => c.key === current))?.key ?? null);
-  const [subAberto, setSubAberto] = useState<string | null>(NAV.flatMap(n => n.children ?? []).find(c => ehSub(c) && c.children.some(f => f.key === current)) ? 'especial' : null);
+  const [expanded, setExpanded] = useState<NavKey | null>(nav.find(n => folhas(n.children).some(c => c.key === current))?.key ?? null);
+  const [subAberto, setSubAberto] = useState<string | null>(nav.flatMap(n => n.children ?? []).find(c => ehSub(c) && c.children.some(f => f.key === current)) ? 'especial' : null);
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const casa = (s: string) => norm(s).includes(norm(filtro));
-  const items = NAV.map(n => {
+  const items = nav.map(n => {
     if (!filtro || casa(n.label)) return n;
     const kids = n.children?.map(c => {
       if (!ehSub(c)) return casa(c.label) || (c.grupo && casa(c.grupo)) ? c : null;
@@ -74,7 +83,7 @@ export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, 
       <nav className={`pp-sidebar ${collapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`} aria-label="Menu principal">
         <div className="pp-sidebar__top">
           {/* a marca abre o Design System numa nova aba */}
-          <a href={DS_URL} target="_blank" rel="noopener noreferrer" className="pp-sidebar__marca" title="Abrir o Design System em nova aba" aria-label="Portal do Professor: abrir o Design System em nova aba">
+          <a href={DS_URL} target="_blank" rel="noopener noreferrer" className="pp-sidebar__marca" title="Abrir o Design System em nova aba" aria-label="Portal da Educação: abrir o Design System em nova aba">
             {collapsed
               ? <img src={logoSimbolo} alt="" className="pp-sidebar__symbol" />
               : <img src={logoPortal} alt="" className="pp-sidebar__logo" />}
@@ -144,16 +153,18 @@ export function Sidebar({ current, onNavigate, collapsed, onToggle, mobileOpen, 
               </li>
             );
           })}
-          {items.length === 0 && <li className="pp-nav__empty">Nada encontrado para “{filtro}”.</li>}
+          {items.length === 0 && !!filtro && <li className="pp-nav__empty">Nada encontrado para “{filtro}”.</li>}
         </ul>
-        <UserCard collapsed={collapsed} onNavigate={k => { onNavigate(k); onCloseMobile(); }} />
+        <UserCard collapsed={collapsed} onNavigate={k => { onNavigate(k); onCloseMobile(); }} perfil={perfil} perfis={perfis} onTrocarPerfil={onTrocarPerfil} />
       </nav>
     </>
   );
 }
 
 /* ============================================================ UserCard */
-function UserCard({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: (k: NavKey) => void }) {
+function UserCard({ collapsed, onNavigate, perfil, perfis, onTrocarPerfil }: PerfilProps & { collapsed: boolean; onNavigate: (k: NavKey) => void }) {
+  const outro = perfil ? perfis.find(p => p !== perfil) : undefined; // só quem tem os dois perfis troca
+  const rotulo = (p: Perfil) => PERFIS.find(x => x.key === p)!.rotulo;
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -179,6 +190,19 @@ function UserCard({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: (
         {montado && (
           <div ref={pop} className={`pp-menu pp-menu--up ${open ? '' : 'is-saindo'}`} role="menu"
             onAnimationEnd={e => { if (!open && e.target === e.currentTarget) setMontado(false); }}>
+            {perfil && outro && (
+              <>
+                <div className="pp-perfil-menu">
+                  <small>Acessar como:</small>
+                  <div className="pp-perfil-menu__linha">
+                    <b>{rotulo(perfil)}</b>
+                    <button type="button" role="menuitem" className="pp-perfil-menu__trocar" title={`Trocar para ${rotulo(outro)}`} aria-label={`Trocar para ${rotulo(outro)}`}
+                      onClick={() => { setOpen(false); onTrocarPerfil(outro); }}><Icon name="trocar" size={16} /></button>
+                  </div>
+                </div>
+                <hr />
+              </>
+            )}
             {CONTA.map(c => <button key={c.key} role="menuitem" type="button" onClick={() => { setOpen(false); onNavigate(c.key); }}><Icon name={c.icon} size={16} />{c.label}</button>)}
             <hr />
             <button role="menuitem" type="button" onClick={() => { setOpen(false); location.hash = '#/login'; }}><Icon name="menu-sair" size={16} />Sair</button>

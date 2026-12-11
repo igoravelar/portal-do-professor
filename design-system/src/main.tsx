@@ -34,7 +34,7 @@ function DesignSystemDoc() {
     <div className="ds-doc">
       <header className="ds-doc__bar">
         <img src={logoSimbolo} alt="" className="ds-doc__mark" />
-        <div className="ds-doc__name"><b>Portal do Professor</b><span>Design System · v0.1</span></div>
+        <div className="ds-doc__name"><b>Portal da Educação</b><span>Design System · v0.1</span></div>
         <span className="ds-doc__spacer" />
         <a className="pp-btn pp-btn--secondary pp-btn--sm" href={PORTAL_URL}>Abrir o Portal ↗</a>
       </header>

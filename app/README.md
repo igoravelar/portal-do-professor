@@ -1,4 +1,4 @@
-# Portal do Professor · Protótipo navegável
+# Portal da Educação · Protótipo navegável
 
 Protótipo da tela **Agenda**, gerado a partir de `_arquivos/Portal Prof.fig` (artboards *Agenda1* e *Guidelines*).
 

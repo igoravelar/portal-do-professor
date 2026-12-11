@@ -29,10 +29,10 @@ export const EVENTOS: Evento[] = [
   { id: 'e3', data: util(TODAY, 1), inicio: '08:00', fim: '11:30', titulo: 'Feira de Ciências – montagem dos estandes', local: 'EM Monteiro Lobato · Pátio', tipo: 'evento', por: 'Secretaria de Educação' },
   { id: 'e4', data: util(TODAY, 3), inicio: '14:00', fim: '16:00', titulo: 'Conselho de classe – 8º ANO A', local: 'EM Paulo Freire', tipo: 'reuniao', por: 'Coordenação Pedagógica' },
   { id: 'e5', data: util(TODAY, -3), inicio: '18:30', fim: '20:30', titulo: 'Formação continuada: avaliação formativa', local: 'Secretaria de Educação · Auditório', tipo: 'formacao', por: 'Secretaria de Educação' },
-  { id: 'e6', data: util(TODAY, 5), titulo: 'Prazo: planos de aula da próxima semana', local: 'Portal do Professor', tipo: 'prazo', por: 'Coordenação Pedagógica' },
+  { id: 'e6', data: util(TODAY, 5), titulo: 'Prazo: planos de aula da próxima semana', local: 'Portal da Educação', tipo: 'prazo', por: 'Coordenação Pedagógica' },
   { id: 'e7', data: util(TODAY, 6), inicio: '09:00', fim: '10:00', titulo: 'Apresentação da Feira de Ciências', local: 'EM Monteiro Lobato · Quadra', tipo: 'evento', por: 'Secretaria de Educação' },
   { id: 'e8', data: util(TODAY, -6), inicio: '13:30', fim: '15:00', titulo: 'Planejamento coletivo – Matemática', local: 'EM Cora Coralina', tipo: 'formacao' },
-  { id: 'e9', data: `${ano}-12-11`, titulo: 'Prazo: notas do 4º bimestre', local: 'Portal do Professor', tipo: 'prazo', por: 'Secretaria de Educação' },
+  { id: 'e9', data: `${ano}-12-11`, titulo: 'Prazo: notas do 4º bimestre', local: 'Portal da Educação', tipo: 'prazo', por: 'Secretaria de Educação' },
   { id: 'e10', data: fimB4, titulo: 'Encerramento do 4º bimestre', local: 'Rede municipal', tipo: 'prazo', por: 'Secretaria de Educação' },
 ];
 

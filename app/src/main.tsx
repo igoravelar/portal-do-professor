@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { LoginPage } from './pages/LoginPage';
 import { ToastProvider } from './components/overlays';
+import { iniciarSessao } from './lib/perfil';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
@@ -22,7 +23,7 @@ function Raiz() {
     const h = () => setLogin(location.hash.startsWith('#/login'));
     addEventListener('hashchange', h); return () => removeEventListener('hashchange', h);
   }, []);
-  if (login) return <LoginPage onEntrar={() => { location.hash = '#/inicio'; }} />;
+  if (login) return <LoginPage onEntrar={usuario => { iniciarSessao(usuario); location.hash = '#/inicio'; }} />;
   return <App />;
 }
 

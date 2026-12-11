@@ -147,10 +147,10 @@ export const notificacoesIniciais: Notificacao[] = [
     corpo: ['Publicamos um novo tutorial: como lançar a chamada pelo celular.', 'Abra em Tutoriais, no menu da sua conta.'] },
   { id: 'n7', titulo: 'Conselho de classe – 8º ANO A', texto: 'O conselho de classe será na próxima semana. Leve as observações dos alunos.', quando: '4 dias', data: '06/12/2026 · 15:30', de: 'EM Paulo Freire', lida: true,
     corpo: ['O conselho de classe do 8º ANO A será na próxima semana, às 14h, na EM Paulo Freire.', 'Traga as observações sobre os alunos com faltas ou notas abaixo da média.'] },
-  { id: 'n8', titulo: 'Atualização do Portal', texto: 'O Portal do Professor ganhou o Acervo Digital e novos relatórios.', quando: '1 semana', data: '03/12/2026 · 09:00', de: 'Equipe Centi', lida: true,
-    corpo: ['O Portal do Professor foi atualizado.', 'Novidades: Acervo Digital para guardar e compartilhar materiais, relatórios da Educação Integrativa e o botão Desfazer na tela de notas.'] },
+  { id: 'n8', titulo: 'Atualização do Portal', texto: 'O Portal da Educação ganhou o Acervo Digital e novos relatórios.', quando: '1 semana', data: '03/12/2026 · 09:00', de: 'Equipe Centi', lida: true,
+    corpo: ['O Portal da Educação foi atualizado.', 'Novidades: Acervo Digital para guardar e compartilhar materiais, relatórios da Educação Integrativa e o botão Desfazer na tela de notas.'] },
   { id: 'n9', titulo: 'Formação continuada', texto: 'Inscrições abertas para a formação sobre avaliação formativa.', quando: '1 semana', data: '02/12/2026 · 13:45', de: 'Secretaria de Educação', lida: true,
     corpo: ['Estão abertas as inscrições para a formação continuada “Avaliação formativa na prática”.', 'Os encontros serão no auditório da Secretaria de Educação, às 18h30.'] },
-  { id: 'n10', titulo: 'Frequência pendente', texto: 'Há 2 aulas da semana passada sem frequência lançada.', quando: '2 semanas', data: '26/11/2026 · 07:30', de: 'Portal do Professor', lida: true,
+  { id: 'n10', titulo: 'Frequência pendente', texto: 'Há 2 aulas da semana passada sem frequência lançada.', quando: '2 semanas', data: '26/11/2026 · 07:30', de: 'Portal da Educação', lida: true,
     corpo: ['Há 2 aulas da semana passada sem frequência lançada: 5º ANO C (24/11) e 4º ANO B (25/11).', 'Lance pela Agenda, abrindo cada aula.'] },
 ];
