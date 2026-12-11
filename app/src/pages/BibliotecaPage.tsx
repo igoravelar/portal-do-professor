@@ -18,11 +18,13 @@ const PERIODOS = [
 ];
 
 /** Biblioteca de documentos e links para os professores: pastas, miniaturas ou lista, busca, filtros e links de compartilhamento. */
-export function BibliotecaPage() {
+/** `arquivoInicial`: nome de um arquivo para abrir já na pasta dele, com a prévia aberta (vindo de uma notificação). */
+export function BibliotecaPage({ arquivoInicial }: { arquivoInicial?: string } = {}) {
+  const inicial = arquivoInicial ? ARQUIVOS_INICIAIS.find(x => x.nome === arquivoInicial) ?? null : null;
   const toast = useToast();
   const [pastas, setPastas] = useState<Pasta[]>(PASTAS_INICIAIS);
   const [arquivos, setArquivos] = useState<Arquivo[]>(ARQUIVOS_INICIAIS);
-  const [atual, setAtual] = useState<string | null>(null);
+  const [atual, setAtual] = useState<string | null>(inicial?.pastaId ?? null);
   const [visao, setVisao] = useState<Visao>(() => { try { return (localStorage.getItem('pp-bib-visao') as Visao) || 'grade'; } catch { return 'grade'; } });
   useEffect(() => { try { localStorage.setItem('pp-bib-visao', visao); } catch { /* sem armazenamento */ } }, [visao]);
   const [busca, setBusca] = useState('');
@@ -33,7 +35,7 @@ export function BibliotecaPage() {
   const [adicionando, setAdicionando] = useState(false);
   const [criandoPasta, setCriandoPasta] = useState(false);
   const [compartilhando, setCompartilhando] = useState<Alvo | null>(null);
-  const [vendo, setVendo] = useState<Arquivo | null>(null);
+  const [vendo, setVendo] = useState<Arquivo | null>(inicial);
   const [excluindo, setExcluindo] = useState<Arquivo | null>(null);
 
   const filtrando = !!busca.trim() || tipo !== 'todos' || autor !== 'todos' || periodo !== 'todos';

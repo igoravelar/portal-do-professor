@@ -28,7 +28,7 @@ const CTX_INICIAL: Contexto = { ano: '2026', periodoId: 'b4' };
    Planejamentos lado a lado para comparar ou copiar planos. Cada aba guarda o
    seu próprio contexto (ano, escola, turma, disciplina, período) e fica
    montada enquanto aberta, então o que foi feito nela não se perde ao trocar. */
-type Instancia = Aba & { ctx: Contexto; aulaInicial?: string };
+type Instancia = Aba & { ctx: Contexto; aulaInicial?: string; arquivoInicial?: string };
 // id único por aba (não depende de contador: recarregar o código no desenvolvimento não pode repetir ids)
 const idUnico = (rota: NavKey) => `${rota}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 const nova = (rota: NavKey, lista: Instancia[], ctx: Contexto): Instancia => {
@@ -130,7 +130,7 @@ export function App() {
     if (a && k === 'planejamentos') return <PlanejamentosPage ctx={a.ctx} setCtx={setCtxDe(a.id)} aulasEntre={aulasEntre} onSalvar={salvarAulas} onNovaAula={x => setExtras(e => [...e, x])} aulaInicial={a.aulaInicial} />;
     if (a && k === 'antropometria') return <AntropometriaPage ctx={a.ctx} setCtx={setCtxDe(a.id)} />;
     if (k === 'inicio') return <InicioPage aulasEntre={aulasEntre} onOpen={openAula} abrir={abrir} />;
-    if (a && k === 'biblioteca') return <BibliotecaPage />;
+    if (a && k === 'biblioteca') return <BibliotecaPage arquivoInicial={a.arquivoInicial} />;
     if (a && k === 'meus-dados') return <MeusDadosPage />;
     if (a && k === 'alterar-senha') return <AlterarSenhaPage />;
     if (a && k === 'tutoriais') return <TutoriaisPage />;
@@ -146,7 +146,11 @@ export function App() {
   };
 
   return (
-    <NotificacoesProvider onVerTodas={() => abrir('notificacoes')}>
+    <NotificacoesProvider onVerTodas={() => abrir('notificacoes')} onAbrirArquivo={nome => {
+      // notificação do Acervo Digital: nova aba do Acervo já na pasta do arquivo, com a prévia aberta
+      const inst = { ...nova('biblioteca', abas, abaAtiva?.ctx ?? CTX_INICIAL), arquivoInicial: nome };
+      setAbas(x => [...x, inst]); setAtiva(inst.id);
+    }}>
     <div className={`pp-app ${collapsed && !isMobile ? 'is-collapsed' : ''}`}>
       <Sidebar current={rota} onNavigate={abrir} collapsed={collapsed && !isMobile} onToggle={() => setCollapsed(c => !c)} mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
       <div className="pp-main">

@@ -157,3 +157,9 @@ li.is-unread .pp-caixa__data { font-weight: 700; color: var(--pp-brand-700); }
   .pp-caixa__data { grid-column: 3; grid-row: 1; }
   .pp-caixa__dir { margin-left: 0; width: 100%; justify-content: space-between; }
 }
+.pp-notifmsg__anexo { display: flex; align-items: center; gap: 10px; margin-top: 14px !important; padding: 10px 12px; border: 1px solid var(--pp-border); border-radius: 8px; background: var(--pp-neutral-100); }
+.pp-notifmsg__anexo .pp-icon { flex: none; color: var(--pp-brand-600); }
+.pp-notifmsg__anexo span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pp-notifmsg__anexo b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-notifmsg__anexo small { font-size: 11px; color: var(--pp-text-muted); }
+.pp-notifmsg__link { margin-top: 10px; }

@@ -124,10 +124,15 @@ export function alunosDaTurma(turmaId: string): Aluno[] {
   }));
 }
 
-export type Notificacao = { id: string; titulo: string; texto: string; quando: string; data: string; de: string; corpo: string[]; lida: boolean };
+export type Notificacao = { id: string; titulo: string; texto: string; quando: string; data: string; de: string; corpo: string[]; lida: boolean;
+  /** botão de ação na modal (ex.: abrir o documento compartilhado no Acervo Digital) */
+  acao?: { rotulo: string; arquivo: string; link?: string } };
 
 /** Mensagens fictícias, da mais nova para a mais antiga. `texto` é o resumo; `corpo`, a mensagem inteira. */
 export const notificacoesIniciais: Notificacao[] = [
+  { id: 'n0', titulo: 'Documento compartilhado com você', texto: 'Prof. Carlos Mendes compartilhou “Lista de exercícios – números decimais” para você usar nas suas aulas.', quando: 'há 20 min', data: '10/12/2026 · 10:52', de: 'Acervo Digital', lida: false,
+    corpo: ['Prof. Carlos Mendes (EM Monteiro Lobato) compartilhou com você o documento “Lista de exercícios – números decimais.docx”, da pasta Matemática do Acervo Digital.', 'Mensagem do professor: “Ana, usei com o 5º ano e funcionou bem para revisar decimais antes da prova. Fique à vontade para usar e adaptar nas suas turmas.”', 'Você pode abrir, baixar e usar o arquivo nas suas aulas.'],
+    acao: { rotulo: 'Abrir no Acervo Digital', arquivo: 'Lista de exercícios – números decimais.docx', link: 'https://portal.centi.com.br/b/m7d2c8ne' } },
   { id: 'n1', titulo: 'Plano rejeitado', texto: 'A coordenação rejeitou o plano de terça (1ª aula, 5º ANO C) e deixou uma observação.', quando: 'há 2 h', data: '10/12/2026 · 09:14', de: 'Coordenação Pedagógica', lida: false,
     corpo: ['A coordenação rejeitou o plano de aula de terça-feira (1ª aula, 5º ANO C · Matemática).', 'Observação: “Incluir a habilidade EF05MA08 e detalhar a atividade de fixação com frações.”', 'Ajuste o plano em Planejamentos e envie novamente para validação.'] },
   { id: 'n2', titulo: 'Prazo do bimestre', texto: 'O 4º bimestre fecha em 18/12. Confira as notas pendentes.', quando: 'ontem', data: '09/12/2026 · 16:40', de: 'Secretaria de Educação', lida: false,

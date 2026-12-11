@@ -144,4 +144,6 @@ export const ARQUIVOS_INICIAIS: Arquivo[] = [
   a('Modelo – relatório individual do aluno.docx', 'doc', 'p-modelos', SME, 33, 51_000),
   a('Ficha de ocorrência.pdf', 'pdf', 'p-modelos', SME, 70, 120_000),
 ];
+// compartilhado pelo Carlos com a Ana (exemplo da notificação “Documento compartilhado com você”)
+ARQUIVOS_INICIAIS.find(x => x.nome === 'Lista de exercícios – números decimais.docx')!.link = { url: 'https://portal.centi.com.br/b/m7d2c8ne', acesso: 'restrito', pessoas: ['u-carlos', 'u-ana'] };
 ARQUIVOS_INICIAIS[0].link = { url: 'https://portal.centi.com.br/b/k3v9q2xa', acesso: 'publico', pessoas: ['u-coord'] };
