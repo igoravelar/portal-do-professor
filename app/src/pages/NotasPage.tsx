@@ -518,7 +518,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
               <Button variant="secondary" size="sm" onClick={() => setLimpandoDesc(false)}>Voltar</Button>
               <Button variant="danger" size="sm" disabled={!alvo.length} onClick={() => {
                 setObsRasc(r => { const o = { ...r }; for (const a of alvo) o[k(a.id, per, 'desc')] = ''; return o; });
-                setLimpandoDesc(false); toast('Avaliações limpas. Clique em Salvar para confirmar.', 'info');
+                setLimpandoDesc(false); toast('Avaliações limpas. Clique em Salvar para confirmar.', 'aviso');
               }}>{alvo.length ? `Limpar ${alvo.length} ${alvo.length === 1 ? 'texto' : 'textos'}` : 'Nada para limpar'}</Button>
             </>}>
             <p className="pp-plan__modal-txt pp-avisobox">Os textos de {alvo.length} {alvo.length === 1 ? 'aluno' : 'alunos'}{visiveis.length !== linhas.length ? ' exibidos pela busca/filtro' : ''} ficam em branco no {nomeBim(per)}. Nada muda até você clicar em <b>Salvar</b> — e dá para desfazer com <b>Descartar</b>.</p>
@@ -532,7 +532,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
           onConfirmar={(cols, ids) => {
             setRasc(r => { const o = { ...r }; for (const id of ids) for (const c of cols) if (ler(kc(id, c)) != null) o[kc(id, c)] = null; return o; });
             setLimpando(false);
-            toast(`${conc ? 'Conceitos limpos' : 'Notas limpas'}. Clique em Salvar para confirmar.`, 'info');
+            toast(`${conc ? 'Conceitos limpos' : 'Notas limpas'}. Clique em Salvar para confirmar.`, 'aviso');
           }} />
       )}
       {vendoFaltas && (

@@ -235,7 +235,7 @@ function EmailComDica({ email }: { email: string }) {
   useEffect(() => () => clearTimeout(fechar.current), []);
   const copiar = async () => {
     try { await navigator.clipboard.writeText(email); toast('E-mail copiado para a área de transferência.'); }
-    catch { toast('Não foi possível copiar o e-mail.', 'info'); }
+    catch { toast('Não foi possível copiar o e-mail.', 'erro'); }
   };
   return (
     <>

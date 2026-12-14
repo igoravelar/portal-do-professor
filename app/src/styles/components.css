@@ -445,11 +445,50 @@
 .pp-notif__pop li small { font-size: 10px; color: var(--pp-text-subtle); }
 .pp-notif__pop li:not(.is-unread) b { font-weight: 600; color: var(--pp-neutral-700); }
 
-/* Toast */
-.pp-toasts { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
-.pp-toast { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 8px; background: var(--pp-neutral-900); color: var(--pp-white); font-size: 13px; box-shadow: var(--pp-shadow-pop); animation: pp-pop var(--pp-dur) var(--pp-ease); }
-.pp-toast__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pp-success); }
-.pp-toast--info .pp-toast__dot { background: var(--pp-brand-400); }
+/* Toast: colorido por tom, empilhado no centro do rodapé; com o mouse em cima a pilha abre em lista */
+.pp-toasts {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 200; width: min(400px, calc(100vw - 32px));
+  transition: height .32s var(--pp-ease);
+}
+.pp-toasts:empty { pointer-events: none; }
+/* faixa invisível acima da pilha: o mouse não "cai" no vão ao subir entre os cartões */
+.pp-toasts.is-aberta::before { content: ''; position: absolute; inset: -12px -12px -12px; }
+.pp-toast {
+  --tom: #4caf50; --tom-fundo: #f1faee;
+  position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden;
+  background: var(--tom-fundo); border: 1.5px solid var(--tom); border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(40, 44, 32, .16), 0 2px 6px rgba(40, 44, 32, .08);
+  transform-origin: 50% 100%;
+  transition: transform .32s var(--pp-ease), opacity .24s ease, height .32s var(--pp-ease);
+}
+.pp-toast--ok    { --tom: #5cbf4a; --tom-fundo: #f1faee; }
+.pp-toast--info  { --tom: #3f80e6; --tom-fundo: #edf3fd; }
+.pp-toast--aviso { --tom: #f0b72f; --tom-fundo: #fef9ea; }
+.pp-toast--erro  { --tom: #e5534b; --tom-fundo: #fdf0ef; }
+.pp-toast__corpo { display: flex; align-items: center; gap: 14px; padding: 14px 12px 14px 16px; transition: opacity .2s ease; }
+.pp-toast.is-atras .pp-toast__corpo { opacity: 0; }
+.pp-toast__icone { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--tom); color: #fff; }
+.pp-toast__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.4; color: var(--pp-neutral-600); }
+.pp-toast__texto b { font-size: 14px; font-weight: 700; color: var(--pp-neutral-900); }
+/* sem título: mensagem de uma linha, mais compacta */
+.pp-toast--linha .pp-toast__corpo { padding-top: 10px; padding-bottom: 10px; gap: 12px; }
+.pp-toast--linha .pp-toast__icone { width: 28px; height: 28px; }
+.pp-toast--linha .pp-toast__icone svg { width: 15px; height: 15px; }
+.pp-toast--linha .pp-toast__texto { font-size: 13.5px; color: var(--pp-neutral-800); }
+.pp-toast__acao {
+  flex: none; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--tom) 45%, #fff);
+  background: #fff; color: var(--pp-neutral-900); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.pp-toast__acao:hover { background: color-mix(in srgb, var(--tom) 10%, #fff); }
+.pp-toast__fechar {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--pp-neutral-500); cursor: pointer;
+}
+.pp-toast__fechar:hover { background: rgba(255, 255, 255, .85); color: var(--pp-neutral-900); }
+.pp-toast :focus-visible { outline: 2px solid var(--tom); outline-offset: 1px; }
+.pp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) { .pp-toasts { bottom: 16px; } }
+@media (prefers-reduced-motion: reduce) { .pp-toasts, .pp-toast { transition-duration: .01s; } }
 
 /* ============================================================ Page */
 .pp-page { padding: var(--pp-page-gap); display: flex; flex-direction: column; gap: var(--pp-page-gap); min-height: 100%; } /* moldura uniforme: topo, laterais, base e o vão entre o título e o container */
@@ -496,3 +535,14 @@
 .pp-confirma__txt ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
 /* Instrução em caixa cinza-clara, sem contorno (ex.: “Nada muda até você clicar em Salvar”) */
 .pp-plan__modal-txt.pp-avisobox { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--pp-neutral-100); font-size: 12px; line-height: 1.5; color: var(--pp-text); }
+
+/* Painel de teste dos toasts (?toasts no endereço) */
+.pp-toastdemo { position: fixed; left: 16px; bottom: 16px; z-index: 210; width: 220px; padding: 10px; border-radius: 12px; background: #fff; border: 1px solid var(--pp-neutral-200, #e4e5df); box-shadow: var(--pp-shadow-pop); font-size: 12px; }
+.pp-toastdemo__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.pp-toastdemo__head button { border: 0; background: none; cursor: pointer; font-size: 16px; line-height: 1; color: var(--pp-neutral-600); }
+.pp-toastdemo__lista { display: grid; gap: 6px; }
+.pp-toastdemo__btn { height: 28px; border-radius: 7px; border: 0; color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-align: left; padding: 0 10px; }
+.pp-toastdemo__btn.is-ok { background: #5cbf4a; } .pp-toastdemo__btn.is-info { background: #3f80e6; }
+.pp-toastdemo__btn.is-aviso { background: #f0b72f; } .pp-toastdemo__btn.is-erro { background: #e5534b; }
+.pp-toastdemo__btn.is-mix { background: var(--pp-neutral-800); }
+.pp-toastdemo__abrir { position: fixed; left: 16px; bottom: 16px; z-index: 210; height: 30px; padding: 0 12px; border-radius: 8px; border: 0; background: var(--pp-neutral-800); color: #fff; font: inherit; font-size: 12px; cursor: pointer; }

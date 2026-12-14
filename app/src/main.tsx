@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { LoginPage } from './pages/LoginPage';
 import { ToastProvider } from './components/overlays';
+import { ToastDemo } from './components/ToastDemo';
 import { iniciarSessao } from './lib/perfil';
 import { contaDoUsuario, faltando, salvarConta } from './lib/conta';
 import './styles/tokens.css';
@@ -37,6 +38,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastProvider>
       <Raiz />
+      {new URLSearchParams(location.search).has('toasts') && <ToastDemo />}
     </ToastProvider>
   </StrictMode>,
 );
