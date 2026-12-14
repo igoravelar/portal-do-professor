@@ -148,6 +148,12 @@ body.pp-redimensionando, body.pp-redimensionando * { cursor: col-resize !importa
 .pp-media.is-forte { font-size: 14px; min-width: 58px; height: 28px; }
 .pp-media.is-forte.is-ok { background: var(--pp-brand-500); color: var(--pp-white); }
 .pp-media.is-forte.is-baixa { background: #e24a4a; color: var(--pp-white); }
+/* média a calcular: botão verde (igual ao Salvar) com o ícone de recalcular */
+.pp-media.is-calcular { border: 0; background: var(--pp-brand-500); color: var(--pp-white); cursor: pointer; animation: pp-media-calc .2s ease both; transition: background var(--pp-dur-fast), transform var(--pp-dur-fast); }
+.pp-media.is-calcular:hover { background: var(--pp-brand-600); }
+.pp-media.is-calcular:active { transform: scale(.96); }
+.pp-media.is-calcular:focus-visible { outline: 2px solid var(--pp-brand-300); outline-offset: 2px; }
+@keyframes pp-media-calc { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
 .pp-media.is-link { cursor: pointer; transition: box-shadow var(--pp-dur-fast), background var(--pp-dur-fast); }
 .pp-media.is-link:hover { box-shadow: inset 0 0 0 1px var(--pp-brand-500); text-decoration: underline; text-underline-offset: 2px; }
 .pp-media__md { font-size: 8px; font-weight: 800; letter-spacing: .03em; padding: 1px 3px; border-radius: 3px; background: var(--pp-white); color: var(--pp-neutral-600); }

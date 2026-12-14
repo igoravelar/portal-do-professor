@@ -109,7 +109,12 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
     setHist(h => h.slice(0, -1)); ultimoCampo.current = { campo: null, t: 0 };
     setRascBruto(ant.r); setObsRascBruto(ant.o);
   };
-  const zerar = () => { setRascBruto({}); setObsRascBruto({}); setHist([]); ultimoCampo.current = { campo: null, t: 0 }; };
+  /* Média do bimestre a calcular: guarda as notas com que a média de cada aluno foi calculada pela última vez
+     (sem registro = as notas salvas). Se as notas atuais forem diferentes, a média some e o selo vira um botão
+     verde (↻) na hora da digitação; voltando ao valor de antes (Esc ou apagando), a média de antes reaparece.
+     Clicar no botão calcula; Salvar calcula todas de uma vez. Chave: bimestre|aluno. */
+  const [calculadas, setCalculadas] = useState<Record<string, Record<string, number | null>>>({});
+  const zerar = () => { setRascBruto({}); setObsRascBruto({}); setHist([]); setCalculadas({}); ultimoCampo.current = { campo: null, t: 0 }; };
   const lerSalvo = (k: string) => (k in salvos ? salvos[k] : base[k] ?? null);
   const ler = (k: string) => (k in rasc ? rasc[k] : lerSalvo(k));
   const alteradas = Object.keys(rasc).filter(k => rasc[k] !== lerSalvo(k));
@@ -118,6 +123,12 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const descartar = zerar;
   const mudar = (k: string, v: number | null) => setRasc(r => ({ ...r, [k]: v }), k);
   const k = (alunoId: string, p: string, col: Parameters<typeof chave>[4]) => chave(ano, disc?.id ?? '', alunoId, p, col);
+  const aCalcular = (alunoId: string, p: string) => {
+    const foto = calculadas[`${p}|${alunoId}`];
+    return avs.some(av => { const kk = k(alunoId, p, av.id); return ler(kk) !== (foto ? foto[av.id] ?? null : lerSalvo(kk)); });
+  };
+  const calcular = (alunoId: string, p: string) =>
+    setCalculadas(c => ({ ...c, [`${p}|${alunoId}`]: Object.fromEntries(avs.map(av => [av.id, ler(k(alunoId, p, av.id))])) }));
   /* Colunas das ações (Replicar, Limpar): as avaliações do bimestre ou, só na visão anual,
      os bimestres ainda abertos (a nota de cada um fica na chave 'md' do bimestre). */
   const bimAbertos = periodos.filter(p => !periodoFechado(ano, p.id));
@@ -135,8 +146,9 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
     const n = nAlt;
     setSalvos(s => { const o = { ...s }; for (const x of alteradas) o[x] = rasc[x]; return o; });
     setObsSalvas(s => { const o = { ...s }; for (const x of obsAlteradas) o[x] = obsRasc[x]; return o; });
-    descartar();
-    toast(`${n} ${n === 1 ? 'alteração salva' : 'alterações salvas'}.${conc ? '' : ' Médias atualizadas.'}`);
+    const medias = num && !soAnual ? alunos.filter(a => aCalcular(a.id, per)).length : 0;
+    descartar(); // limpa também as médias a calcular: Salvar calcula todas
+    toast(`${n} ${n === 1 ? 'alteração salva' : 'alterações salvas'}.${conc || desc ? '' : medias ? ` ${medias} ${medias === 1 ? 'média calculada' : 'médias calculadas'}.` : ' Médias atualizadas.'}`);
   };
 
   usePendencia({ sujo, resumo: `${nAlt} ${nAlt === 1 ? 'alteração' : 'alterações'} ${desc ? 'na avaliação descritiva' : conc ? 'nos conceitos' : 'nas notas'}`, salvar });
@@ -327,11 +339,17 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
                           <CampoNota valor={v} rotulo={`${av.sigla} de ${l.a.nome}`} linha={i} col={c}
                             travado={!podeEditar || l.inativo} baixa={v != null && v < minima} alterada={alteradas.includes(kk)}
                             dica={l.inativo ? `Situação “${l.sit}”: notas somente para consulta` : fechado ? 'Bimestre fechado: somente consulta' : undefined}
-                            onMudar={x => mudar(kk, x)} onReplicar={v != null ? el => setPop({ col: av.id, valor: v, alunoId: l.a.id, el }) : undefined} />
+                            onMudar={x => mudar(kk, x)}
+                            onReplicar={v != null ? el => setPop({ col: av.id, valor: v, alunoId: l.a.id, el }) : undefined} />
                         </td>
                       );
                     })}
-                    <td className="is-media"><MediaChip m={l.m.valor} minima={minima} parcial={l.m.lancadas > 0 && l.m.lancadas < l.m.total ? `Média parcial: ${l.m.lancadas} de ${l.m.total} notas lançadas` : undefined} /></td>
+                    <td className="is-media">{aCalcular(l.a.id, per)
+                      ? <button type="button" className="pp-media is-calcular" onClick={() => calcular(l.a.id, per)}
+                          title="Notas alteradas: clique para calcular a média (o Salvar calcula todas)" aria-label={`Calcular a média de ${l.a.nome}`}>
+                          <Icon name="recalcular" size={14} />
+                        </button>
+                      : <MediaChip m={l.m.valor} minima={minima} parcial={l.m.lancadas > 0 && l.m.lancadas < l.m.total ? `Média parcial: ${l.m.lancadas} de ${l.m.total} notas lançadas` : undefined} />}</td>
                     <td className="is-faltas"><FaltasBtn n={l.faltas} onClick={() => setVendoFaltas({ a: l.a, p: per })} titulo={`Ver as faltas de ${l.a.nome} no ${nomeBim(per)}`} /></td>
                   </tr>
                 ))}

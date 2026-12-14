@@ -359,7 +359,7 @@ function Visualizar({ a, pasta, onClose, onBaixar, onCompartilhar, onExcluir }: 
   );
 }
 
-const TAMANHO_MAX = 1024 * 1024; // limite por arquivo enviado
+const TAMANHO_MAX = 5 * 1024 * 1024; // limite por arquivo enviado
 const ACESSOS: { value: Acesso; label: string }[] = [{ value: 'restrito', label: 'Restrito' }, { value: 'rede', label: 'Portal do Aluno' }, { value: 'publico', label: 'Qualquer pessoa' }];
 const iniciais = (n: string) => n.replace(/^Prof(\.ª|\.)?\s+/, '').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
 
@@ -501,10 +501,10 @@ function Adicionar({ pastas, atual, onClose, onAdicionar }: { pastas: Pasta[]; a
               <Icon name="enviar" size={22} />
               <b>Arraste os arquivos aqui ou <u>escolha no computador</u></b>
               <small>Documentos (DOC, DOCX), apresentações (PPT, PPTX), planilhas (XLS, XLSX), PDF e imagens (JPG, PNG)</small>
-              <small className="pp-bib__drop-max">Tamanho máximo: <b>1 MB</b> por arquivo</small>
+              <small className="pp-bib__drop-max">Tamanho máximo: <b>5 MB</b> por arquivo</small>
             </label>
             {recusados.length > 0 && <p className="pp-bib__erro">Formato não aceito: {recusados.join(', ')}.</p>}
-            {grandes.length > 0 && <p className="pp-bib__erro">Acima de 1 MB: {grandes.join(', ')}.</p>}
+            {grandes.length > 0 && <p className="pp-bib__erro">Acima de 5 MB: {grandes.join(', ')}.</p>}
             {arqs.length > 0 && (
               <ul className="pp-bib__fila">
                 {arqs.map((f, i) => (
