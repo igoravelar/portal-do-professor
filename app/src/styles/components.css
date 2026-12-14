@@ -82,12 +82,27 @@
 /* User */
 .pp-user { flex: none; padding-top: 8px; }
 .pp-user__org { margin: 0 12px -1px; position: relative; z-index: 1; height: 22px; border-radius: 6px; background: var(--pp-institution-bg); border: 1px solid var(--pp-institution-border); color: var(--pp-institution-text); font-size: var(--pp-fs-10); display: flex; align-items: center; justify-content: center; }
-.pp-user__card { position: relative; height: 66px; display: flex; align-items: center; gap: 9px; padding: 0 10px 0 12px; background: var(--pp-white); border-top: 1px solid var(--pp-institution-border); margin-top: -11px; padding-top: 10px; }
+.pp-user__card { position: relative; height: 70px; display: flex; align-items: center; gap: 9px; padding: 10px 10px 4px 12px; background: var(--pp-white); border-top: 1px solid var(--pp-institution-border); margin-top: -11px; } /* 4px a mais embaixo: o grupo sobe e a base do avatar alinha com a base do container da página (15px) */
 .pp-user__avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--pp-brand-300); padding: 1px; flex: none; }
 .pp-user__avatar img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; display: block; }
 .pp-user__id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.pp-user__id b { font-size: var(--pp-fs-12); color: var(--pp-neutral-800); }
+.pp-user__id b { font-size: var(--pp-fs-12); color: var(--pp-neutral-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-user__id small { font-size: var(--pp-fs-10); color: var(--pp-text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-user__email { cursor: default; border-radius: 3px; outline: none; }
+.pp-user__email:hover, .pp-user__email:focus-visible { color: var(--pp-brand-700); }
+.pp-user__sememail { align-self: flex-start; padding: 0; border: 0; background: none; font-size: var(--pp-fs-10); font-style: italic; color: var(--pp-danger); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.pp-user__iniciais { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-brand-600); color: var(--pp-white); font-size: 12px; font-weight: 700; }
+/* balão do e-mail completo, com o botão de copiar numa bolinha */
+.pp-emaildica {
+  position: fixed; z-index: 400; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px;
+  background: var(--pp-neutral-800); color: var(--pp-white); font-size: 12px; border-radius: 8px; box-shadow: var(--pp-shadow-pop);
+  animation: pp-emaildica .15s ease both;
+}
+.pp-emaildica::after { content: ""; position: absolute; left: 18px; top: 100%; border: 6px solid transparent; border-top-color: var(--pp-neutral-800); }
+@keyframes pp-emaildica { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+.pp-emaildica__copiar { width: 26px; height: 26px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--pp-brand-600); color: var(--pp-white); cursor: pointer; transition: background var(--pp-dur-fast); }
+.pp-emaildica__copiar:hover { background: var(--pp-brand-700); }
+.pp-emaildica__copiar:focus-visible { outline: 2px solid var(--pp-brand-300); outline-offset: 2px; }
 .pp-user__more .pp-iconbtn { width: 28px; height: 28px; }
 .is-collapsed .pp-user__card { flex-direction: column; justify-content: center; height: 84px; padding: 10px 0 0; gap: 6px; }
 

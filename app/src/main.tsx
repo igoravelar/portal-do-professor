@@ -4,6 +4,7 @@ import { App } from './App';
 import { LoginPage } from './pages/LoginPage';
 import { ToastProvider } from './components/overlays';
 import { iniciarSessao } from './lib/perfil';
+import { contaDoUsuario, faltando, salvarConta } from './lib/conta';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
@@ -23,7 +24,12 @@ function Raiz() {
     const h = () => setLogin(location.hash.startsWith('#/login'));
     addEventListener('hashchange', h); return () => removeEventListener('hashchange', h);
   }, []);
-  if (login) return <LoginPage onEntrar={usuario => { iniciarSessao(usuario); location.hash = '#/inicio'; }} />;
+  // cadastro incompleto (sem e-mail, telefone ou CPF): entra direto em Meus dados para completar
+  if (login) return <LoginPage onEntrar={usuario => {
+    const conta = contaDoUsuario(usuario);
+    iniciarSessao(usuario); salvarConta(conta);
+    location.hash = faltando(conta).length ? '#/meus-dados' : '#/inicio';
+  }} />;
   return <App />;
 }
 

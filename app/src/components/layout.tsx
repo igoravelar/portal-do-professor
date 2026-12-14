@@ -8,6 +8,9 @@ import avatar from '../assets/avatar.jpg';
 import { useNotificacoes } from '../lib/notificacoes';
 import { RELATORIOS, type RelKey } from '../lib/relatorios';
 import { PERFIS, type Perfil } from '../lib/perfil';
+import { useConta } from '../lib/conta';
+import { useToast } from './overlays';
+import { createPortal } from 'react-dom';
 
 /* ============================================================ Sidebar */
 const DS_URL = import.meta.env.DEV ? 'http://localhost:5174/' : '/design-system/';
@@ -174,15 +177,18 @@ function UserCard({ collapsed, onNavigate, perfil, perfis, onTrocarPerfil }: Per
   // fica montado durante a animação de saída
   const [montado, setMontado] = useState(false);
   useEffect(() => { if (open) setMontado(true); }, [open]);
+  const conta = useConta();
   return (
     <div className="pp-user">
       {!collapsed && <div className="pp-user__org">Prefeitura de Rio Verde</div>}
       <div className="pp-user__card">
-        <span className="pp-user__avatar"><img src={avatar} alt="" /></span>
+        <span className="pp-user__avatar">{conta.usuario === 'ana.ribeiro' ? <img src={avatar} alt="" />
+          : <span className="pp-user__iniciais" aria-hidden>{conta.nome.split(' ')[0][0]}{conta.nome.split(' ').slice(-1)[0][0]}</span>}</span>
         {!collapsed && (
           <span className="pp-user__id">
-            <b>Prof. Ana Ribeiro</b>
-            <small>ana.ribeiro@rioverde.gov.br</small>
+            <b title={conta.nome}>Prof. {conta.nome.split(' ')[0]}</b>{/* só o primeiro nome: não quebra a linha */}
+            {conta.email ? <EmailComDica email={conta.email} />
+              : <button type="button" className="pp-user__sememail" onClick={() => onNavigate('meus-dados')} title="Cadastre seu e-mail em Meus dados">E-mail não cadastrado</button>}
           </span>
         )}
         <div ref={btn} className="pp-user__more">
@@ -211,6 +217,35 @@ function UserCard({ collapsed, onNavigate, perfil, perfis, onTrocarPerfil }: Per
         )}
       </div>
     </div>
+  );
+}
+
+/** E-mail do cartão do usuário: ao passar o mouse, um balão mostra o e-mail completo e o botão de copiar. */
+function EmailComDica({ email }: { email: string }) {
+  const toast = useToast();
+  const ref = useRef<HTMLElement>(null);
+  const [pos, setPos] = useState<{ left: number; bottom: number } | null>(null);
+  const fechar = useRef<number>();
+  const abrir = () => {
+    clearTimeout(fechar.current);
+    const r = ref.current?.getBoundingClientRect(); if (!r) return;
+    setPos({ left: Math.max(8, r.left - 6), bottom: innerHeight - r.top + 8 });
+  };
+  const sair = () => { clearTimeout(fechar.current); fechar.current = window.setTimeout(() => setPos(null), 180); }; // tempo para levar o mouse até o balão
+  useEffect(() => () => clearTimeout(fechar.current), []);
+  const copiar = async () => {
+    try { await navigator.clipboard.writeText(email); toast('E-mail copiado para a área de transferência.'); }
+    catch { toast('Não foi possível copiar o e-mail.', 'info'); }
+  };
+  return (
+    <>
+      <small ref={ref} className="pp-user__email" tabIndex={0} onMouseEnter={abrir} onMouseLeave={sair} onFocus={abrir} onBlur={sair}>{email}</small>
+      {pos && createPortal(
+        <div className="pp-emaildica" role="tooltip" style={{ left: pos.left, bottom: pos.bottom }} onMouseEnter={abrir} onMouseLeave={sair}>
+          <span>{email}</span>
+          <button type="button" className="pp-emaildica__copiar" onClick={copiar} onFocus={abrir} onBlur={sair} aria-label="Copiar e-mail" title="Copiar e-mail"><Icon name="replicar" size={13} /></button>
+        </div>, document.body)}
+    </>
   );
 }
 

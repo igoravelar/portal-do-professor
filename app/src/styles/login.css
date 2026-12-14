@@ -152,15 +152,23 @@
 .pp-login__conjunto.is-voltando { animation: pp-login-volta-esq .5s cubic-bezier(.2, .7, .3, 1) both; }
 @keyframes pp-login-sai-esq { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: -180px 0; visibility: hidden; } }
 @keyframes pp-login-volta-esq { from { opacity: 0; translate: -180px 0; } to { opacity: 1; translate: 0 0; } }
-.pp-login__rec-palco { position: absolute; inset: 0 0 auto; height: 100%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.pp-login__rec { pointer-events: auto; border-radius: 20px; box-shadow: 0 8px 20px rgba(0, 0, 0, .15); }
+/* área do bloco do login: a recuperação fica por cima dela, centralizada e com a mesma base (cresce para cima se for mais alta) */
+.pp-login__area { position: relative; perspective: 1100px; } /* a perspectiva fica no pai direto do bloco: sem ela a inclinação vira distorção chapada */
+.pp-login__rec-palco { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; perspective: 1100px; }
+.pp-login__rec { pointer-events: auto; border-radius: 20px; box-shadow: 0 8px 20px rgba(0, 0, 0, .15); transform-style: preserve-3d; will-change: transform; }
 .pp-login__rec.is-entrando { animation: pp-rec-entra .5s .1s cubic-bezier(.2, .7, .3, 1) both; }
 .pp-login__rec.is-saindo { animation: pp-rec-sai .4s cubic-bezier(.4, 0, .2, 1) both; pointer-events: none; }
 @keyframes pp-rec-entra { from { opacity: 0; translate: 240px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes pp-rec-sai { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 240px 0; visibility: hidden; } }
 .pp-login__rec .pp-login__marca { margin-top: 4px; }
+.pp-login__rec .pp-login__acoes::before { border-radius: 20px; } /* sem banner ao lado: os quatro cantos arredondados */
 .pp-login__rec-titulo { margin: 26px -30px 18px; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--pp-brand-900); }
-.pp-login__rec-texto { margin: 0 0 20px; font-size: 13px; line-height: 1.5; color: #4d5231; }
+.pp-login__rec-texto { margin: 0 0 20px; font-size: 13px; line-height: 1.5; color: #4d5231; animation: pp-rec-texto .3s ease both; }
+@keyframes pp-rec-texto { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+/* Via e-mail | Via sistema Centi: o seletor ocupa a largura do cartão */
+.pp-login__via { margin: 0 0 16px; }
+.pp-login__via .pp-seg { display: flex; width: 100%; }
+.pp-login__via .pp-seg__opt { flex: 1; height: 32px; font-size: 13px; }
 .pp-login__rec-texto b { color: var(--pp-brand-900); }
 .pp-login__rec-botoes { width: 100%; display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
 .pp-login__voltar {
@@ -177,7 +185,7 @@
   .pp-login__cartao { border-radius: 20px; }
   .pp-login__acoes::before { border-radius: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { .pp-login__conjunto, .pp-login__rec { animation-duration: 1ms !important; animation-delay: 0s !important; } .pp-login__extra { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pp-login__conjunto, .pp-login__rec, .pp-login__rec-texto { animation-duration: 1ms !important; animation-delay: 0s !important; } .pp-login__extra { transition: none; } }
 
 .pp-login__antigos {
   width: fit-content; max-width: 100%; margin: 20px auto 0; padding: 9px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px;

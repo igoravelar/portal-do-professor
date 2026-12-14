@@ -6,6 +6,7 @@ import { usePendencia } from '../lib/pendencias';
 import { disciplinas, lotacao, turmas, unidades } from '../data/mock';
 import { OlhoAberto, OlhoFechado } from './LoginPage';
 import { useNotificacoes } from '../lib/notificacoes';
+import { contaAtual, faltando, salvarConta, useConta } from '../lib/conta';
 
 /* =====================================================================
    Telas da conta (menu ⋯ do cartão do usuário): Meus dados, Alterar senha
@@ -44,11 +45,11 @@ function Bloqueado({ valor, rotulo, id }: { valor: string; rotulo: string; id?: 
   );
 }
 
-function Aberto({ id, valor, onMudar, tipo = 'text', placeholder, erro, autoComplete, inputMode }: {
-  id: string; valor: string; onMudar: (v: string) => void; tipo?: string; placeholder?: string; erro?: string | null; autoComplete?: string; inputMode?: 'email' | 'tel';
+function Aberto({ id, valor, onMudar, tipo = 'text', placeholder, erro, autoComplete, inputMode, destaque }: {
+  id: string; valor: string; onMudar: (v: string) => void; tipo?: string; placeholder?: string; erro?: string | null; autoComplete?: string; inputMode?: 'email' | 'tel'; destaque?: boolean;
 }) {
   return (
-    <span className={`pp-conta__campo ${erro ? 'is-erro' : ''}`}>
+    <span className={`pp-conta__campo ${erro ? 'is-erro' : ''} ${destaque && !erro ? 'is-pendente' : ''}`}>
       <input id={id} className="pp-field__control" type={tipo} value={valor} placeholder={placeholder} autoComplete={autoComplete} inputMode={inputMode}
         aria-invalid={!!erro} onChange={e => onMudar(e.target.value)} />
     </span>
@@ -73,7 +74,17 @@ const Sujo = ({ sujo, texto = 'Alterações não salvas' }: { sujo: boolean; tex
   sujo ? <span className="pp-plan__dirty"><i aria-hidden />{texto}</span> : null;
 
 /* ================================================================ Meus dados */
-const PROF = { nome: 'Ana Paula Ribeiro da Silva', usuario: 'ana.ribeiro', cpf: '123.456.789-09', email: 'ana.ribeiro@rioverde.gov.br', telefone: '(64) 99812-3456' };
+const mascaraCpf = (v: string) => {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  return d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
+};
+/** CPF válido pelos dígitos verificadores. */
+const cpfValido = (v: string) => {
+  const d = v.replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+  const dv = (n: number) => { let t = 0; for (let i = 0; i < n; i++) t += Number(d[i]) * (n + 1 - i); const r = (t * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
+};
 const mascaraTel = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 11);
   if (d.length <= 2) return d ? `(${d}` : '';
@@ -85,16 +96,25 @@ const mascaraTel = (v: string) => {
 export function MeusDadosPage() {
   const toast = useToast();
   const uid = useId();
-  const [salvo, setSalvo] = useState({ email: PROF.email, telefone: PROF.telefone });
+  const PROF = useConta();
+  const salvo = PROF;
+  const cpfAberto = !PROF.cpf; // CPF só pode ser informado aqui enquanto não houver um cadastrado; depois, só pela secretaria
+  const pendentes = faltando(PROF);
   const [email, setEmail] = useState(salvo.email);
   const [tel, setTel] = useState(salvo.telefone);
-  const sujo = email !== salvo.email || tel !== salvo.telefone;
+  const [cpf, setCpf] = useState(salvo.cpf);
+  const sujo = email !== salvo.email || tel !== salvo.telefone || cpf !== salvo.cpf;
   const erroEmail = !email.trim() ? 'Informe o e-mail.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? 'E-mail inválido.' : null;
   const digitos = tel.replace(/\D/g, '').length;
   const erroTel = !digitos ? 'Informe o telefone.' : digitos < 10 ? 'Telefone incompleto.' : null;
-  const erro = erroEmail ?? erroTel ?? undefined;
-  const salvar = () => { setSalvo({ email: email.trim(), telefone: tel }); setEmail(email.trim()); toast('Dados atualizados.'); };
-  const cancelar = () => { setEmail(salvo.email); setTel(salvo.telefone); };
+  const erroCpf = !cpfAberto ? null : !cpf.replace(/\D/g, '') ? 'Informe o CPF.' : !cpfValido(cpf) ? 'CPF inválido.' : null;
+  const erro = erroEmail ?? erroTel ?? erroCpf ?? undefined;
+  const salvar = () => {
+    salvarConta({ ...PROF, email: email.trim(), telefone: tel, cpf });
+    setEmail(email.trim());
+    toast(pendentes.length ? 'Cadastro completo. Obrigado!' : 'Dados atualizados.');
+  };
+  const cancelar = () => { setEmail(salvo.email); setTel(salvo.telefone); setCpf(salvo.cpf); };
   usePendencia({ sujo, resumo: 'alterações nos seus dados', salvar, bloqueio: erro });
 
   // escolas da lotação do professor, com turmas e disciplinas
@@ -112,6 +132,15 @@ export function MeusDadosPage() {
           <p className="pp-page__subtitle">Confira seus dados e mantenha o e-mail e o telefone atualizados.</p>
         </div>
       </div>
+      {pendentes.length > 0 && (
+        <div className="pp-conta__completar" role="status">
+          <Icon name="perfil-professor" size={20} />
+          <div>
+            <b>Complete o seu cadastro</b>
+            <p>Ainda não há {pendentes.length === 1 ? pendentes[0] : `${pendentes.slice(0, -1).join(', ')} e ${pendentes[pendentes.length - 1]}`} cadastrado{pendentes.length > 1 ? 's' : ''} para você. Preencha os campos destacados e clique em <b>Salvar</b>: o e-mail é usado para recuperar a senha e receber avisos do Portal.</p>
+          </div>
+        </div>
+      )}
       <div className="pp-panel pp-rel__box">
         <h2 className="pp-rel__titulo">Dados pessoais e escolares</h2>
         <div className="pp-rel__corpo">
@@ -120,12 +149,16 @@ export function MeusDadosPage() {
             <div className="pp-grid12">
               <Celula col={6} rotulo="Nome completo" id={`${uid}-nome`}><Bloqueado id={`${uid}-nome`} valor={PROF.nome} rotulo="Nome completo" /></Celula>
               <Celula col={3} rotulo="Nome de usuário" id={`${uid}-usu`}><Bloqueado id={`${uid}-usu`} valor={PROF.usuario} rotulo="Nome de usuário" /></Celula>
-              <Celula col={3} rotulo="CPF" id={`${uid}-cpf`}><Bloqueado id={`${uid}-cpf`} valor={PROF.cpf} rotulo="CPF" /></Celula>
+              {cpfAberto
+                ? <Celula col={3} rotulo="CPF" id={`${uid}-cpf`} erro={cpf !== salvo.cpf ? erroCpf : null}>
+                    <Aberto id={`${uid}-cpf`} inputMode="tel" valor={cpf} onMudar={v => setCpf(mascaraCpf(v))} placeholder="000.000.000-00" erro={cpf !== salvo.cpf ? erroCpf : null} destaque={!cpf} />
+                  </Celula>
+                : <Celula col={3} rotulo="CPF" id={`${uid}-cpf`}><Bloqueado id={`${uid}-cpf`} valor={PROF.cpf} rotulo="CPF" /></Celula>}
               <Celula col={6} rotulo="E-mail" id={`${uid}-email`} erro={email !== salvo.email ? erroEmail : null}>
-                <Aberto id={`${uid}-email`} tipo="email" inputMode="email" autoComplete="email" valor={email} onMudar={setEmail} placeholder="seu@email.com" erro={email !== salvo.email ? erroEmail : null} />
+                <Aberto id={`${uid}-email`} tipo="email" inputMode="email" autoComplete="email" valor={email} onMudar={setEmail} placeholder="seu@email.com" erro={email !== salvo.email ? erroEmail : null} destaque={!email} />
               </Celula>
               <Celula col={3} rotulo="Telefone" id={`${uid}-tel`} erro={tel !== salvo.telefone ? erroTel : null}>
-                <Aberto id={`${uid}-tel`} tipo="tel" inputMode="tel" autoComplete="tel" valor={tel} onMudar={v => setTel(mascaraTel(v))} placeholder="(00) 00000-0000" erro={tel !== salvo.telefone ? erroTel : null} />
+                <Aberto id={`${uid}-tel`} tipo="tel" inputMode="tel" autoComplete="tel" valor={tel} onMudar={v => setTel(mascaraTel(v))} placeholder="(00) 00000-0000" erro={tel !== salvo.telefone ? erroTel : null} destaque={!tel} />
               </Celula>
             </div>
 
@@ -196,7 +229,7 @@ export function AlterarSenhaPage() {
         <h2 className="pp-rel__titulo">Senha de acesso</h2>
         <div className="pp-rel__corpo">
           <form className="pp-rel__form pp-conta__form" onSubmit={e => { e.preventDefault(); if (!motivo) salvar(); }}>
-            <input type="text" name="username" autoComplete="username" value={PROF.usuario} readOnly hidden />
+            <input type="text" name="username" autoComplete="username" value={contaAtual().usuario} readOnly hidden />
             <Linha rotulo="Senha atual" htmlFor={`${uid}-a`} dica={erroAtual ?? undefined}>
               <CampoSenha id={`${uid}-a`} valor={atual} onMudar={setAtual} autoComplete="current-password" erro={!!erroAtual} />
             </Linha>

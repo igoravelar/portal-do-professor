@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Modal } from '../components/overlays';
+import { Segmented } from '../components/controls';
 import logo from '../assets/logo-portal-hor.svg';
 import banner from '../assets/login/banner-exemplo.jpg';
 import bannerCenticast from '../assets/login/banner-centicast.png';
@@ -77,10 +78,12 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
   const [recUsuario, setRecUsuario] = useState('');
   const [recErro, setRecErro] = useState<string | null>(null);
   const [enviado, setEnviado] = useState<string | null>(null); // e-mail mascarado da modal
+  /** Via e-mail: link de redefinição no e-mail. Via sistema Centi: o Coordenador responsável redefine pelo sistema. */
+  const [via, setVia] = useState<'email' | 'sistema'>('email');
   const recCampo = useRef<HTMLInputElement>(null);
   const linkEsqueci = useRef<HTMLAnchorElement>(null);
   const abrirRecuperacao = () => {
-    setRecUsuario(usuario); setRecErro(null); setTrocou(true); setModo('recuperar');
+    setRecUsuario(usuario); setRecErro(null); setVia('email'); setTrocou(true); setModo('recuperar');
     setTimeout(() => recCampo.current?.focus(), 520);
   };
   const voltarAoLogin = () => { setModo('login'); setTimeout(() => linkEsqueci.current?.focus(), 520); };
@@ -88,7 +91,7 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
     e.preventDefault();
     const u = recUsuario.trim();
     // protótipo: usuário válido = ao menos 3 caracteres (e, se for e-mail, no formato nome@dominio)
-    if (u.length < 3 || (u.includes('@') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u))) { setRecErro('Informe um usuário válido para redefinir a senha.'); return; }
+    if (u.length < 3 || (u.includes('@') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u))) { setRecErro(via === 'email' ? 'Informe um usuário válido para redefinir a senha.' : 'Confirme um usuário válido para solicitar a nova senha.'); return; }
     setEnviado(mascararEmail(emailDoUsuario(u)));
   };
   const okEnviado = () => { setEnviado(null); setUsuario(recUsuario.trim()); voltarAoLogin(); };
@@ -110,8 +113,10 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
   }, [pausado]);
   const passar = (p: number) => setAtual(a => (a + p + BANNERS.length) % BANNERS.length);
 
-  /* ---------- inclinação 3D com o mouse (o bloco gira para o lado do ponteiro; sombra e brilho vão ao contrário) */
+  /* ---------- inclinação 3D com o mouse: o centro do bloco fica fixo e só os cantos inclinam para o lado do ponteiro
+     (sombra e brilho vão ao contrário). Vale para o login e para a caixa de Esqueci minha senha. */
   const conjunto = useRef<HTMLDivElement>(null);
+  const recCartao = useRef<HTMLFormElement>(null);
   const brilho = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) return;
@@ -119,9 +124,10 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
     let quadro = 0;
     const desenhar = () => {
       at.x += (alvo.x - at.x) * .08; at.y += (alvo.y - at.y) * .08;
-      const { x, y } = at, c = conjunto.current, b = brilho.current;
-      if (c) {
-        c.style.transform = `translate3d(${x * 10}px, ${y * 6}px, 0) rotateY(${x * 8}deg) rotateX(${-y * 6}deg)`;
+      const { x, y } = at, b = brilho.current;
+      for (const c of [conjunto.current, recCartao.current]) {
+        if (!c) continue;
+        c.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 6}deg)`;
         c.style.boxShadow = `${-x * 14}px ${8 - y * 10}px ${20 + Math.abs(x) * 10}px rgba(0, 0, 0, .15)`;
       }
       if (b) b.style.transform = `translate3d(${-x * 26}px, ${-y * 18}px, 0)`;
@@ -139,6 +145,7 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
     <div className="pp-login" style={{ backgroundImage: `url(${fundo})` }}>
       <div className="pp-login__palco">
         <div ref={brilho} className="pp-login__brilho" aria-hidden />
+        <div className="pp-login__area">
         <div ref={conjunto} className={`pp-login__conjunto ${modo === 'recuperar' ? 'is-saindo' : trocou ? 'is-voltando' : ''}`} aria-hidden={modo === 'recuperar'}>
           <form ref={cartao} className={`pp-login__cartao ${erro ? 'is-invalido' : ''}`} onSubmit={entrar} autoComplete="on" noValidate>
             <button type="button" className="pp-login__marca-btn" onClick={alternarProf} aria-pressed={profPelaLogo}
@@ -150,7 +157,7 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
 
             <div className="pp-login__campo">
               <label htmlFor="lg-usuario">Usuário</label>
-              <input id="lg-usuario" type="text" placeholder="Seu usuário ou e-mail" autoComplete="username"
+              <input id="lg-usuario" type="text" placeholder="Seu usuário ou e-mail ou CPF" autoComplete="username"
                 value={usuario} onChange={e => { setUsuario(e.target.value); limpaErro(); }} />
             </div>
 
@@ -207,24 +214,31 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
             </div>
           </section>
         </div>
-        {/* caixa de recuperação: sem banner, centralizada sobre o palco */}
+        {/* caixa de recuperação: sem banner, centralizada sobre o bloco do login e com a mesma base dele */}
         {trocou && (
           <div className="pp-login__rec-palco">
-            <form className={`pp-login__cartao pp-login__rec ${modo === 'recuperar' ? 'is-entrando' : 'is-saindo'} ${recErro ? 'is-invalido' : ''}`}
+            <form ref={recCartao} className={`pp-login__cartao pp-login__rec ${modo === 'recuperar' ? 'is-entrando' : 'is-saindo'} ${recErro ? 'is-invalido' : ''}`}
               onSubmit={redefinir} noValidate aria-hidden={modo !== 'recuperar'}>
               <img className="pp-login__marca" src={logo} alt="Portal da Educação" width="240" height="58" />
               <h1 className="pp-login__slogan pp-login__rec-titulo">RECUPERAÇÃO DE SENHA</h1>
-              <p className="pp-login__rec-texto">Informe um <b>usuário válido</b> do Portal. Enviaremos para o e-mail cadastrado nele um link para você redefinir a senha.</p>
+              <div className="pp-login__via">
+                <Segmented label="Como redefinir a senha" value={via} onChange={v => { setVia(v); setRecErro(null); }}
+                  options={[{ value: 'email', label: 'Via e-mail' }, { value: 'sistema', label: 'Via sistema Centi' }]} />
+              </div>
+              <p key={via} className="pp-login__rec-texto">{via === 'email'
+                ? <>Informe um <b>usuário válido</b> do Portal. Enviaremos para o e-mail cadastrado nele um link para você redefinir a senha.</>
+                : <>O <b>Coordenador responsável</b> redefinirá a sua senha pelo Sistema Centi. Você receberá um e-mail avisando quando a senha for alterada.</>}
+              </p>
               <div className="pp-login__campo">
-                <label htmlFor="rc-usuario">Usuário</label>
-                <input ref={recCampo} id="rc-usuario" type="text" placeholder="Seu usuário ou e-mail" autoComplete="username"
+                <label htmlFor="rc-usuario">{via === 'email' ? 'Usuário' : 'Confirme seu usuário'}</label>
+                <input ref={recCampo} id="rc-usuario" type="text" placeholder="Seu usuário ou e-mail ou CPF" autoComplete="username"
                   value={recUsuario} onChange={e => { setRecUsuario(e.target.value); setRecErro(null); }} />
               </div>
               {recErro && <p className="pp-login__erro" role="alert">{recErro}</p>}
               <div className="pp-login__acoes">
                 <div className="pp-login__rec-botoes">
                   <button type="button" className="pp-login__voltar" onClick={voltarAoLogin}>VOLTAR</button>
-                  <button type="submit" className="pp-login__entrar">REDEFINIR SENHA</button>
+                  <button type="submit" className="pp-login__entrar">{via === 'email' ? 'REDEFINIR SENHA' : 'SOLICITAR NOVA SENHA'}</button>
                 </div>
                 <button type="button" className="pp-login__google" onClick={() => onEntrar('google')}>
                   <IconeGoogle />
@@ -234,6 +248,7 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
             </form>
           </div>
         )}
+        </div>
         {/* Transição: acesso às versões antigas, em nova aba */}
         <p className="pp-login__antigos">
           Acessar o:{' '}
@@ -248,9 +263,11 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
       </div>
       <p className="pp-login__rodape">2026 © Centi. Todos os direitos reservados.</p>
       {enviado && (
-        <Modal open onClose={okEnviado} title="E-mail enviado" width={420}
+        <Modal open onClose={okEnviado} title={via === 'email' ? 'E-mail enviado' : 'Solicitação enviada'} width={420}
           footer={<button type="button" className="pp-login__entrar pp-login__ok" onClick={okEnviado}>OK</button>}>
-          <p className="pp-login__enviado">Enviamos um e-mail para <b>{enviado}</b>. Abra a mensagem e clique no link do e-mail para redefinir a senha do usuário <b>{recUsuario.trim()}</b>.</p>
+          {via === 'email'
+            ? <p className="pp-login__enviado">Enviamos um e-mail para <b>{enviado}</b>. Abra a mensagem e clique no link do e-mail para redefinir a senha do usuário <b>{recUsuario.trim()}</b>.</p>
+            : <p className="pp-login__enviado">Pedido enviado ao Coordenador responsável. Quando a senha do usuário <b>{recUsuario.trim()}</b> for redefinida, você receberá um aviso em <b>{enviado}</b>.</p>}
         </Modal>
       )}
     </div>

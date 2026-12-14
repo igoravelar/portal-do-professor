@@ -13,6 +13,7 @@ export const PERFIS: { key: Perfil; rotulo: string; descricao: string; icone: 'p
 /** Usuários de teste (senha qualquer):
  *  - professor   → só Professor (entra direto)
  *  - coordenador → Professor e Coordenador (escolhe o perfil ao entrar)
+ *  - sememail    → só Professor, sem e-mail/telefone/CPF: entra em Meus dados (ver lib/conta.ts)
  *  Qualquer outro usuário entra como só Professor. */
 export function perfisDoUsuario(usuario: string): Perfil[] {
   return usuario.trim().toLowerCase() === 'coordenador' ? ['professor', 'coordenador'] : ['professor'];
