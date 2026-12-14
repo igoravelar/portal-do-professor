@@ -258,11 +258,13 @@ function Entregas({ aulasEntre, abrir }: { aulasEntre: Props['aulasEntre']; abri
     for (const [turmaId, discs] of Object.entries(lotacao)) {
       const t = turmas.find(x => x.id === turmaId)!;
       if ((escola !== 'todas' && t.unidadeId !== escola) || (turma !== 'todas' && turmaId !== turma)) continue;
-      if (configNotas(t.unidadeId, turmaId)?.tipo !== 'numerica') continue;
+      const cfg = configNotas(t.unidadeId, turmaId);
+      if (cfg?.tipo !== 'numerica') continue;
+      const cols: string[] = cfg.soAnual ? ['md'] : ['n1', 'n2'] satisfies ColNota[]; // só visão anual: uma nota por bimestre
       for (const d of discs) {
         const n = notasIniciais(ANO, turmaId, d);
         for (const al of alunosDaTurma(turmaId).filter(x => x.situacao === 'Cursando'))
-          for (const av of ['n1', 'n2'] as ColNota[]) { total++; if (n[chave(ANO, d, al.id, per.id, av)] != null) feitas++; }
+          for (const av of cols) { total++; if (n[chave(ANO, d, al.id, per.id, av)] != null) feitas++; }
       }
     }
     return { feitas, total };
@@ -376,15 +378,16 @@ function Alertas({ aulasBim, per, abrir }: { aulasBim: Aula[]; per: Per; abrir: 
           selo: `${f.length} faltas`, texto: `Frequência de ${freq}% no bimestre${seguidas >= 2 ? ` · ${seguidas} faltas seguidas` : ''}.`, peso: 100 - freq });
       }
       // notas: média parcial do bimestre abaixo de 6,0 (turmas com nota numérica)
-      if (configNotas(t.unidadeId, turmaId)?.tipo !== 'numerica') continue;
+      const cfgN = configNotas(t.unidadeId, turmaId);
+      if (cfgN?.tipo !== 'numerica') continue;
       for (const d of discs) {
         const n = notasIniciais(ANO, turmaId, d);
         for (const al of alunos) {
-          const vals = (['n1', 'n2'] as ColNota[]).map(av => n[chave(ANO, d, al.id, per.id, av)]).filter((v): v is number => v != null);
+          const vals = (cfgN.soAnual ? ['md'] : ['n1', 'n2']).map(av => n[chave(ANO, d, al.id, per.id, av)]).filter((v): v is number => v != null);
           const m = mediaDe(vals);
           if (m == null || m >= 60) continue;
           out.push({ id: `n-${al.id}-${d}`, alunoId: al.id, nome: al.nome, turmaId, disciplinaId: d, unidadeId: t.unidadeId, tipo: 'nota', grave: m < 45,
-            selo: `Média ${fmtNota(m)}`, texto: `Abaixo da média em ${disciplinas.find(x => x.id === d)!.nome} (parcial: ${vals.length === 1 ? 'N1' : 'N1 e N2'}).`, peso: 60 - m });
+            selo: `Média ${fmtNota(m)}`, texto: `Abaixo da média em ${disciplinas.find(x => x.id === d)!.nome} ${cfgN.soAnual ? 'no bimestre' : `(parcial: ${vals.length === 1 ? 'N1' : 'N1 e N2'})`}.`, peso: 60 - m });
         }
       }
     }

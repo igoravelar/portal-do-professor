@@ -17,6 +17,8 @@
 .pp-vtoggle { width: auto !important; height: 30px; padding: 0 12px; font-size: 12px; font-weight: 700; color: var(--pp-brand-700); }
 .pp-vtoggle[aria-pressed='true'] { color: var(--pp-neutral-700) !important; }
 .pp-vtoggle:disabled:not([aria-pressed='true']) { opacity: .55; cursor: not-allowed; }
+/* escola só com visão anual: botão sozinho, cantos arredondados como os selects */
+.pp-vtoggle--so { border-radius: var(--pp-radius-xs); }
 .pp-notas__chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 6px 0 11px; border-radius: 13px; font-size: 12px; font-weight: 600; background: var(--pp-brand-100); border: 1px solid var(--pp-brand-300); color: var(--pp-brand-900); }
 .pp-notas__chip span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; line-height: 1; }
 .pp-notas__chip:hover span { background: var(--pp-hover-bg); color: var(--pp-white); }

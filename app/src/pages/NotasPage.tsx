@@ -52,7 +52,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   useColunasRedimensionaveis(gradeRef);
   const toast = useToast();
   const [trocando, setTrocando] = useState(false);
-  const [visao, setVisao] = useState<Visao>('bimestre');
+  const [visaoEscolhida, setVisao] = useState<Visao>('bimestre');
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState<Filtro[]>([]); // vazio = todos; marcados combinam (o aluno precisa atender a todos)
   const [sitFiltro, setSitFiltro] = useState<Sit[]>([]); // vazio = todas; marcadas somam (cursando OU transferido…)
@@ -62,6 +62,9 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const cfg = configNotas(ctx.unidadeId, ctx.turmaId);
   const etapa: 'filtros' | 'outro' | 'pronto' = !ctx.ano || !ctx.unidadeId || !turma || !disc || !ctx.periodoId ? 'filtros' : cfg?.tipo === 'nao-prototipado' ? 'outro' : 'pronto';
   const num = cfg?.tipo === 'numerica' ? cfg : null;
+  /** Escola que lança uma nota por bimestre direto na visão anual: a visão bimestral não existe. */
+  const soAnual = !!num?.soAnual;
+  const visao: Visao = soAnual ? 'ano' : visaoEscolhida;
   const conc = cfg?.tipo === 'conceito' ? cfg : null;
   const desc = cfg?.tipo === 'descritiva' ? cfg : null;
   const filtros = conc ? FILTROS_CONC : desc ? FILTROS_DESC.filter(f => visao === 'ano' || f.id !== 'incompletas') : FILTROS;
@@ -115,6 +118,12 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const descartar = zerar;
   const mudar = (k: string, v: number | null) => setRasc(r => ({ ...r, [k]: v }), k);
   const k = (alunoId: string, p: string, col: Parameters<typeof chave>[4]) => chave(ano, disc?.id ?? '', alunoId, p, col);
+  /* Colunas das ações (Replicar, Limpar): as avaliações do bimestre ou, só na visão anual,
+     os bimestres ainda abertos (a nota de cada um fica na chave 'md' do bimestre). */
+  const bimAbertos = periodos.filter(p => !periodoFechado(ano, p.id));
+  const colsAcao: Avaliacao[] = soAnual ? bimAbertos.map(p => ({ id: p.id as ColNota, sigla: `${p.nome.slice(0, 2)} Bim`, nome: nomeBim(p.id), peso: 1 })) : avs;
+  const kc = (alunoId: string, col: string) => (soAnual ? k(alunoId, col, 'md') : k(alunoId, per, col));
+  const ondeAcao = soAnual ? `Ano letivo ${ano}` : nomeBim(per);
 
   const ctxChave = `${ano}|${ctx.unidadeId}|${ctx.turmaId}|${ctx.disciplinaId}`;
   useEffect(() => { zerar(); setFiltro([]); setSitFiltro([]); setBusca(''); }, [ctxChave]);
@@ -219,18 +228,18 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
   const [descDe, setDescDe] = useState<null | { a: Aluno; p: string }>(null);
   const [limpandoDesc, setLimpandoDesc] = useState(false);
   const rotuloValor = (v: number) => (conc ? conc.conceitos.find(c => c.v === v)?.sigla ?? '' : fmtNota(v));
-  const rotuloCol = (col: string) => (conc ? `item ${conc.itens.findIndex(i => i.id === col) + 1}` : avs.find(x => x.id === col)?.sigla ?? col);
+  const rotuloCol = (col: string) => (conc ? `item ${conc.itens.findIndex(i => i.id === col) + 1}` : colsAcao.find(x => x.id === col)?.sigla ?? col);
   const semItemNoAluno = (alunoId: string) => (conc?.itens ?? []).filter(it => ler(k(alunoId, per, it.id)) == null).map(it => it.id);
   const [limpando, setLimpando] = useState(false);
   const [vendoFaltas, setVendoFaltas] = useState<null | { a: Aluno; p: string | 'ano' }>(null);
   const replicar = (col: string, valor: number, ids: string[]) => {
-    setRasc(r => { const o = { ...r }; for (const id of ids) o[k(id, per, col)] = valor; return o; });
+    setRasc(r => { const o = { ...r }; for (const id of ids) o[kc(id, col)] = valor; return o; });
     toast(`${rotuloValor(valor)} replicad${conc ? 'o' : 'a'} em ${rotuloCol(col)} para ${ids.length} ${ids.length === 1 ? 'aluno' : 'alunos'}. Salve para confirmar.`);
   };
-  const semNotaEm = (col: string) => cursando.filter(a => ler(k(a.id, per, col)) == null);
+  const semNotaEm = (col: string) => cursando.filter(a => ler(kc(a.id, col)) == null);
 
   const pronto = etapa === 'pronto';
-  const podeEditar = pronto && visao === 'bimestre' && !fechado;
+  const podeEditar = pronto && (soAnual ? bimAbertos.length > 0 : visao === 'bimestre' && !fechado);
   const escola = unidades.find(u => u.id === ctx.unidadeId);
   const irParaBimestre = (p: string) => { setVisao('bimestre'); setCtx({ ...ctx, periodoId: p }); };
 
@@ -239,7 +248,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
       <div className="pp-page__head">
         <div>
           <h1 className="pp-page__title">Notas e conceitos</h1>
-          <p className="pp-page__subtitle">{conc ? 'Avalie cada item por conceito e registre as observações de cada criança.' : desc ? 'Escreva a avaliação descritiva de cada aluno, bimestre a bimestre.' : 'Lance as notas dos alunos por bimestre e acompanhe as médias do ano.'}</p>
+          <p className="pp-page__subtitle">{conc ? 'Avalie cada item por conceito e registre as observações de cada criança.' : desc ? 'Escreva a avaliação descritiva de cada aluno, bimestre a bimestre.' : soAnual ? 'Lance a nota de cada bimestre na visão anual e acompanhe as médias do ano.' : 'Lance as notas dos alunos por bimestre e acompanhe as médias do ano.'}</p>
         </div>
         <ContextoPagina ctx={ctx} onTrocar={() => comCuidado(() => setTrocando(true))}
           dica={trocando || etapa !== 'filtros' ? undefined : 'Clique aqui para escolher\nescola, turma e disciplina.'} />
@@ -258,10 +267,15 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
           <span className="pp-notas__conta" aria-live="polite">{pronto ? `${visiveis.length} de ${alunos.length} alunos` : ''}</span>
           <div className="pp-notas__visao">
             {pronto && visao === 'bimestre' && fechado && <span className="pp-tag pp-notas__fechado" title="O período de lançamento deste bimestre foi encerrado pela secretaria"><Icon name="cadeado" size={12} />Bimestre fechado</span>}
-            <div className="pp-toggle-pair" role="group" aria-label="Visão">
-              <button type="button" className="pp-iconbtn pp-iconbtn--toggle pp-toggle-pair__a pp-vtoggle" aria-pressed={visao === 'bimestre'} disabled={visao === 'bimestre' || !pronto} onClick={() => setVisao('bimestre')}>Bimestre</button>
-              <button type="button" className="pp-iconbtn pp-iconbtn--toggle pp-toggle-pair__b pp-vtoggle" aria-pressed={visao === 'ano'} disabled={visao === 'ano' || !pronto} onClick={() => setVisao('ano')}>Anual</button>
-            </div>
+            {soAnual && pronto ? (
+              <button type="button" className="pp-iconbtn pp-iconbtn--toggle pp-vtoggle pp-vtoggle--so" aria-pressed disabled
+                title="Nesta escola as notas são lançadas por bimestre direto na visão anual">Anual</button>
+            ) : (
+              <div className="pp-toggle-pair" role="group" aria-label="Visão">
+                <button type="button" className="pp-iconbtn pp-iconbtn--toggle pp-toggle-pair__a pp-vtoggle" aria-pressed={visao === 'bimestre'} disabled={visao === 'bimestre' || !pronto} onClick={() => setVisao('bimestre')}>Bimestre</button>
+                <button type="button" className="pp-iconbtn pp-iconbtn--toggle pp-toggle-pair__b pp-vtoggle" aria-pressed={visao === 'ano'} disabled={visao === 'ano' || !pronto} onClick={() => setVisao('ano')}>Anual</button>
+              </div>
+            )}
             {visao === 'bimestre'
               ? <Select label="Bimestre" icon="ctx-periodo" placeholder="Bimestre" width={176} value={per} disabled={!pronto}
                   options={periodos.map(p => ({ value: p.id, label: p.nome.replace('BIMESTRE', 'Bimestre') }))} onChange={v => setCtx({ ...ctx, periodoId: v })} />
@@ -328,9 +342,9 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
               <thead>
                 <tr>
                   <th className="is-num">Nº</th><th className="is-nome">Nome completo</th><th className="is-sit"><FiltroSituacao valor={sitFiltro} onChange={setSitFiltro} contagem={contagemSit} /></th>
-                  {periodos.slice(0, 2).map(p => <th key={p.id} className="is-nota"><b>{p.nome.slice(0, 2)} Bim</b><small>média</small></th>)}
+                  {periodos.slice(0, 2).map(p => <th key={p.id} className="is-nota"><b>{p.nome.slice(0, 2)} Bim</b><small>{soAnual ? 'nota' : 'média'}</small></th>)}
                   <th className="is-nota is-rec" title="Recuperação semestral"><b>R.S</b><small>recuperação</small></th>
-                  {periodos.slice(2).map(p => <th key={p.id} className="is-nota"><b>{p.nome.slice(0, 2)} Bim</b><small>média</small></th>)}
+                  {periodos.slice(2).map(p => <th key={p.id} className="is-nota"><b>{p.nome.slice(0, 2)} Bim</b><small>{soAnual ? 'nota' : 'média'}</small></th>)}
                   <th className="is-media" title="Média anual"><b>M.A</b><small>média anual</small></th>
                   <th className="is-nota is-rec" title="Recuperação final"><b>R.F</b><small>recuperação</small></th>
                   <th className="is-media is-final"><b>Média final</b><small>{anoAberto ? 'ao fim do ano' : 'resultado'}</small></th>
@@ -342,6 +356,16 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
                   const bimCel = (p: string, idx: number, c: number) => {
                     const b = l.an.bims[idx];
                     const kk = k(l.a.id, p, 'md');
+                    if (soAnual) {
+                      const v = ler(kk);
+                      if (!l.inativo && !periodoFechado(ano, p)) return (
+                        <CampoNota valor={v} rotulo={`Nota do ${nomeBim(p)} de ${l.a.nome}`} linha={i} col={c} baixa={v != null && v < minima}
+                          alterada={alteradas.includes(kk)} onMudar={x => mudar(kk, x)}
+                          onReplicar={v != null ? el => setPop({ col: p, valor: v, alunoId: l.a.id, el }) : undefined} />
+                      );
+                      return <MediaChip m={b.valor} minima={minima}
+                        titulo={l.inativo ? `Situação “${l.sit}”: somente consulta` : 'Bimestre fechado: somente consulta'} />;
+                    }
                     if (!l.inativo && !periodoFechado(ano, p) && b.lancadas === 0) return (
                       <CampoNota valor={ler(kk)} rotulo={`Média direta do ${nomeBim(p)} de ${l.a.nome}`} linha={i} col={c} baixa={(ler(kk) ?? 100) < minima}
                         alterada={alteradas.includes(kk)} onMudar={x => mudar(kk, x)}
@@ -400,7 +424,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
         <footer className="pp-notas__actions" aria-label="Ações das notas">
           {conc ? <LegendaConceitos conc={conc} pronto={pronto} />
             : desc ? <LegendaDescritiva pronto={pronto} visao={visao} escritas={cursando.filter(a => temDesc(a.id, per)).length} total={cursando.length} bim={nomeBim(per)} />
-            : <Legenda visao={visao} avs={avs} pronto={pronto} />}
+            : <Legenda visao={visao} avs={avs} pronto={pronto} soAnual={soAnual} />}
           {sujo && (
             <span className="pp-plan__dirty"><i aria-hidden />{nAlt} {nAlt === 1 ? 'alteração não salva' : 'alterações não salvas'}
               <button type="button" className="pp-notas__descartar" onClick={descartar}>Descartar</button>
@@ -409,7 +433,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
           <div className="pp-notas__btns">
             <Button variant="secondary" size="sm" icon="desfazer" disabled={!podeEditar || !hist.length} onClick={desfazer}>Desfazer</Button>
             <Button variant="secondary" size="sm" icon="limpar" disabled={!podeEditar} onClick={() => (desc ? setLimpandoDesc(true) : setLimpando(true))}>Limpar</Button>
-            {!desc && <Button variant="secondary" size="sm" icon="replicar" disabled={!podeEditar} onClick={() => (conc ? setRepConc({ modo: 'bimestre' }) : setRep({ col: (avs.find(av => semNotaEm(av.id).length) ?? avs[0]).id, valor: null }))}>Replicar</Button>}
+            {!desc && <Button variant="secondary" size="sm" icon="replicar" disabled={!podeEditar} onClick={() => (conc ? setRepConc({ modo: 'bimestre' }) : setRep({ col: (colsAcao.find(av => semNotaEm(av.id).length) ?? colsAcao[0]).id, valor: null }))}>Replicar</Button>}
             <Button variant="secondary" size="sm" icon="imprimir" disabled={!pronto} onClick={() => window.print()}>Imprimir</Button>
             <Button size="sm" icon="salvar" disabled={!sujo} onClick={salvar}>Salvar</Button>
           </div>
@@ -436,7 +460,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
           }} />
       )}
       {rep && (
-        <ReplicarModal inicial={rep} avs={avs} alunos={cursando} ler={(id, col) => ler(k(id, per, col))} bimestre={nomeBim(per)} minima={minima}
+        <ReplicarModal inicial={rep} avs={colsAcao} alunos={cursando} ler={(id, col) => ler(kc(id, col))} bimestre={ondeAcao} minima={minima} rotuloCampo={soAnual ? 'Bimestre' : 'Avaliação'}
           onClose={() => setRep(null)} onConfirmar={(col, valor, ids) => { replicar(col, valor, ids); setRep(null); }} />
       )}
       {repConc && conc && (
@@ -484,11 +508,11 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
         );
       })()}
       {limpando && (
-        <LimparModal termo={conc ? 'conceitos' : 'notas'} avs={conc ? conc.itens.map((it, i) => ({ id: it.id, sigla: `Item ${i + 1}`, nome: it.texto })) : avs} bimestre={nomeBim(per)} alunos={visiveis.filter(l => !l.inativo).map(l => l.a)} filtrado={visiveis.length !== linhas.length}
-          lancadas={(col, ids) => ids.filter(id => ler(k(id, per, col)) != null).length}
+        <LimparModal termo={conc ? 'conceitos' : 'notas'} avs={conc ? conc.itens.map((it, i) => ({ id: it.id, sigla: `Item ${i + 1}`, nome: it.texto })) : colsAcao} bimestre={conc ? nomeBim(per) : ondeAcao} soAnual={soAnual} alunos={visiveis.filter(l => !l.inativo).map(l => l.a)} filtrado={visiveis.length !== linhas.length}
+          lancadas={(col, ids) => ids.filter(id => ler(kc(id, col)) != null).length}
           onClose={() => setLimpando(false)}
           onConfirmar={(cols, ids) => {
-            setRasc(r => { const o = { ...r }; for (const id of ids) for (const c of cols) if (ler(k(id, per, c)) != null) o[k(id, per, c)] = null; return o; });
+            setRasc(r => { const o = { ...r }; for (const id of ids) for (const c of cols) if (ler(kc(id, c)) != null) o[kc(id, c)] = null; return o; });
             setLimpando(false);
             toast(`${conc ? 'Conceitos limpos' : 'Notas limpas'}. Clique em Salvar para confirmar.`, 'info');
           }} />
@@ -599,9 +623,11 @@ function GradeFantasma() {
   );
 }
 
-export function Legenda({ visao, avs, pronto }: { visao: Visao; avs: Avaliacao[]; pronto: boolean }) {
+export function Legenda({ visao, avs, pronto, soAnual }: { visao: Visao; avs: Avaliacao[]; pronto: boolean; soAnual?: boolean }) {
   if (!pronto) return <div className="pp-legenda" />;
-  const itens: [string, string][] = visao === 'bimestre'
+  const itens: [string, string][] = soAnual
+    ? [['Bim', 'nota do bimestre'], ['R.S', 'recup. semestral'], ['M.A', 'média anual'], ['R.F', 'recup. final']]
+    : visao === 'bimestre'
     ? [...avs.map(a => [a.sigla, a.nome] as [string, string]), ['Média', 'média das notas']]
     : [['Bim', 'média do bim.'], ['MD', 'média direta'], ['R.S', 'recup. semestral'], ['M.A', 'média anual'], ['R.F', 'recup. final']];
   return (
@@ -698,9 +724,9 @@ export function ReplicarPop({ el, rotuloValor, rotuloCol, termo, semNota, todos,
 }
 
 /* ---------------------------------------------------- replicar (janela) */
-function ReplicarModal({ inicial, avs, alunos, ler, bimestre, minima, onClose, onConfirmar }: {
+function ReplicarModal({ inicial, avs, alunos, ler, bimestre, minima, rotuloCampo = 'Avaliação', onClose, onConfirmar }: {
   inicial: { col: ColNota; valor: number | null; ids?: string[] }; avs: Avaliacao[]; alunos: Aluno[]; ler: (id: string, col: ColNota) => number | null;
-  bimestre: string; minima: number; onClose: () => void; onConfirmar: (col: ColNota, valor: number, ids: string[]) => void;
+  bimestre: string; minima: number; rotuloCampo?: string; onClose: () => void; onConfirmar: (col: ColNota, valor: number, ids: string[]) => void;
 }) {
   const [col, setCol] = useState<ColNota>(inicial.col);
   const [valor, setValor] = useState<number | null>(inicial.valor);
@@ -720,8 +746,8 @@ function ReplicarModal({ inicial, avs, alunos, ler, bimestre, minima, onClose, o
       </>}>
       <div className="pp-rep">
         <div className="pp-rep__topo">
-          <div className="pp-field"><span className="pp-field__label">Avaliação</span>
-            <Select label="Avaliação" placeholder="Avaliação" width="100%" value={col} options={avs.map(a => ({ value: a.id, label: a.nome, badge: a.sigla }))} onChange={v => trocarCol(v as ColNota)} />
+          <div className="pp-field"><span className="pp-field__label">{rotuloCampo}</span>
+            <Select label={rotuloCampo} placeholder={rotuloCampo} width="100%" value={col} options={avs.map(a => ({ value: a.id, label: a.nome, badge: a.sigla }))} onChange={v => trocarCol(v as ColNota)} />
           </div>
           <div className="pp-field pp-rep__valor"><span className="pp-field__label">Nota</span>
             <CampoNota valor={valor} onMudar={setValor} rotulo="Nota a replicar" baixa={valor != null && valor < minima} placeholder="0,0" />
@@ -756,8 +782,8 @@ function ReplicarModal({ inicial, avs, alunos, ler, bimestre, minima, onClose, o
 }
 
 /* ------------------------------------------------------------- limpar */
-function LimparModal({ termo, avs, bimestre, alunos, filtrado, lancadas, onClose, onConfirmar }: {
-  termo: 'notas' | 'conceitos'; avs: { id: string; sigla: string; nome: string }[]; bimestre: string; alunos: Aluno[]; filtrado: boolean; lancadas: (col: string, ids: string[]) => number;
+function LimparModal({ termo, avs, bimestre, alunos, filtrado, lancadas, soAnual, onClose, onConfirmar }: {
+  soAnual?: boolean; termo: 'notas' | 'conceitos'; avs: { id: string; sigla: string; nome: string }[]; bimestre: string; alunos: Aluno[]; filtrado: boolean; lancadas: (col: string, ids: string[]) => number;
   onClose: () => void; onConfirmar: (cols: string[], ids: string[]) => void;
 }) {
   const [esc, setEsc] = useState<string>('todas');
@@ -772,8 +798,8 @@ function LimparModal({ termo, avs, bimestre, alunos, filtrado, lancadas, onClose
       </>}>
       <div className="pp-limpar">
         <span className="pp-field__label">O que limpar:</span>
-        <RadioGroup label="Avaliações" value={esc} onChange={setEsc}
-          options={[{ value: 'todas', label: termo === 'conceitos' ? `Todos os itens (${avs.length})` : `Todas as avaliações (${avs.map(a => a.sigla).join(', ')})` }, ...avs.map(a => ({ value: a.id, label: `Só ${a.sigla} · ${a.nome}` }))]} />
+        <RadioGroup label={soAnual ? 'Bimestres' : 'Avaliações'} value={esc} onChange={setEsc}
+          options={[{ value: 'todas', label: termo === 'conceitos' ? `Todos os itens (${avs.length})` : `${soAnual ? 'Todos os bimestres abertos' : 'Todas as avaliações'} (${avs.map(a => a.sigla).join(', ')})` }, ...avs.map(a => ({ value: a.id, label: `Só ${a.sigla} · ${a.nome}` }))]} />
         <p className="pp-plan__modal-txt pp-avisobox">{termo === 'conceitos' ? 'Os conceitos' : 'As notas'} de {alunos.length} {alunos.length === 1 ? 'aluno' : 'alunos'}{filtrado ? ' exibidos pela busca/filtro' : ''} ficam em branco. Nada muda até você clicar em <b>Salvar</b>.</p>
       </div>
     </Modal>

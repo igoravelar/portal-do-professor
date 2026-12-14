@@ -11,7 +11,9 @@ export type Avaliacao = { id: ColNota; sigla: string; nome: string; peso: number
 /** Conceito: valor guardado como número (1 = S … 4 = ONA) para usar o mesmo rascunho das notas. */
 export type Conceito = { v: number; sigla: string; nome: string; tom: 'ok' | 'quase' | 'dev' | 'baixo' };
 export type ItemConceito = { id: string; texto: string };
-export type ConfigNumerica = { tipo: 'numerica'; avaliacoes: Avaliacao[]; min: number; max: number; media: number };
+/** soAnual: a escola lança uma nota por bimestre direto na visão anual (sem N1, N2, N3);
+    a visão bimestral fica bloqueada. */
+export type ConfigNumerica = { tipo: 'numerica'; avaliacoes: Avaliacao[]; min: number; max: number; media: number; soAnual?: boolean };
 export type ConfigConceito = { tipo: 'conceito'; conceitos: Conceito[]; itens: ItemConceito[] };
 /** Avaliação só descritiva: um texto por aluno e bimestre (EM Cora Coralina). */
 export type ConfigDescritiva = { tipo: 'descritiva'; max: number };
@@ -26,6 +28,8 @@ export const NUMERICA: ConfigNumerica = {
     { id: 'n3', sigla: 'N3', nome: 'Prova bimestral', peso: 1 },
   ],
 };
+/** Fundamental da EM Paulo Freire: uma nota por bimestre, lançada só na visão anual. */
+export const NUMERICA_ANUAL: ConfigNumerica = { ...NUMERICA, soAnual: true };
 /** Educação Infantil (EM Paulo Freire): conceitos por item avaliado. Itens e escala fictícios, a validar. */
 export const CONCEITO_INFANTIL: ConfigConceito = {
   tipo: 'conceito',
@@ -45,13 +49,15 @@ export const CONCEITO_INFANTIL: ConfigConceito = {
   ],
 };
 
-/** Modelo de avaliação da turma: Monteiro Lobato e o Fundamental da Paulo Freire usam notas;
+/** Modelo de avaliação da turma: Monteiro Lobato usa notas por avaliação (N1, N2, N3);
+    o Fundamental da Paulo Freire usa uma nota por bimestre, lançada só na visão anual;
     a Educação Infantil da Paulo Freire usa conceitos; Cora Coralina avalia só por texto (descritiva). */
 export function configNotas(unidadeId?: string, turmaId?: string): ConfigNotas | undefined {
   if (!unidadeId) return undefined;
   if (unidadeId === 'cc') return DESCRITIVA;
   const t = turmas.find(x => x.id === turmaId);
-  return t?.etapa === 'infantil' ? CONCEITO_INFANTIL : NUMERICA;
+  if (t?.etapa === 'infantil') return CONCEITO_INFANTIL;
+  return unidadeId === 'pf' ? NUMERICA_ANUAL : NUMERICA;
 }
 
 /** Bimestre fechado = somente consulta (regra NT: bloqueia a operação). */
@@ -85,6 +91,9 @@ export function notasIniciais(ano: string, turmaId: string, disc: string): Recor
   const out: Record<string, number> = {};
   const alunos = alunosDaTurma(turmaId);
   const anoAtual = ano === '2026';
+  const t = turmas.find(x => x.id === turmaId);
+  const cfg = t ? configNotas(t.unidadeId, turmaId) : undefined;
+  const soAnual = cfg?.tipo === 'numerica' && !!cfg.soAnual;
   for (const a of alunos) {
     const base = 40 + rnd(ano + disc + a.id) * 58; // "nível" do aluno: 4,0 a 9,8
     const saiu = anoAtual ? a.desde : undefined; // saiu da turma (transferido, desistente...): sem notas depois disso
@@ -92,6 +101,12 @@ export function notasIniciais(ano: string, turmaId: string, disc: string): Recor
       if (saiu && p.inicio >= saiu) continue;
       const atual = anoAtual && p.id === 'b4';
       if (atual && a.numero === 14) continue; // chegou há pouco: sem notas no 4º bimestre (média direta liberada na visão anual)
+      if (soAnual) { // uma nota por bimestre; no 4º, parte da turma ainda sem nota
+        const r = rnd(ano + disc + a.id + p.id + 'md');
+        if (atual && r < 0.45) continue;
+        out[chave(ano, disc, a.id, p.id, 'md')] = meio(base + (r - 0.5) * 24);
+        continue;
+      }
       for (const av of ['n1', 'n2', 'n3'] as ColNota[]) {
         const r = rnd(ano + disc + a.id + p.id + av);
         if (atual && av === 'n3') continue;              // prova bimestral ainda não aplicada
@@ -100,7 +115,7 @@ export function notasIniciais(ano: string, turmaId: string, disc: string): Recor
       }
     }
     // Recuperação semestral: lançada para parte de quem ficou abaixo da média no 1º semestre
-    const s1 = [0, 1].map(i => mediaDe((['n1', 'n2', 'n3'] as ColNota[]).map(av => out[chave(ano, disc, a.id, periodos[i].id, av)]).filter(v => v != null)));
+    const s1 = [0, 1].map(i => mediaDe((soAnual ? ['md'] : ['n1', 'n2', 'n3']).map(av => out[chave(ano, disc, a.id, periodos[i].id, av)]).filter(v => v != null)));
     if (s1.some(v => v != null && v < 60) && rnd(ano + a.id + 'rs') < 0.7) out[chave(ano, disc, a.id, 'ano', 'rs')] = meio(55 + rnd(a.id + 'rsv') * 35);
     if (!anoAtual) { // ano encerrado: recuperação final para quem precisou
       const r = rnd(ano + a.id + 'rf');

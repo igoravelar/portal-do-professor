@@ -16,6 +16,7 @@ export type ContaKey = 'meus-dados' | 'alterar-senha' | 'tutoriais' | 'notificac
 /** Telas da conta (menu ⋯ do cartão do usuário): fora do menu lateral, uma aba só de cada. */
 export const CONTA: { key: ContaKey; label: string; icon: IconName }[] = [
   { key: 'meus-dados', label: 'Meus dados', icon: 'menu-dados' },
+  { key: 'notificacoes', label: 'Notificações', icon: 'bell' }, // caixa de entrada (a mesma do "Ver todas" do sino)
   { key: 'alterar-senha', label: 'Alterar senha', icon: 'menu-senha' },
   { key: 'tutoriais', label: 'Tutoriais', icon: 'menu-tutoriais' },
 ];
@@ -193,7 +194,7 @@ function UserCard({ collapsed, onNavigate, perfil, perfis, onTrocarPerfil }: Per
             {perfil && outro && (
               <>
                 <div className="pp-perfil-menu">
-                  <small>Acessar como:</small>
+                  <small>Acessando como:</small>
                   <div className="pp-perfil-menu__linha">
                     <b>{rotulo(perfil)}</b>
                     <button type="button" role="menuitem" className="pp-perfil-menu__trocar" title={`Trocar para ${rotulo(outro)}`} aria-label={`Trocar para ${rotulo(outro)}`}
