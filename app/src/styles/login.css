@@ -179,7 +179,14 @@
 }
 @media (prefers-reduced-motion: reduce) { .pp-login__conjunto, .pp-login__rec { animation-duration: 1ms !important; animation-delay: 0s !important; } .pp-login__extra { transition: none; } }
 
-.pp-login__selo { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pp-login__antigos {
+  width: fit-content; max-width: 100%; margin: 20px auto 0; padding: 9px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px;
+  font-size: 12px; line-height: 1.3; color: #393f16; text-align: center;
+  background: none; border: 1px solid #a7b37a; border-radius: 999px;
+}
+.pp-login__antigos a { margin-right: 0; font-weight: 600; }
+.pp-login__sep { color: #a7b37a; }
+.pp-login__selo { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .pp-login__selo p { margin: 0; font-size: 10px; color: #393f16; } /* igual aos créditos do rodapé */
 .pp-login__selo img { display: block; width: 104px; height: auto; }
 .pp-login__rodape { position: absolute; left: 0; right: 0; bottom: 16px; margin: 0; font-size: 10px; color: #393f16; text-align: center; }

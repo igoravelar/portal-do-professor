@@ -234,6 +234,13 @@ export function LoginPage({ onEntrar }: { onEntrar: (usuario: string) => void })
             </form>
           </div>
         )}
+        {/* Transição: acesso às versões antigas, em nova aba */}
+        <p className="pp-login__antigos">
+          Acessar o:{' '}
+          <a href="https://hm.centi.com.br/teste/portalprofessor/#/" target="_blank" rel="noopener noreferrer">Portal do Professor Antigo</a>
+          <span aria-hidden className="pp-login__sep">|</span>
+          <a href="https://hm.centi.com.br/teste/portalcoordenador/#/" target="_blank" rel="noopener noreferrer">Portal do Coordenador Antigo</a>
+        </p>
         <div className="pp-login__selo">
           <p>Este portal está integrado ao Sistema Centi.</p>
           <img src={logoCenti} alt="Centi" width="104" height="21" />
