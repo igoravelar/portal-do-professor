@@ -6,6 +6,7 @@ import { DoubleCheck, type AbaAula } from './LessonCard';
 import { alunosDaTurma } from '../data/mock';
 import { DIAS, MESES, disciplinaDe, fromISO, statusDaAula, turmaDe, unidadeDe, type Aula } from '../lib/agenda';
 import { CONFIG_ESCOLA, matrizDa, rascunhoDe, type Matriz } from '../lib/planejamento';
+import { Pcd } from './Pcd';
 
 /** Regra por cliente: exige plano de aula antes de liberar a chamada. */
 const EXIGE_PLANEJAMENTO = true;
@@ -144,7 +145,7 @@ export function LessonDrawer({ aula, aba, onClose, onSave, onChangeAba, onEditar
                     <li key={al.id} className={`pp-roll__item ${faltou ? 'is-absent' : ''} ${inativo ? 'is-inactive' : ''}`}>
                       <span className="pp-roll__num">{String(al.numero).padStart(2, '0')}</span>
                       <span className="pp-roll__avatar" aria-hidden>{al.nome.split(' ').map(p => p[0]).slice(0, 2).join('')}</span>
-                      <span className="pp-roll__name">{al.nome}{inativo && <small>{al.situacao}</small>}</span>
+                      <span className="pp-roll__name"><span>{al.nome}<Pcd id={al.id} /></span>{inativo && <small>{al.situacao}</small>}</span>
                       {!inativo && (
                         <Segmented label={`Frequência de ${al.nome}`} value={faltou ? 'f' : 'p'}
                           onChange={v => update(a => ({ ...a, chamada: { ...a.chamada, faltas: v === 'f' ? [...a.chamada.faltas, al.id] : a.chamada.faltas.filter(x => x !== al.id) } }))}

@@ -1,3 +1,4 @@
+import { Pcd } from '../components/Pcd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { Button, SearchField, Select } from '../components/controls';
@@ -214,7 +215,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
                   return (
                     <tr key={l.a.id} className={`${l.saiu ? 'is-saida' : l.inativo ? 'is-inativo' : ''} ${l.erros.length ? 'is-erro' : ''}`}>
                       <td className="is-num">{pad(l.a.numero)}</td>
-                      <td className="is-nome">{l.a.nome}</td>
+                      <td className="is-nome">{l.a.nome}<Pcd id={l.a.id} /></td>
                       <td className="is-sit"><Situacao sit={l.sit} desde={l.sit === l.a.situacao ? l.a.desde : undefined} /></td>
                       <td className="is-data">
                         {edita
@@ -273,7 +274,7 @@ export function AntropometriaPage({ ctx, setCtx }: Props) {
                   return (
                     <tr key={l.a.id} className={l.saiu ? 'is-saida' : l.inativo ? 'is-inativo' : ''}>
                       <td className="is-num">{pad(l.a.numero)}</td>
-                      <td className="is-nome">{l.a.nome}</td>
+                      <td className="is-nome">{l.a.nome}<Pcd id={l.a.id} /></td>
                       <td className="is-sit"><Situacao sit={l.sit} desde={l.sit === l.a.situacao ? l.a.desde : undefined} /></td>
                       <td className="is-sexo"><span className="pp-sexo">{l.sexo}</span></td>
                       <td className="is-idade">{fmtIdadeCurta(idadeMeses(l.nasc, HOJE))}</td>
@@ -587,7 +588,7 @@ function EscolherAlunosModal({ titulo, subtitulo, alunos, inicial, rotuloSem, on
                 <input type="checkbox" checked={sel.has(a.id)} onChange={() => alternar(a.id)} />
                 <span className="pp-chk__box" aria-hidden><Icon name="check" size={9} /></span>
                 <span className="pp-chk__n">{pad(a.numero)}</span>
-                <span className="pp-chk__nome">{a.nome}</span>
+                <span className="pp-chk__nome">{a.nome}<Pcd id={a.id} /></span>
                 <span className={`pp-chk__atual ${vazio ? 'is-vazia' : ''}`}>{info}</span>
               </label>
             </li>
@@ -708,7 +709,7 @@ function ReplicarMedicoesModal({ ano, per, alunos, ler, onClose, onAplicar }: {
                   <input type="checkbox" checked={sel.has(a.id)} onChange={() => setSel(alternar(sel, a.id))} />
                   <span className="pp-chk__box" aria-hidden><Icon name="check" size={9} /></span>
                   <span className="pp-chk__n">{pad(a.numero)}</span>
-                  <span className="pp-chk__nome">{a.nome}</span>
+                  <span className="pp-chk__nome">{a.nome}<Pcd id={a.id} /></span>
                   <span className={`pp-chk__atual ${r === 'sem medição' ? 'is-vazia' : ''}`}>{r}</span>
                 </label>
               </li>

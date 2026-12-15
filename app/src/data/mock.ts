@@ -89,7 +89,7 @@ export const grupoSituacao = (s: Situacao): 'ativo' | 'saida' | 'aprovado' | 're
   : ['Aprovado', 'Aproveitamento', 'Aprovado c/ progressão', 'Aprovado pelo conselho', 'Promoção Automática', 'Reclassificado'].includes(s) ? 'aprovado'
   : 'saida';
 
-export type Aluno = { id: string; numero: number; nome: string; situacao: Situacao; desde?: string };
+export type Aluno = { id: string; numero: number; nome: string; situacao: Situacao; desde?: string; deficiencia?: string };
 
 /** Quem saiu da turma no ano corrente (5º ANO C): número → situação e data. */
 const SAIDAS: Record<string, Record<number, [Situacao, string]>> = {
@@ -97,6 +97,21 @@ const SAIDAS: Record<string, Record<number, [Situacao, string]>> = {
   '8a': { 24: ['Transferido', '2026-05-11'] },
   j2b: { 11: ['Transferido', '2026-09-08'] },
 };
+
+/** Alunos com deficiência (fictício): turma → número na chamada → tipo. Aparecem com o ícone de acessibilidade nas listas. */
+const DEFICIENCIAS: Record<string, Record<number, string>> = {
+  '5c': { 4: 'Deficiência física', 12: 'Transtorno do Espectro Autista (TEA)', 17: 'Deficiência auditiva' },
+  '5a': { 6: 'Deficiência visual (baixa visão)', 19: 'Deficiência intelectual' },
+  '8a': { 3: 'Transtorno do Espectro Autista (TEA)', 15: 'Deficiência física' },
+  '4b': { 8: 'Deficiência auditiva', 21: 'Deficiência intelectual' },
+  j2b: { 5: 'Transtorno do Espectro Autista (TEA)', 14: 'Deficiência física' },
+  j1a: { 2: 'Deficiência visual (baixa visão)', 10: 'Transtorno do Espectro Autista (TEA)' },
+};
+/** Tipo de deficiência do aluno (id `turma-aN`), ou undefined. */
+export function deficienciaDe(alunoId: string): string | undefined {
+  const m = /^(.+)-a(\d+)$/.exec(alunoId);
+  return m ? DEFICIENCIAS[m[1]]?.[Number(m[2])] : undefined;
+}
 
 const nomesInfantil = [
   'Alice Moura Lima', 'Antônio Rezende', 'Aylla Pietra Santana', 'Benício Carvalho', 'Bethânia Pires de Souza', 'Cecília Ramos',
@@ -111,6 +126,7 @@ export function alunosDaTurma(turmaId: string): Aluno[] {
     return Array.from({ length: total }, (_, i) => ({
       id: `${turmaId}-a${i + 1}`, numero: i + 1, nome: nomesInfantil[(i + off) % nomesInfantil.length],
       situacao: SAIDAS[turmaId]?.[i + 1]?.[0] ?? 'Cursando', desde: SAIDAS[turmaId]?.[i + 1]?.[1],
+      deficiencia: DEFICIENCIAS[turmaId]?.[i + 1],
     }));
   }
   const offset = turmaId === '5a' ? 5 : turmaId === '8a' ? 11 : 0;
@@ -121,6 +137,7 @@ export function alunosDaTurma(turmaId: string): Aluno[] {
     nome: nomes[(i + offset) % nomes.length],
     situacao: SAIDAS[turmaId]?.[i + 1]?.[0] ?? 'Cursando',
     desde: SAIDAS[turmaId]?.[i + 1]?.[1],
+    deficiencia: DEFICIENCIAS[turmaId]?.[i + 1],
   }));
 }
 

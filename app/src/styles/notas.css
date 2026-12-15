@@ -19,6 +19,7 @@
 .pp-vtoggle:disabled:not([aria-pressed='true']) { opacity: .55; cursor: not-allowed; }
 /* escola só com visão anual: botão sozinho, cantos arredondados como os selects */
 .pp-vtoggle--so { border-radius: var(--pp-radius-xs); }
+.pp-notas__visao .pp-iconbtn:not(.pp-vtoggle) { width: 32px; height: 30px; } /* posição dos alunos (fichas): mesma altura da combo ao lado */
 .pp-notas__chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 6px 0 11px; border-radius: 13px; font-size: 12px; font-weight: 600; background: var(--pp-brand-100); border: 1px solid var(--pp-brand-300); color: var(--pp-brand-900); }
 .pp-notas__chip span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; line-height: 1; }
 .pp-notas__chip:hover span { background: var(--pp-hover-bg); color: var(--pp-white); }
@@ -38,7 +39,9 @@
 .pp-filtro__opt.is-on .pp-filtro__radio { border-color: var(--pp-brand-500); }
 .pp-filtro__check { flex: none; width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--pp-neutral-300); background: var(--pp-white); display: grid; place-items: center; color: transparent; transition: background var(--pp-dur-fast), border-color var(--pp-dur-fast); }
 .pp-filtro__opt.is-on .pp-filtro__check { background: var(--pp-brand-500); border-color: var(--pp-brand-500); color: var(--pp-white); }
-.pp-filtro__opt.is-todos { margin-bottom: 4px; border-bottom: 1px solid var(--pp-border); border-radius: 6px 6px 0 0; }
+.pp-filtro__opt.is-todos { position: relative; margin-bottom: 4px; }
+/* separador abaixo de “Todos”: do início da caixa de marcação ao fim do contador */
+.pp-filtro__opt.is-todos::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -2px; border-top: 1px solid var(--pp-border); }
 .pp-filtro__opt.is-on .pp-filtro__radio::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--pp-brand-500); }
 .pp-filtro__txt { flex: 1; display: flex; flex-direction: column; }
 .pp-filtro__txt b { font-size: 13px; font-weight: 600; color: var(--pp-text); }
@@ -632,3 +635,41 @@ body.pp-redimensionando, body.pp-redimensionando * { cursor: col-resize !importa
   body.pp-print-modal .pp-modal__foot, body.pp-print-modal .pp-close, body.pp-print-modal .pp-evo .pp-seg { display: none !important; }
   body.pp-print-modal .pp-evo__faixa, body.pp-print-modal .pp-diag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Fichas com alunos em colunas: cada linha é uma ficha; a 1ª coluna (fichas) fica fixa à esquerda */
+.pp-grid--horiz th.is-ficha { position: sticky; left: 0; z-index: 2; min-width: 250px; width: 250px; max-width: 270px; white-space: normal; background: var(--pp-white); box-shadow: 1px 0 0 var(--pp-border); }
+.pp-grid--horiz thead th.is-ficha { z-index: 4; box-shadow: inset 0 -1px 0 var(--pp-border), 1px 0 0 var(--pp-border); }
+.pp-grid--horiz tbody th { top: auto; padding: 5px 12px; }
+.pp-grid--horiz tbody tr:nth-child(even) th.is-ficha { background: #f6f8f1; }
+.pp-grid--horiz tbody tr:hover th.is-ficha { background: var(--pp-brand-75); }
+.pp-grid--horiz tbody th.is-ficha .pp-item > span { font-size: 11px; -webkit-line-clamp: 2; }
+.pp-grid--horiz tbody tr td:first-of-type { border-radius: 0; }
+.pp-grid--horiz th.is-aluno { width: 134px; min-width: 134px; max-width: 134px; white-space: normal; vertical-align: top; text-align: center; }
+.pp-grid--horiz thead th.is-ficha { vertical-align: top; }
+.pp-alunocol { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pp-alunocol small { font-size: 11px; font-weight: 600; color: var(--pp-text-muted); font-variant-numeric: tabular-nums; }
+.pp-grid th .pp-alunocol b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 1.35; }
+.pp-grid--horiz th.is-aluno.is-saida b { font-weight: 400; color: var(--pp-text-subtle); text-decoration: line-through; text-decoration-color: var(--pp-neutral-300); }
+.pp-grid--horiz td { text-align: center; }
+.pp-grid--horiz td.is-sit { width: auto; max-width: none; }
+.pp-grid--horiz .is-prog, .pp-grid--horiz .is-faltas { position: static; }
+.pp-grid--horiz tbody tr.is-meta td.is-prog { box-shadow: inset -1px 0 0 var(--pp-linha-v); }
+.pp-grid--horiz.pp-grid--evol th.is-aluno { width: 160px; min-width: 160px; max-width: 160px; }
+
+/* Filtro de fichas (acima de “Todos os alunos”) */
+.pp-filtro__pop--fichas { width: 340px; }
+.pp-filtro__fichas { position: relative; padding: 6px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.pp-filtro__fichas .pp-filtro__secao { padding: 2px 0 0; }
+.pp-fichas__trigger { height: 36px; gap: 8px; padding: 0 10px 0 12px; font-size: 13px; }
+.pp-fichas__trigger.is-open { border-color: var(--pp-focus-border); box-shadow: var(--pp-focus-ring); }
+.pp-fichas__trigger .pp-select__chevron { display: grid; color: var(--pp-brand-500); transition: transform var(--pp-dur-fast); }
+.pp-fichas__trigger.is-open .pp-select__chevron { transform: rotate(180deg); }
+.pp-fichas__lista { position: absolute; z-index: 5; top: calc(100% - 6px); left: 12px; right: 12px; max-height: 320px; overflow: auto; display: flex; flex-direction: column; padding: 6px; background: var(--pp-white); border: 1px solid var(--pp-border); border-radius: 8px; box-shadow: var(--pp-shadow-pop); animation: pp-pop 140ms var(--pp-ease); }
+.pp-filtro__secao { padding: 6px 10px 2px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pp-text-subtle); }
+.pp-filtro__ficha .pp-item { flex: 1; min-width: 0; cursor: pointer; }
+.pp-filtro__ficha .pp-item > span { font-size: 12px; font-weight: 500; color: var(--pp-text); -webkit-line-clamp: 2; }
+.pp-filtro__sep { margin: 0 6px; border: 0; border-top: 1px solid var(--pp-neutral-200); }
+.pp-grid--horiz tbody th.is-ficha.is-sit { z-index: 5; } /* a janela do filtro de situação fica por cima das linhas de baixo */
+/* filtro das fichas: opções em peso regular; só “Todos” / “Todas as fichas” em negrito */
+.pp-filtro__pop--fichas .pp-filtro__opt:not(.is-todos) .pp-filtro__txt b,
+.pp-filtro__pop--fichas .pp-filtro__ficha .pp-item > span { font-weight: 400; }

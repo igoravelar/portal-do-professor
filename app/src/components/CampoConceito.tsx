@@ -61,7 +61,7 @@ export function CampoConceito({ valor, conceitos, onMudar, rotulo, travado, alte
     const alvo = dl
       ? todos.filter(x => Number(x.dataset.c) === col && Math.sign(Number(x.dataset.l) - linha) === dl).sort((a, b) => dl * (Number(a.dataset.l) - Number(b.dataset.l)))[0]
       : todos.filter(x => Number(x.dataset.l) === linha && Math.sign(Number(x.dataset.c) - col) === dc).sort((a, b) => dc * (Number(a.dataset.c) - Number(b.dataset.c)))[0];
-    if (alvo) { alvo.focus(); alvo.closest('tr')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    if (alvo) { alvo.focus(); alvo.closest('td')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   };
   const porTecla = (k: string) => {
     const n = Number(k);

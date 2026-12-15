@@ -10,6 +10,7 @@ import {
 } from '../lib/agenda';
 import { EVENTOS, TIPOS_EVENTO, eventosDoDia, type Evento } from '../lib/eventos';
 import { chave, configNotas, fmtNota, mediaDe, notasIniciais, type ColNota } from '../lib/notas';
+import { Pcd } from '../components/Pcd';
 
 type Props = {
   aulasEntre: (ini: Date, fim: Date) => Aula[];
@@ -432,7 +433,7 @@ function Alertas({ aulasBim, per, abrir }: { aulasBim: Aula[]; per: Per; abrir: 
                   onClick={() => abrir('notas', { ano: ANO, unidadeId: a.unidadeId, turmaId: a.turmaId, disciplinaId: a.disciplinaId, periodoId: per.id })}>
                   <span className={`pp-alertas__av is-${a.tipo}`} aria-hidden>{iniciais(a.nome)}</span>
                   <span className="pp-alertas__txt">
-                    <span className="pp-alertas__nome"><b>{a.nome}</b><span className={`pp-alertas__selo is-${a.tipo} ${a.grave ? 'is-grave' : ''}`}>{a.selo}</span></span>
+                    <span className="pp-alertas__nome"><b>{a.nome}<Pcd id={a.alunoId} /></b><span className={`pp-alertas__selo is-${a.tipo} ${a.grave ? 'is-grave' : ''}`}>{a.selo}</span></span>
                     <small>{a.texto}</small>
                     <small className="pp-alertas__onde">{t.nome} · {curto(unidades.find(u => u.id === a.unidadeId)!.nome)}</small>
                   </span>

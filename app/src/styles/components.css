@@ -546,3 +546,11 @@
 .pp-toastdemo__btn.is-aviso { background: #f0b72f; } .pp-toastdemo__btn.is-erro { background: #e5534b; }
 .pp-toastdemo__btn.is-mix { background: var(--pp-neutral-800); }
 .pp-toastdemo__abrir { position: fixed; left: 16px; bottom: 16px; z-index: 210; height: 30px; padding: 0 12px; border-radius: 8px; border: 0; background: var(--pp-neutral-800); color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+
+/* Aluno com deficiência: ícone com contorno cinza no fim do nome */
+.pp-pcd {
+  display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; margin-left: 6px; border-radius: 50%;
+  border: 1.2px solid var(--pp-neutral-400, #b5b7ab); background: transparent; color: var(--pp-neutral-600);
+  vertical-align: -5px; text-decoration: none; cursor: help;
+}
+.pp-pcd svg { transform: translate(1px, -1px); } /* centraliza o desenho (o boneco pesa para a esquerda e para baixo) */

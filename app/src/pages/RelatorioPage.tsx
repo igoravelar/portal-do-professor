@@ -1,3 +1,4 @@
+import { Pcd } from '../components/Pcd';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import { Button, Select } from '../components/controls';
@@ -313,7 +314,7 @@ function ListaAlunos({ alunos, sel, onMudar, pronto, dica, rotuloVazio, especial
                     <input type="checkbox" checked={on} onChange={() => alternar(a.id)} />
                     <span className="pp-chk__box" aria-hidden><Icon name="check" size={9} /></span>
                     <span className="pp-chk__n">{pad(a.numero)}</span>
-                    <span className="pp-chk__nome">{a.nome}</span>
+                    <span className="pp-chk__nome">{a.nome}<Pcd id={a.id} /></span>
                     {a.situacao !== 'Cursando' && <span className="pp-chk__atual is-vazia">{a.situacao}</span>}
                   </label>
                 </li>
@@ -362,7 +363,7 @@ function GradeEspecial({ alunos, sel, alternar, especial }: { alunos: Aluno[]; s
                 </td>
                 <td className="is-num">{pad(a.numero)}</td>
                 <td className="is-nome">
-                  <b>{a.nome}</b>
+                  <b>{a.nome}<Pcd id={a.id} /></b>
                   <span className="pp-relg__marcas">{rotulosMarca(marcaDe(a)).map(m => <em key={m} className="pp-rel__marca">{m}</em>)}{a.situacao !== 'Cursando' && <small>{a.situacao}</small>}</span>
                 </td>
                 <td className="is-mat">{matriculaDe(a)}</td>
