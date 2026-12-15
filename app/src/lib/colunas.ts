@@ -16,6 +16,23 @@ const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(largura
 const tipoDa = (t: HTMLTableElement) => [...t.classList].filter(c => c.startsWith('pp-grid--')).sort().join('.') || 'pp-grid';
 const chaveDo = (th: HTMLTableCellElement) => `${tipoDa(th.closest('table')!)}:${th.cellIndex}`;
 
+/** Menor largura do cabeçalho: o texto inteiro mais o mesmo respiro de cada lado (o padding do th).
+    Cabeçalhos que quebram linha (itens das fichas) podem encolher até o mínimo geral. */
+function minimoDo(th: HTMLTableCellElement) {
+  const base = th.classList.contains('is-nome') ? 140 : MIN;
+  const cs = getComputedStyle(th);
+  if (cs.whiteSpace !== 'nowrap') return base;
+  let esq = Infinity, dir = -Infinity;
+  th.childNodes.forEach(n => {
+    if (n instanceof HTMLElement && n.classList.contains('pp-redim')) return;
+    const rg = document.createRange(); rg.selectNodeContents(n.nodeType === Node.TEXT_NODE ? n.parentNode! : n);
+    if (n.nodeType === Node.TEXT_NODE) rg.selectNode(n);
+    for (const r of rg.getClientRects()) if (r.width) { esq = Math.min(esq, r.left); dir = Math.max(dir, r.right); }
+  });
+  if (!isFinite(esq)) return base;
+  return Math.max(base, Math.ceil(dir - esq + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)));
+}
+
 function aplicar(th: HTMLTableCellElement, w: number | undefined) {
   const v = w == null ? '' : `${w}px`;
   th.style.width = v; th.style.minWidth = v; th.style.maxWidth = v;
@@ -45,7 +62,7 @@ export function useColunasRedimensionaveis(ref: RefObject<HTMLElement>) {
 
     const definir = (th: HTMLTableCellElement, w: number) => {
       const k = th.dataset.redim!;
-      aplicar(th, Math.max(th.classList.contains('is-nome') ? 140 : MIN, Math.round(w)));
+      aplicar(th, Math.max(minimoDo(th), Math.round(w)));
       larguras[k] = Math.round(th.getBoundingClientRect().width); // a coluna não encolhe além do conteúdo
       aplicar(th, larguras[k]);
     };
@@ -55,9 +72,27 @@ export function useColunasRedimensionaveis(ref: RefObject<HTMLElement>) {
       if (!alca || e.button !== 0) return;
       e.preventDefault(); e.stopPropagation();
       const th = alca.parentElement as HTMLTableCellElement;
-      const x0 = e.clientX, w0 = th.getBoundingClientRect().width;
+      // como as divisórias de Planejamentos: a borda acompanha o mouse e o espaço sai (ou vai) para a
+      // coluna da direita; as outras ficam paradas. Para isso, todas as larguras são fixadas ao começar.
+      const ths = [...th.parentElement!.children] as HTMLTableCellElement[];
+      ths.forEach(x => aplicar(x, x.getBoundingClientRect().width));
+      const viz = th.nextElementSibling as HTMLTableCellElement | null;
+      const x0 = e.clientX, w0 = th.getBoundingClientRect().width, v0 = viz?.getBoundingClientRect().width ?? 0;
+      const minA = minimoDo(th), minV = viz ? minimoDo(viz) : MIN; // medidos antes de encolher
       document.body.classList.add('pp-redimensionando'); alca.classList.add('is-ativa');
-      const mover = (ev: PointerEvent) => definir(th, w0 + ev.clientX - x0);
+      const mover = (ev: PointerEvent) => {
+        const d = ev.clientX - x0;
+        if (!viz) { definir(th, w0 + d); return; } // última coluna: só ela cresce
+        const total = w0 + v0;
+        const a = Math.min(Math.max(minA, w0 + d), total - minV);
+        aplicar(th, Math.round(a));
+        const ra = th.getBoundingClientRect().width;   // não fica menor que o conteúdo
+        aplicar(viz, Math.round(total - ra));
+        const rb = viz.getBoundingClientRect().width;
+        if (ra + rb > total + 1) aplicar(th, Math.round(total - rb));
+        larguras[th.dataset.redim!] = Math.round(th.getBoundingClientRect().width);
+        if (viz.dataset.redim) larguras[viz.dataset.redim] = Math.round(viz.getBoundingClientRect().width);
+      };
       const soltar = () => {
         document.body.classList.remove('pp-redimensionando'); alca.classList.remove('is-ativa');
         removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); guardar();

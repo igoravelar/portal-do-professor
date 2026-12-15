@@ -93,9 +93,9 @@
 .pp-split--m { left: calc(var(--mw, 340px) - 5px); }
 .pp-split--c { right: calc(var(--cw, 320px) - 4px); }
 .pp-split span { width: 2px; height: 100%; background: transparent; transition: background var(--pp-dur-fast); position: relative; }
-.pp-split span::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 36px; margin: -18px 0 0 -4px; border-radius: 4px; background: var(--pp-white); border: 1px solid var(--pp-neutral-300); background-image: radial-gradient(circle, var(--pp-neutral-450) 1px, transparent 1.3px); background-size: 4px 5px; background-position: center; opacity: .8; transition: opacity var(--pp-dur-fast), border-color var(--pp-dur-fast); }
+.pp-split span::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 28px; margin: -14px 0 0 -2px; border-radius: 2px; background: var(--pp-neutral-200); transition: background var(--pp-dur-fast); } /* alça simples: só uma barrinha cinza sobre a linha */
 body:not(.pp-resizing) .pp-split:hover span, .pp-split:focus-visible span, .pp-split.is-dragging span { background: var(--pp-brand-500); }
-body:not(.pp-resizing) .pp-split:hover span::after, .pp-split:focus-visible span::after, .pp-split.is-dragging span::after { opacity: 1; border-color: var(--pp-brand-500); }
+body:not(.pp-resizing) .pp-split:hover span::after, .pp-split:focus-visible span::after, .pp-split.is-dragging span::after { background: var(--pp-brand-500); }
 body.pp-resizing { cursor: col-resize; user-select: none; }
 body.pp-resizing iframe, body.pp-resizing textarea { pointer-events: none; }
 .pp-plan__work.is-sem-matriz { grid-template-columns: minmax(0, 1fr); }

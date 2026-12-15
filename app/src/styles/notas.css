@@ -73,7 +73,7 @@
 .pp-grid th:not(:last-child) { box-shadow: inset 0 -1px 0 var(--pp-border), inset -1px 0 0 var(--pp-linha-v); }
 .pp-grid td:not(:last-child) { box-shadow: inset -1px 0 0 var(--pp-linha-v); }
 .pp-redim { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; width: 8px; cursor: col-resize; touch-action: none; outline: none; }
-.pp-redim::after { content: ''; position: absolute; top: 8px; bottom: 8px; right: 0; width: 3px; border-radius: 2px; background: transparent; transition: background var(--pp-dur-fast); }
+.pp-redim::after { content: ''; position: absolute; top: 50%; right: -1px; width: 4px; height: 24px; margin-top: -12px; border-radius: 2px; background: var(--pp-neutral-200); transition: background var(--pp-dur-fast); } /* alça simples sobre a linha da coluna (como em Planejamentos) */
 .pp-redim:hover::after, .pp-redim:focus-visible::after, .pp-redim.is-ativa::after { background: var(--pp-brand-500); }
 body.pp-redimensionando, body.pp-redimensionando * { cursor: col-resize !important; user-select: none !important; }
 .pp-grid .is-num { width: 44px; text-align: center; color: var(--pp-text-muted); font-variant-numeric: tabular-nums; }
