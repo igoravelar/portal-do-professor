@@ -20,7 +20,7 @@ type Base = { id: string; rotulo: string; dica?: string; quando?: (v: Vals) => b
 export type CampoRel =
   | (Base & { tipo: 'seg' | 'select'; opcoes: Opcao[]; padrao: string })
   | (Base & { tipo: 'mes' })          // mês do ano letivo (aparece quando a abrangência é "mês")
-  | (Base & { tipo: 'datas' })        // data inicial e final
+  | (Base & { tipo: 'datas'; inicial?: 'semana' | 'mes' }) // data inicial e final num calendário (padrão: semana atual ou mês atual)
   | (Base & { tipo: 'disciplinas' })  // só a do filtro ou várias
   | (Base & { tipo: 'alunos' });      // lista com marcar todos
 
@@ -34,8 +34,8 @@ export type RelDef = {
 /* ---------- campos que se repetem */
 const ORDEM: CampoRel = { id: 'ordem', tipo: 'seg', rotulo: 'Ordenação dos alunos', padrao: 'alfa', opcoes: [{ value: 'alfa', label: 'Alfabética' }, { value: 'num', label: 'Nº do diário' }] };
 const ORIENTACAO: CampoRel = { id: 'orientacao', tipo: 'seg', rotulo: 'Orientação da página', padrao: 'paisagem', opcoes: [{ value: 'paisagem', label: 'Paisagem' }, { value: 'retrato', label: 'Retrato' }] };
-const ABRANGENCIA: CampoRel = { id: 'abrangencia', tipo: 'seg', rotulo: 'Período do relatório', dica: 'Um mês do ano letivo ou o bimestre inteiro do filtro.', padrao: 'mes', opcoes: [{ value: 'mes', label: 'Um mês' }, { value: 'periodo', label: 'Bimestre do filtro' }] };
-const MES: CampoRel = { id: 'mes', tipo: 'mes', rotulo: 'Mês', quando: v => v.abrangencia === 'mes' };
+/** Período do relatório: data inicial e final num calendário (um mês, o bimestre ou dias que atravessam meses). */
+const PERIODO: CampoRel = { id: 'datas', tipo: 'datas', inicial: 'mes', rotulo: 'Período do relatório', dica: 'Um mês, o bimestre ou qualquer intervalo de dias, mesmo em meses diferentes.' };
 const ALUNOS: CampoRel = { id: 'alunos', tipo: 'alunos', rotulo: 'Alunos', dica: 'Uma ficha por aluno marcado.' };
 const DISCIPLINAS: CampoRel = { id: 'disciplinas', tipo: 'disciplinas', rotulo: 'Disciplinas' };
 
@@ -44,7 +44,7 @@ export const RELATORIOS: RelDef[] = [
   {
     key: 'rel-diario', menu: 'Diário de classe', titulo: 'Diário de classe', grupo: 'Diário e planejamento',
     desc: 'Frequência dos alunos aula a aula, no mês ou no bimestre.',
-    campos: [ABRANGENCIA, MES,
+    campos: [PERIODO,
       { id: 'tipo', tipo: 'seg', rotulo: 'Tipo de impressão', dica: 'Em branco sai a grade sem as faltas, para preencher à mão.', padrao: 'padrao', opcoes: [{ value: 'padrao', label: 'Padrão' }, { value: 'branco', label: 'Em branco' }] },
       ORIENTACAO, ORDEM],
     regras: ['Saem só as aulas lançadas por você, como docente ativo na turma.', 'Alunos transferidos ou desistentes aparecem até a data de saída.'],
@@ -52,7 +52,7 @@ export const RELATORIOS: RelDef[] = [
   {
     key: 'rel-verso', menu: 'Verso do diário', titulo: 'Verso do diário', grupo: 'Diário e planejamento',
     desc: 'Conteúdos ministrados em cada aula, no mês ou no bimestre.',
-    campos: [ABRANGENCIA, MES, ORIENTACAO, DISCIPLINAS,
+    campos: [PERIODO, ORIENTACAO, DISCIPLINAS,
       { id: 'modelo', tipo: 'seg', rotulo: 'Modelo', dica: 'No modelo Planejamento, sai o plano de aula no lugar do conteúdo ministrado.', padrao: 'padrao', opcoes: [{ value: 'padrao', label: 'Padrão' }, { value: 'planejamento', label: 'Planejamento' }] },
       { id: 'formaPlano', tipo: 'seg', rotulo: 'Forma do planejamento', padrao: 'individual', quando: v => v.modelo === 'planejamento', opcoes: [{ value: 'individual', label: 'Individualizado' }, { value: 'unificado', label: 'Unificado' }] }],
     regras: ['Saem só as aulas lançadas por você.', 'O período escolhido é respeitado (no sistema atual, o mês valia mesmo quando se pedia o bimestre).'],
@@ -60,7 +60,7 @@ export const RELATORIOS: RelDef[] = [
   {
     key: 'rel-livro', menu: 'Livro de matrícula', titulo: 'Livro de matrícula', grupo: 'Diário e planejamento',
     desc: 'Registro de matrícula de todos os alunos da turma.',
-    campos: [ABRANGENCIA, MES,
+    campos: [PERIODO,
       { id: 'modelo', tipo: 'seg', rotulo: 'Modelo', padrao: 'I', opcoes: [{ value: 'I', label: 'Modelo I' }, { value: 'II', label: 'Modelo II' }, { value: 'III', label: 'Modelo III' }] },
       ORDEM],
     regras: ['Traz a turma inteira, não só os seus alunos.'],

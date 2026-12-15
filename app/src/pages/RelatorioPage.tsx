@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon';
 import { Button, Select } from '../components/controls';
 import { Drawer, Modal, useToast } from '../components/overlays';
 import { ContextoModal, ContextoPagina, type Contexto } from '../components/contexto';
-import { CampoData } from '../components/CampoData';
+import { CampoPeriodo } from '../components/CampoPeriodo';
 import { alunosDaTurma, disciplinas, lotacao, periodos, turmas, type Aluno } from '../data/mock';
 import { MESES, pad, TODAY, toISO, startOfWeek, addDays } from '../lib/agenda';
 import {
@@ -45,6 +45,12 @@ function mesPadrao(ctx: Contexto) {
   const ref = HOJE >= ini && HOJE <= fim ? HOJE : ini;
   return String(Number(ref.slice(5, 7)));
 }
+/** Mês inteiro (0–11), limitado ao ano letivo. */
+function mesInteiro(ano: string, m: number) {
+  const a = comAno(ano, periodos[0].inicio), z = comAno(ano, periodos[periodos.length - 1].fim);
+  const ini = `${ano}-${pad(m + 1)}-01`, fim = toISO(new Date(Number(ano), m + 1, 0));
+  return { ini: ini < a ? a : ini, fim: fim > z ? z : fim };
+}
 /** Semana atual (segunda a sexta), dentro do ano letivo. */
 function semanaAtual() {
   const seg = addDays(startOfWeek(TODAY), 1);
@@ -57,7 +63,11 @@ function padroes(def: RelDef, ctx: Contexto): Vals {
   for (const c of def.campos) {
     if (c.tipo === 'seg' || c.tipo === 'select') v[c.id] = c.id === 'avaliacao' && turma?.etapa === 'infantil' ? 'conceitual' : c.padrao;
     else if (c.tipo === 'mes') v.mes = mesPadrao(ctx);
-    else if (c.tipo === 'datas') { const s = semanaAtual(); v.dataIni = s.ini; v.dataFim = s.fim; }
+    else if (c.tipo === 'datas') {
+      const ano = ctx.ano ?? '2026';
+      const s = c.inicial === 'mes' ? mesInteiro(ano, Number(mesPadrao(ctx)) - 1) : semanaAtual();
+      v.dataIni = s.ini; v.dataFim = s.fim;
+    }
     else if (c.tipo === 'disciplinas') v.disciplinas = ctx.disciplinaId ? [ctx.disciplinaId] : [];
     else if (c.tipo === 'alunos') v.alunos = !turma ? [] : def.especial ? [] /* definido com os preenchimentos */ : alunosDaTurma(turma.id).filter(a => a.situacao === 'Cursando').map(a => a.id);
   }
@@ -167,25 +177,17 @@ export function RelatorioPage({ rel, ctx, setCtx }: Props) {
                 </Linha>
               );
               if (c.tipo === 'datas') {
-                const ini = comAno(ano, periodos[0].inicio), fim = comAno(ano, periodos[periodos.length - 1].fim);
+                const min = comAno(ano, periodos[0].inicio), max = comAno(ano, periodos[periodos.length - 1].fim);
                 const p = periodos.find(x => x.id === ctx.periodoId);
                 const atalhos = [
                   { r: 'Esta semana', ...semanaAtual() },
-                  { r: 'Este mês', ini: `${HOJE.slice(0, 8)}01`, fim: toISO(new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0)) },
+                  { r: 'Este mês', ...mesInteiro(ano, TODAY.getMonth()) },
                   ...(p ? [{ r: cap(nomePer(p.id)), ini: comAno(ano, p.inicio), fim: comAno(ano, p.fim) }] : []),
                 ];
                 return (
-                  <Linha key={c.id} rotulo={c.rotulo} dica="De quando até quando saem os planos.">
-                    <div className="pp-rel__datas">
-                      <label><small>De</small><CampoData valor={v.dataIni as string} onMudar={x => set('dataIni', x)} min={ini} max={fim} hoje={HOJE} rotulo="Data inicial" /></label>
-                      <label><small>Até</small><CampoData valor={v.dataFim as string} onMudar={x => set('dataFim', x)} min={ini} max={fim} hoje={HOJE} rotulo="Data final" /></label>
-                      <span className="pp-rel__atalhos">
-                        {atalhos.map(a => (
-                          <button key={a.r} type="button" disabled={!pronto} className={v.dataIni === a.ini && v.dataFim === a.fim ? 'is-on' : ''}
-                            onClick={() => setV(x => ({ ...x, dataIni: a.ini, dataFim: a.fim }))}>{a.r}</button>
-                        ))}
-                      </span>
-                    </div>
+                  <Linha key={c.id} rotulo={c.rotulo} dica={c.dica ?? 'De quando até quando saem os planos.'}>
+                    <CampoPeriodo ini={v.dataIni as string} fim={v.dataFim as string} min={min} max={max} disabled={!pronto} rotulo={c.rotulo} atalhos={atalhos}
+                      onMudar={(i, f) => setV(x => ({ ...x, dataIni: i, dataFim: f }))} />
                   </Linha>
                 );
               }
