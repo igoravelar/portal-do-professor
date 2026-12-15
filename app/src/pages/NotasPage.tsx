@@ -9,7 +9,7 @@ import { CampoNota } from '../components/CampoNota';
 import { CampoConceito, Pilula } from '../components/CampoConceito';
 import { useColunasRedimensionaveis } from '../lib/colunas';
 import { usePendencia } from '../lib/pendencias';
-import { PainelDescritiva } from '../components/Descritiva';
+import { OutrosBimestres, PainelDescritiva } from '../components/Descritiva';
 import { alunosDaTurma, disciplinas, grupoSituacao, periodos, SITUACOES, turmas, unidades, type Aluno, type Situacao as Sit } from '../data/mock';
 import { fromISO, MESES, pad, toISO, TODAY, type Aula } from '../lib/agenda';
 import {
@@ -505,7 +505,7 @@ export function NotasPage({ ctx, setCtx, aulasEntre, onAbrirAula }: Props) {
       )}
       {obsDe && (
         <ObservacaoAlunoModal aluno={obsDe} per={per} ano={ano} somenteLeitura={!podeEditar || obsDe.situacao !== 'Cursando'}
-          texto={lerObs(k(obsDe.id, per, 'obs'))} anterior={(() => { const i = periodos.findIndex(p => p.id === per); return i > 0 ? { bim: nomeBim(periodos[i - 1].id), texto: lerObs(k(obsDe.id, periodos[i - 1].id, 'obs')) } : null; })()}
+          texto={lerObs(k(obsDe.id, per, 'obs'))} outros={Object.fromEntries(periodos.map(p => [p.id, lerObs(k(obsDe.id, p.id, 'obs'))]))}
           onClose={() => setObsDe(null)}
           onAplicar={t => { setObsRasc(r => ({ ...r, [k(obsDe.id, per, 'obs')]: t })); setObsDe(null); }} />
       )}
@@ -1272,8 +1272,8 @@ function ReplicarConceitosModal({ conc, inicial, alunos, per, ler, onClose, onAp
 }
 
 /* ---------------------------------------- observação descritiva (por criança) */
-function ObservacaoAlunoModal({ aluno, per, texto, anterior, somenteLeitura, onClose, onAplicar }: {
-  aluno: Aluno; per: string; ano: string; texto: string; anterior: { bim: string; texto: string } | null; somenteLeitura: boolean;
+function ObservacaoAlunoModal({ aluno, per, texto, outros, somenteLeitura, onClose, onAplicar }: {
+  aluno: Aluno; per: string; ano: string; texto: string; outros: Record<string, string>; somenteLeitura: boolean;
   onClose: () => void; onAplicar: (t: string) => void;
 }) {
   const [t, setT] = useState(texto);
@@ -1291,12 +1291,11 @@ function ObservacaoAlunoModal({ aluno, per, texto, anterior, somenteLeitura, onC
             placeholder="Conquistas, interesses, interações, o que ainda precisa de apoio..." value={t} onChange={e => setT(e.target.value)} />
           <span className="pp-field__hint pp-obsal__conta">{t.length}/{MAX}</span>
         </div>
-        {!somenteLeitura && anterior?.texto && (
-          <details className="pp-obsal__ant">
-            <summary>Ver a observação do {anterior.bim}</summary>
-            <p>{anterior.texto}</p>
-            {!t.trim() && <Button variant="secondary" size="sm" onClick={() => setT(anterior.texto)}>Usar como base</Button>}
-          </details>
+        {!somenteLeitura && (
+          <OutrosBimestres per={per} textos={outros} termo="observação"
+            // vazio, ou ainda igual a um texto já usado como base: dá para trocar de base
+            podeUsar={x => !t.trim() || (x !== t && Object.entries(outros).some(([p, o]) => p !== per && o === t))}
+            onUsar={setT} />
         )}
       </div>
     </Modal>

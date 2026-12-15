@@ -61,7 +61,9 @@ function padroes(def: RelDef, ctx: Contexto): Vals {
   const turma = turmas.find(t => t.id === ctx.turmaId);
   const v: Vals = {};
   for (const c of def.campos) {
-    if (c.tipo === 'seg' || c.tipo === 'select') v[c.id] = c.id === 'avaliacao' && turma?.etapa === 'infantil' ? 'conceitual' : c.padrao;
+    if (c.tipo === 'seg' || c.tipo === 'select') v[c.id] = c.id === 'avaliacao' && turma?.etapa === 'infantil' ? 'conceitual'
+      : c.padrao === 'periodo' && !c.opcoes.some(o => o.value === 'periodo') ? (c.opcoes.some(o => o.value === ctx.periodoId) ? ctx.periodoId! : c.opcoes[0].value) // bimestres nas opções: vem o do filtro
+      : c.padrao;
     else if (c.tipo === 'mes') v.mes = mesPadrao(ctx);
     else if (c.tipo === 'datas') {
       const ano = ctx.ano ?? '2026';

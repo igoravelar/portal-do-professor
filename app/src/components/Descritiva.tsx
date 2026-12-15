@@ -137,6 +137,35 @@ export function EditorRico({ doc, valor, onMudar, somenteLeitura, max, rotulo, p
 
 export type BloqueioDesc = null | { motivo: string };
 
+/** Texto de outros bimestres para consultar e usar como base: escolhe-se o bimestre nas abas (abre no mais próximo antes do atual). */
+export function OutrosBimestres({ per, textos, html, termo, podeUsar, onUsar }: {
+  per: string; textos: Record<string, string>; html?: boolean; termo: 'avaliação' | 'observação';
+  podeUsar: (texto: string) => boolean; onUsar: (texto: string) => void;
+}) {
+  const pi = periodos.findIndex(p => p.id === per);
+  const outros = periodos.map((p, i) => ({ p, i })).filter(x => x.p.id !== per && (html ? textoDe(textos[x.p.id] ?? '') : (textos[x.p.id] ?? '').trim()));
+  const padrao = [...outros].filter(x => x.i < pi).pop() ?? outros[0];
+  const [sel, setSel] = useState(padrao?.p.id);
+  if (!outros.length) return null;
+  const atual = outros.find(x => x.p.id === sel) ?? padrao;
+  const texto = textos[atual.p.id];
+  const nome = (id: string) => periodos.find(p => p.id === id)!.nome.replace('BIMESTRE', 'bimestre');
+  return (
+    <details className={`pp-obsal__ant pp-outbim ${html ? 'pp-desc__ant' : ''}`}>
+      <summary>Ver {termo === 'avaliação' ? 'a avaliação' : 'a observação'} de outro bimestre</summary>
+      <div className="pp-outbim__tabs" role="tablist" aria-label="Bimestre">
+        {outros.map(x => (
+          <button key={x.p.id} type="button" role="tab" aria-selected={x.p.id === atual.p.id} className={x.p.id === atual.p.id ? 'is-on' : ''} onClick={() => setSel(x.p.id)}>
+            {x.p.nome.slice(0, 2)} bimestre
+          </button>
+        ))}
+      </div>
+      {html ? <div className="pp-desc__antxt" dangerouslySetInnerHTML={{ __html: texto }} /> : <p>{texto}</p>}
+      {podeUsar(texto) && <Button variant="secondary" size="sm" onClick={() => onUsar(texto)}>Usar o {nome(atual.p.id)} como base</Button>}
+    </details>
+  );
+}
+
 export function PainelDescritiva({ aluno, alunos, per, ano, sub, max, ler, alterada, bloqueio, onMudar, onTrocar, onClose, situacao }: {
   aluno: Aluno; alunos: Aluno[]; per: string; ano: string; sub: string; max: number;
   ler: (alunoId: string, p: string) => string; alterada: (alunoId: string, p: string) => boolean;
@@ -146,9 +175,6 @@ export function PainelDescritiva({ aluno, alunos, per, ano, sub, max, ler, alter
 }) {
   const i = alunos.findIndex(a => a.id === aluno.id);
   const ant = i > 0 ? alunos[i - 1] : null, prox = i >= 0 && i < alunos.length - 1 ? alunos[i + 1] : null;
-  const pi = periodos.findIndex(p => p.id === per);
-  const anterior = pi > 0 ? periodos[pi - 1] : null;
-  const txtAnt = anterior ? ler(aluno.id, anterior.id) : '';
   const valor = ler(aluno.id, per);
   const bloq = bloqueio(aluno, per);
   const nomeP = (id: string) => periodos.find(p => p.id === id)!.nome.replace('BIMESTRE', 'bimestre');
@@ -197,12 +223,11 @@ export function PainelDescritiva({ aluno, alunos, per, ano, sub, max, ler, alter
               rotulo={`Avaliação descritiva de ${aluno.nome} no ${nomeP(per)}`}
               placeholder="Como o aluno se desenvolveu neste bimestre: o que já domina, avanços, o que ainda precisa de apoio e próximos passos..."
               onMudar={html => onMudar(aluno.id, per, html)} />}
-        {!bloq && anterior && textoDe(txtAnt) && (
-          <details className="pp-obsal__ant pp-desc__ant">
-            <summary>Ver a avaliação do {nomeP(anterior.id)}</summary>
-            <div className="pp-desc__antxt" dangerouslySetInnerHTML={{ __html: txtAnt }} />
-            {!textoDe(valor) && <Button variant="secondary" size="sm" onClick={() => onMudar(aluno.id, per, txtAnt)}>Usar como base</Button>}
-          </details>
+        {!bloq && (
+          <OutrosBimestres key={`${aluno.id}|${per}`} per={per} html termo="avaliação" textos={Object.fromEntries(periodos.map(p => [p.id, ler(aluno.id, p.id)]))}
+            // vazio, ou ainda igual a um texto já usado como base: dá para trocar de base
+            podeUsar={t => !textoDe(valor) || periodos.some(p => p.id !== per && ler(aluno.id, p.id) === valor && valor !== t)}
+            onUsar={t => onMudar(aluno.id, per, t)} />
         )}
         {!bloq && <p className="pp-plan__modal-txt pp-avisobox pp-desc__dica">O texto entra nas alterações da tela: use <b>Próximo</b> para seguir para o aluno seguinte e, no fim, clique em <b>Salvar</b> na barra de ações.</p>}
       </div>

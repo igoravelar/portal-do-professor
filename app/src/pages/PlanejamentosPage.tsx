@@ -71,6 +71,8 @@ export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAul
 
   /* ---------- aulas da turma/disciplina no ano letivo e no período */
   const ano = Number(ctx.ano ?? 2026);
+  // todas as aulas do professor no ano (para replicar o plano em outras turmas e disciplinas)
+  const aulasProfAno = useMemo(() => (etapa === 'pronto' ? aulasEntre(new Date(ano, 0, 1), new Date(ano, 11, 31)) : []), [etapa, ano, aulasEntre]);
   const aulasAno = useMemo(() => (etapa === 'pronto'
     ? aulasEntre(new Date(ano, 0, 1), new Date(ano, 11, 31)).filter(a => a.turmaId === turma!.id && a.disciplinaId === disc!.id)
     : []), [etapa, ano, turma, disc, aulasEntre]);
@@ -234,12 +236,13 @@ export function PlanejamentosPage({ ctx, setCtx, aulasEntre, onSalvar, onNovaAul
         </Modal>
       )}
       {replicando && aula && draft && (
-        <ReplicarModal aula={aula} aulas={aulasAno} turmaNome={turma!.nome} discNome={disc!.nome} onClose={() => setReplicando(false)}
+        <ReplicarModal aula={aula} aulasAno={aulasProfAno} onClose={() => setReplicando(false)}
           onConfirmar={alvos => {
             const plano = planoDe(draft, matriz);
             onSalvar(alvos.map(a => ({ ...a, plano: { ...plano } })));
             setReplicando(false);
-            toast(`Plano replicado em ${alvos.length} ${alvos.length === 1 ? 'aula' : 'aulas'}. Aguardando validação do coordenador.`);
+            const nDest = new Set(alvos.map(a => `${a.turmaId}|${a.disciplinaId}`)).size;
+            toast(`Plano replicado em ${alvos.length} ${alvos.length === 1 ? 'aula' : 'aulas'}${nDest > 1 ? ` de ${nDest} turmas/disciplinas` : ''}. Aguardando validação do coordenador.`);
           }} />
       )}
       {criando && turma && disc && (
@@ -491,69 +494,147 @@ export function ArvorePlano({ matriz, topicos, recente, recolhidos, setRecolhido
 }
 
 /* ============================================================ Replicar */
-function ReplicarModal({ aula, aulas, turmaNome, discNome, onClose, onConfirmar }: { aula: Aula; aulas: Aula[]; turmaNome: string; discNome: string; onClose: () => void; onConfirmar: (alvos: Aula[]) => void }) {
-  const futuras = aulas.filter(a => a.data + a.inicio > aula.data + aula.inicio);
+/** Replicar o plano: escolhe as turmas/disciplinas de destino, marca os dias no calendário
+    e, na lista dos dias marcados, decide aula a aula quais recebem o plano. */
+function ReplicarModal({ aula, aulasAno, onClose, onConfirmar }: { aula: Aula; aulasAno: Aula[]; onClose: () => void; onConfirmar: (alvos: Aula[]) => void }) {
+  const chaveDe = (a: { turmaId: string; disciplinaId: string }) => `${a.turmaId}|${a.disciplinaId}`;
+  const etapa = turmas.find(t => t.id === aula.turmaId)?.etapa;
+  // turmas e disciplinas do professor na mesma etapa (o plano segue a mesma matriz)
+  const combos = useMemo(() => {
+    const m = new Map<string, { chave: string; turmaId: string; disciplinaId: string }>();
+    for (const a of aulasAno) if (turmas.find(t => t.id === a.turmaId)?.etapa === etapa && !m.has(chaveDe(a))) m.set(chaveDe(a), { chave: chaveDe(a), turmaId: a.turmaId, disciplinaId: a.disciplinaId });
+    const origem = chaveDe(aula);
+    return [...m.values()].sort((x, y) => (x.chave === origem ? -1 : y.chave === origem ? 1 : rotulo(x).localeCompare(rotulo(y))));
+  }, [aulasAno]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [destinos, setDestinos] = useState<Set<string>>(() => new Set([chaveDe(aula)]));
+  const varios = destinos.size > 1;
+  const futuras = useMemo(() => aulasAno.filter(a => destinos.has(chaveDe(a)) && a.id !== aula.id && a.data + a.inicio >= aula.data + '00:00')
+    .sort((x, y) => (x.data + x.inicio).localeCompare(y.data + y.inicio)), [aulasAno, destinos]); // eslint-disable-line react-hooks/exhaustive-deps
   const porDia = useMemo(() => { const m = new Map<string, Aula[]>(); for (const a of futuras) m.set(a.data, [...(m.get(a.data) ?? []), a]); return m; }, [futuras]);
-  const ini = fromISO(futuras[0]?.data ?? aula.data);
+  const ini = fromISO(aula.data);
   const [mes, setMes] = useState(new Date(ini.getFullYear(), ini.getMonth(), 1));
-  const [marcadas, setMarcadas] = useState<Set<string>>(new Set());
+  const [dias, setDias] = useState<Set<string>>(new Set());        // dias marcados no calendário
+  const [marcadas, setMarcadas] = useState<Set<string>>(new Set()); // aulas que recebem o plano
   const ultimo = futuras.length ? fromISO(futuras[futuras.length - 1].data) : ini;
   const podeVoltar = mes > new Date(ini.getFullYear(), ini.getMonth(), 1);
   const podeAvancar = mes < new Date(ultimo.getFullYear(), ultimo.getMonth(), 1);
-  const s = startOfWeek(mes);
-  const dias = Array.from({ length: 42 }, (_, i) => addDays(s, i));
-  const alternarDia = (lista: Aula[]) => setMarcadas(m => { const n = new Set(m); const todas = lista.every(a => n.has(a.id)); lista.forEach(a => (todas ? n.delete(a.id) : n.add(a.id))); return n; });
-  const doMes = futuras.filter(a => fromISO(a.data).getMonth() === mes.getMonth() && fromISO(a.data).getFullYear() === mes.getFullYear());
+  const s0 = startOfWeek(mes);
+  const grade = Array.from({ length: 42 }, (_, i) => addDays(s0, i));
+  const alternarDia = (iso: string) => {
+    const lista = porDia.get(iso) ?? [];
+    const tinha = dias.has(iso);
+    setDias(d => { const n = new Set(d); tinha ? n.delete(iso) : n.add(iso); return n; });
+    setMarcadas(m => { const n = new Set(m); lista.forEach(a => (tinha ? n.delete(a.id) : n.add(a.id))); return n; });
+  };
+  const doMes = [...porDia.keys()].filter(iso => fromISO(iso).getMonth() === mes.getMonth() && fromISO(iso).getFullYear() === mes.getFullYear());
+  const mesTodo = doMes.length > 0 && doMes.every(iso => dias.has(iso));
+  const alternarMes = () => {
+    setDias(d => { const n = new Set(d); doMes.forEach(iso => (mesTodo ? n.delete(iso) : n.add(iso))); return n; });
+    setMarcadas(m => { const n = new Set(m); doMes.flatMap(iso => porDia.get(iso)!).forEach(a => (mesTodo ? n.delete(a.id) : n.add(a.id))); return n; });
+  };
+  const alternarAula = (id: string) => setMarcadas(m => { const n = new Set(m); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const alternarDestino = (chave: string) => setDestinos(d => {
+    const n = new Set(d); if (n.has(chave)) { if (n.size > 1) n.delete(chave); } else n.add(chave); return n;
+  });
   const alvos = futuras.filter(a => marcadas.has(a.id));
+  const diasLista = [...dias].filter(iso => porDia.has(iso)).sort();
   const sobrescreve = alvos.filter(a => a.plano).length;
+  const nDest = new Set(alvos.map(chaveDe)).size;
+  const rotuloAula = (a: Aula) => varios ? `${a.inicio} · ${rotulo(a, true)}` : `${a.ordem}ª aula · ${a.inicio}`;
 
   return (
-    <Modal open onClose={onClose} title="Replicar plano" width={560}
-      subtitle={`Marque as próximas aulas de ${discNome} · ${turmaNome} que vão receber o plano de ${dataCurta(aula.data)}.`}
+    <Modal open onClose={onClose} title="Replicar plano" width={640}
+      subtitle={`Escolha as turmas e disciplinas, marque os dias no calendário e confira as aulas que vão receber o plano de ${dataCurta(aula.data)}.`}
       footer={<>
-        <span className="pp-rep__sum">{alvos.length ? `${alvos.length} ${alvos.length === 1 ? 'aula marcada' : 'aulas marcadas'}` : 'Nenhuma aula marcada'}</span>
+        <span className="pp-rep__sum">{alvos.length ? `${alvos.length} ${alvos.length === 1 ? 'aula marcada' : 'aulas marcadas'}${nDest > 1 ? ` em ${nDest} turmas/disciplinas` : ''}` : 'Nenhuma aula marcada'}</span>
         <Button variant="secondary" size="sm" onClick={onClose}>Cancelar</Button>
         <Button size="sm" disabled={!alvos.length} onClick={() => onConfirmar(alvos)}>Replicar{alvos.length ? ` em ${alvos.length}` : ''}</Button>
       </>}>
       <div className="pp-rep">
+        <section className="pp-rep__dest" aria-label="Turmas e disciplinas">
+          <p className="pp-rep__titulo">1. Turmas e disciplinas</p>
+          <div className="pp-rep__chips">
+            {combos.map(c => {
+              const on = destinos.has(c.chave);
+              return (
+                <button key={c.chave} type="button" role="checkbox" aria-checked={on} className={`pp-rep__chip ${on ? 'is-on' : ''}`}
+                  title={unidades.find(u => u.id === turmas.find(t => t.id === c.turmaId)?.unidadeId)?.nome} onClick={() => alternarDestino(c.chave)}>
+                  <span className="pp-rep__chk" aria-hidden><Icon name="check" size={8} /></span>{rotulo(c)}{c.chave === chaveDe(aula) && <small>origem</small>}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <p className="pp-rep__titulo">2. Dias</p>
         <div className="pp-rep__nav">
           <button type="button" className="pp-datenav__btn" aria-label="Mês anterior" disabled={!podeVoltar} onClick={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))}>‹</button>
           <b>{MESES[mes.getMonth()][0].toUpperCase() + MESES[mes.getMonth()].slice(1)} de {mes.getFullYear()}</b>
           <button type="button" className="pp-datenav__btn" aria-label="Próximo mês" disabled={!podeAvancar} onClick={() => setMes(new Date(mes.getFullYear(), mes.getMonth() + 1, 1))}>›</button>
-          <button type="button" className="pp-linkbtn" disabled={!doMes.length} onClick={() => alternarDia(doMes)}>
-            {doMes.length && doMes.every(a => marcadas.has(a.id)) ? 'Desmarcar o mês' : 'Marcar todas do mês'}
-          </button>
+          <button type="button" className="pp-linkbtn" disabled={!doMes.length} onClick={alternarMes}>{mesTodo ? 'Desmarcar o mês' : 'Marcar todas do mês'}</button>
         </div>
         <div className="pp-rep__grid" role="grid" aria-label={`Aulas de ${MESES[mes.getMonth()]}`}>
           {DIAS_MINI.map((d, i) => <span key={i} className="pp-rep__dow" aria-hidden>{d}</span>)}
-          {dias.map(d => {
+          {grade.map(d => {
             const iso = toISO(d);
             const lista = porDia.get(iso) ?? [];
             const fora = d.getMonth() !== mes.getMonth();
-            const on = lista.length > 0 && lista.every(a => marcadas.has(a.id));
             const atual = iso === aula.data;
             if (!lista.length || fora) return <span key={iso} className={`pp-rep__day ${fora ? 'is-out' : ''} ${atual && !fora ? 'is-source' : ''}`} title={atual ? 'Aula do plano atual' : undefined}>{d.getDate()}</span>;
+            const nMarc = lista.filter(a => marcadas.has(a.id)).length;
+            const on = dias.has(iso);
+            const horas = [...new Set(lista.map(a => a.inicio))];
             return (
-              <button key={iso} type="button" role="gridcell" aria-selected={on} className={`pp-rep__day is-aula ${on ? 'is-on' : ''}`} onClick={() => alternarDia(lista)}
-                aria-label={`${dataLonga(iso)}: ${lista.length} ${lista.length === 1 ? 'aula' : 'aulas'}${lista.some(a => a.plano) ? ', já tem plano' : ''}`}>
+              <button key={iso} type="button" role="gridcell" aria-selected={on}
+                className={`pp-rep__day is-aula ${on ? (nMarc === lista.length ? 'is-on' : 'is-parcial') : ''} ${atual ? 'is-source-aula' : ''}`} onClick={() => alternarDia(iso)}
+                aria-label={`${dataLonga(iso)}: ${lista.length} ${lista.length === 1 ? 'aula' : 'aulas'}${on ? `, ${nMarc} marcada(s)` : ''}${lista.some(a => a.plano) ? ', já tem plano' : ''}`}>
                 <b>{d.getDate()}</b>
-                <small>{lista.map(a => a.inicio).join(' · ')}</small>
+                <small>{on && nMarc !== lista.length ? `${nMarc} de ${lista.length}` : horas.length > 3 ? `${lista.length} aulas` : horas.join(' · ')}</small>
                 {lista.some(a => a.plano) && <i className="pp-rep__has" title="Já tem plano" />}
               </button>
             );
           })}
         </div>
         <p className="pp-rep__legend">
-          <span><i className="pp-rep__k pp-rep__k--aula" />Aula de {discNome}</span>
-          <span><i className="pp-rep__k pp-rep__k--on" />Marcada</span>
+          <span><i className="pp-rep__k pp-rep__k--aula" />Dia com aula</span>
+          <span><i className="pp-rep__k pp-rep__k--on" />Marcado</span>
+          <span><i className="pp-rep__k pp-rep__k--parcial" />Só algumas aulas</span>
           <span><i className="pp-rep__has" />Já tem plano</span>
           <span><i className="pp-rep__k pp-rep__k--src" />Aula de origem</span>
         </p>
+
+        {diasLista.length > 0 && (
+          <section className="pp-rep__aulas" aria-label="Aulas dos dias marcados">
+            <p className="pp-rep__titulo">3. Aulas dos dias marcados <small>desmarque as que não devem receber o plano</small></p>
+            {diasLista.map(iso => (
+              <div key={iso} className="pp-rep__diaaulas">
+                <b>{dataResumida(iso)}</b>
+                <div className="pp-rep__chips">
+                  {porDia.get(iso)!.map(a => {
+                    const on = marcadas.has(a.id);
+                    return (
+                      <button key={a.id} type="button" role="checkbox" aria-checked={on} className={`pp-rep__chip ${on ? 'is-on' : ''}`} onClick={() => alternarAula(a.id)}
+                        title={`${a.inicio}–${a.fim} · ${rotulo(a)} · ${statusTxt(a)}`}>
+                        <span className="pp-rep__chk" aria-hidden><Icon name="check" size={8} /></span>{rotuloAula(a)}
+                        {a.plano && <i className="pp-rep__has" title="Já tem plano" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
         {sobrescreve > 0 && <p className="pp-rep__warn">{sobrescreve === 1 ? '1 aula marcada já tem plano e ele será substituído.' : `${sobrescreve} aulas marcadas já têm plano, que serão substituídos.`}</p>}
-        {!futuras.length && <p className="pp-note">Não há aulas depois desta no ano letivo.</p>}
+        {!futuras.length && <p className="pp-note">Não há aulas depois desta no ano letivo para as turmas e disciplinas escolhidas.</p>}
       </div>
     </Modal>
   );
+}
+/** “5º ANO C · Matemática” (curto: “5º ANO C · MAT”) */
+function rotulo(c: { turmaId: string; disciplinaId: string }, curto = false) {
+  const t = turmas.find(x => x.id === c.turmaId), d = disciplinas.find(x => x.id === c.disciplinaId);
+  return `${t?.curto ?? t?.nome ?? c.turmaId} · ${curto ? d?.sigla ?? d?.nome : d?.nome ?? c.disciplinaId}`;
 }
 
 /* ============================================================ Nova aula */

@@ -673,3 +673,8 @@ body.pp-redimensionando, body.pp-redimensionando * { cursor: col-resize !importa
 /* filtro das fichas: opções em peso regular; só “Todos” / “Todas as fichas” em negrito */
 .pp-filtro__pop--fichas .pp-filtro__opt:not(.is-todos) .pp-filtro__txt b,
 .pp-filtro__pop--fichas .pp-filtro__ficha .pp-item > span { font-weight: 400; }
+/* “Ver a avaliação/observação de outro bimestre”: abas para escolher o bimestre usado como base */
+.pp-outbim__tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 2px; }
+.pp-outbim__tabs button { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid var(--pp-brand-300); background: var(--pp-white); color: var(--pp-brand-700); font-size: 11px; font-weight: 700; }
+.pp-outbim__tabs button:hover { background: var(--pp-brand-75); }
+.pp-outbim__tabs button.is-on { background: var(--pp-brand-500); border-color: var(--pp-brand-500); color: var(--pp-white); }

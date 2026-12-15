@@ -25,11 +25,12 @@ export const turmas: Turma[] = [
 export const disciplinas: Disciplina[] = [
   { id: 'mat', nome: 'Matemática', sigla: 'MAT' },
   { id: 'cie', nome: 'Ciências', sigla: 'CIE' },
+  { id: 'geo', nome: 'Geometria', sigla: 'GEO' },
   { id: 'dc', nome: 'Diário comum', sigla: 'DC' }, // Educação Infantil: um diário único, sem disciplinas
 ];
 
 /** Disciplinas que o professor leciona em cada turma. */
-export const lotacao: Record<string, string[]> = { '5c': ['mat'], '5a': ['cie'], '8a': ['mat'], j2b: ['dc'], j1a: ['dc'], '4b': ['mat'] };
+export const lotacao: Record<string, string[]> = { '5c': ['mat', 'geo'], '5a': ['cie'], '8a': ['mat'], j2b: ['dc'], j1a: ['dc'], '4b': ['mat'] };
 
 export const periodos: Periodo[] = [
   { id: 'b1', nome: '1º BIMESTRE', inicio: '2026-02-02', fim: '2026-04-17' },
@@ -60,6 +61,7 @@ export const gradeSemanal: [number, number, string, string][] = [
   [2, 1, '5c', 'mat'], [2, 2, '5c', 'mat'], [2, 3, '5c', 'mat'], [2, 5, '5a', 'cie'],
   [3, 2, '5c', 'mat'], [3, 4, '5a', 'cie'],
   [4, 1, '5c', 'mat'], [4, 2, '5c', 'mat'], [4, 3, '5c', 'mat'], [4, 4, '5a', 'cie'],
+  [1, 2, '5c', 'geo'], [3, 3, '5c', 'geo'], [5, 3, '5c', 'geo'], // Geometria no 5º ANO C (mesmo professor, para replicar planos entre disciplinas)
   [5, 1, '5a', 'cie'], [5, 2, '5a', 'cie'], [5, 1, '8a', 'mat'], [5, 2, '8a', 'mat'],
   [1, 1, '4b', 'mat'], [1, 2, '4b', 'mat'], [3, 1, '4b', 'mat'], [4, 2, '4b', 'mat'],
   // Educação Infantil (EM Paulo Freire, tarde): horários livres da grade vespertina

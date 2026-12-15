@@ -85,6 +85,7 @@ const REJEITADOS_SEMANA_ATUAL = new Set(['2-1-5c', '4-4-5a']);
 const TEMAS: Record<string, string[]> = {
   mat: ['Frações equivalentes', 'Números decimais', 'Polígonos e lados', 'Medidas de comprimento', 'Problemas com as quatro operações'],
   dc: ['Roda de conversa: como me sinto hoje', 'Brincadeiras com cores e formas', 'Contação de histórias', 'Movimento e música', 'Explorando a natureza do pátio'],
+  geo: ['Ângulos retos e não retos', 'Plano cartesiano', 'Simetria de reflexão', 'Figuras planas e espaciais', 'Ampliação e redução de figuras'],
   cie: ['Ciclo da água', 'Misturas e separação', 'Sistema digestório', 'Cadeias alimentares', 'Estados físicos da matéria'],
 };
 
@@ -135,7 +136,7 @@ function gerarAula(data: Date, dia: number, ordem: number, turmaId: string, disc
     ? { obs: OBS_REJEICAO[Math.floor(rr * 1000) % OBS_REJEICAO.length], por: COORDENADORA, em: toISO(addDays(data, semana < SEMANA_ATUAL ? 1 : -2)) }
     : undefined;
   if (c.plano) base.plano = { tema, objetivos: `Compreender ${tema.toLowerCase()} a partir de situações do cotidiano.`, metodologia: 'Exposição dialogada, atividade em duplas e correção coletiva.', validado: validado && !rejeitado, ...(rejeicao ? { rejeicao } : {}) };
-  if (c.conteudo) base.conteudo = { objetos: tema, habilidades: disciplinaId === 'mat' ? 'EF05MA03, EF05MA04' : disciplinaId === 'dc' ? 'EI03EO03, EI03CG02' : 'EF05CI02', ministrado: true };
+  if (c.conteudo) base.conteudo = { objetos: tema, habilidades: disciplinaId === 'mat' ? 'EF05MA03, EF05MA04' : disciplinaId === 'geo' ? 'EF05MA16, EF05MA17' : disciplinaId === 'dc' ? 'EI03EO03, EI03CG02' : 'EF05CI02', ministrado: true };
   if (c.chamada) {
     const alunos = alunosDaTurma(turmaId).filter(a => a.situacao === 'Cursando');
     const faltas = [...alunos].sort((a, b) => rand(id + a.id) - rand(id + b.id)).slice(0, c.faltas).map(a => a.id);

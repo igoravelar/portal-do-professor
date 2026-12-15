@@ -296,3 +296,21 @@ body.pp-dragging .pp-tree__drop { display: flex; }
   .pp-plan__actions .pp-btn { flex: 1 1 auto; }
   .pp-plan__sep { display: none; }
 }
+/* Replicar plano: destinos (turma · disciplina), dia parcial e aulas dos dias marcados */
+.pp-rep__titulo { margin: 0; font-size: 12px; font-weight: 700; color: var(--pp-text); }
+.pp-rep__titulo small { margin-left: 6px; font-weight: 400; color: var(--pp-text-muted); }
+.pp-rep__dest { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--pp-border); }
+.pp-rep__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pp-rep__chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border-radius: 14px; border: 1px solid var(--pp-border-field); background: var(--pp-white); font-size: 12px; color: var(--pp-text); }
+.pp-rep__chip:hover { border-color: var(--pp-brand-500); }
+.pp-rep__chip.is-on { border-color: var(--pp-brand-500); background: var(--pp-brand-75); font-weight: 600; }
+.pp-rep__chip small { font-size: 10px; font-weight: 600; color: var(--pp-text-muted); }
+.pp-rep__chip .pp-rep__has { position: static; width: 6px; height: 6px; }
+.pp-rep__chk { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--pp-neutral-300); background: var(--pp-white); display: grid; place-items: center; color: transparent; }
+.pp-rep__chip.is-on .pp-rep__chk { background: var(--pp-brand-500); border-color: var(--pp-brand-500); color: var(--pp-white); }
+.pp-rep__day.is-parcial { background: var(--pp-brand-100); border: 1.5px dashed var(--pp-brand-500); }
+.pp-rep__day.is-source-aula { box-shadow: inset 0 0 0 1.5px var(--pp-neutral-450); }
+.pp-rep__k--parcial { background: var(--pp-brand-100); border: 1.5px dashed var(--pp-brand-500); }
+.pp-rep__aulas { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--pp-border); }
+.pp-rep__diaaulas { display: grid; grid-template-columns: 120px 1fr; align-items: start; gap: 10px; }
+.pp-rep__diaaulas > b { font-size: 12px; padding-top: 6px; }

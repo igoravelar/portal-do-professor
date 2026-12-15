@@ -89,9 +89,10 @@ export const RELATORIOS: RelDef[] = [
         { value: 'padrao', label: 'Padrão' }, { value: 'branco', label: 'Em branco', hint: 'sem as notas, para preencher à mão' },
         { value: 'modelo2', label: 'Modelo II' }, { value: 'avaliacoes', label: 'Avaliações', hint: 'cada avaliação do bimestre' }, { value: 'modelo3', label: 'Modelo III' }] },
       { id: 'avaliacao', tipo: 'seg', rotulo: 'Tipo de avaliação', padrao: 'numerica', opcoes: [{ value: 'numerica', label: 'Numérica' }, { value: 'conceitual', label: 'Conceitual' }] },
-      { id: 'abrangencia', tipo: 'seg', rotulo: 'Período', padrao: 'periodo', opcoes: [{ value: 'periodo', label: 'Bimestre do filtro' }, { value: 'ano', label: 'Ano letivo' }] },
+      { id: 'abrangencia', tipo: 'seg', rotulo: 'Período', dica: 'Um bimestre ou o ano letivo inteiro. Vem marcado o bimestre do filtro.', padrao: 'periodo', opcoes: [
+        { value: 'b1', label: '1º bimestre' }, { value: 'b2', label: '2º bimestre' }, { value: 'b3', label: '3º bimestre' }, { value: 'b4', label: '4º bimestre' }, { value: 'ano', label: 'Ano letivo' }] },
       DISCIPLINAS,
-      { id: 'assinaturas', tipo: 'seg', rotulo: 'Assinaturas', dica: 'Linhas de assinatura do professor, da coordenação e do responsável.', padrao: 'nao', opcoes: [{ value: 'nao', label: 'Sem assinaturas' }, { value: 'sim', label: 'Com assinaturas' }] },
+      { id: 'assinaturas', tipo: 'seg', rotulo: 'Assinaturas', dica: 'Linhas de assinatura do professor, da coordenação e do responsável.', padrao: 'nao', opcoes: [{ value: 'sim', label: 'Sim' }, { value: 'nao', label: 'Não' }] },
       ORDEM, ALUNOS],
     regras: ['Alunos fora de “Cursando” saem com a situação ao lado do nome.'],
   },
@@ -113,7 +114,8 @@ export const RELATORIOS: RelDef[] = [
     key: 'rel-acompanhamento', menu: 'Acompanhamento', titulo: 'Ficha de acompanhamento', grupo: 'Avaliações e atividades',
     desc: 'Evolução de cada aluno nos itens avaliados, bimestre a bimestre.',
     campos: [
-      { id: 'abrangencia', tipo: 'seg', rotulo: 'Período', padrao: 'ano', opcoes: [{ value: 'ano', label: 'Todos os bimestres' }, { value: 'periodo', label: 'Só o bimestre do filtro' }] },
+      { id: 'abrangencia', tipo: 'seg', rotulo: 'Período', dica: 'Um bimestre ou o ano letivo inteiro. Vem marcado o bimestre do filtro.', padrao: 'periodo', opcoes: [
+        { value: 'b1', label: '1º bimestre' }, { value: 'b2', label: '2º bimestre' }, { value: 'b3', label: '3º bimestre' }, { value: 'b4', label: '4º bimestre' }, { value: 'ano', label: 'Ano letivo' }] },
       { id: 'modelo', tipo: 'seg', rotulo: 'Modelo', padrao: 'I', opcoes: [{ value: 'I', label: 'Modelo I' }, { value: 'II', label: 'Modelo II' }, { value: 'III', label: 'Modelo III' }] },
       ORDEM, ALUNOS],
     regras: ['Gerar não muda o bimestre do filtro da tela (no sistema atual mudava sem avisar).'],

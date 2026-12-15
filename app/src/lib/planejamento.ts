@@ -72,7 +72,8 @@ export function matrizDa(unidadeId: string, turmaId: string, disciplinaId: strin
   const cfg = CONFIG_ESCOLA[unidadeId];
   if (!cfg?.matriz) return { matriz: null, motivo: 'sem-matriz' };
   const ano = anoDaTurma(turmaId);
-  if (cfg.matriz === 'bncc' && disciplinaId === 'mat' && ano === 5) return { matriz: MATRIZES['bncc-mat-5'] };
+  if (cfg.matriz === 'bncc' && (disciplinaId === 'mat' || disciplinaId === 'geo') && ano === 5) // Geometria usa a matriz de Matemática (unidade Geometria)
+    return { matriz: MATRIZES['bncc-mat-5'] };
   if (cfg.matriz === 'bncc' && disciplinaId === 'cie' && ano === 5) return { matriz: MATRIZES['bncc-cie-5'] };
   if (cfg.matriz === 'dcgo' && disciplinaId === 'mat' && ano === 4) return { matriz: MATRIZES['dcgo-mat-4'] };
   const d = disciplinas.find(x => x.id === disciplinaId)?.nome ?? 'esta disciplina';
